@@ -30,6 +30,9 @@ export function Footer() {
           <a href="/llms.txt" className="hover:text-ct-mauve">
             llms.txt
           </a>
+          <a href="/feed.xml" className="hover:text-ct-mauve">
+            rss
+          </a>
           <a href="/sitemap.xml" className="hover:text-ct-mauve">
             sitemap
           </a>

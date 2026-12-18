@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight, ExternalLink, Layers, Target, X } from "lucide-react";
 import { GithubIcon } from "@/components/BrandIcons";
 import { projects, type Project } from "@/data/portfolio";
@@ -19,14 +20,6 @@ export function Work() {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [filter, setFilter] = useState<"All" | Project["category"]>("All");
   const { award } = useQuest();
-
-  const openProject = useCallback(
-    (slug: string) => {
-      setOpenSlug(slug);
-      award(`project:${slug}`, 10, "Opened a case study");
-    },
-    [award],
-  );
 
   useEffect(() => {
     const onOpen = (e: Event) => {
@@ -101,9 +94,9 @@ export function Work() {
               }`}
             >
               {p.images.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => openProject(p.slug)}
+                <Link
+                  href={`/work/${p.slug}`}
+                  prefetch={false}
                   className="relative block aspect-[16/9] w-full overflow-hidden border-b border-ct-surface0/70 bg-ct-crust text-left"
                   aria-label={`Open ${p.title} case study — ${p.category}`}
                 >
@@ -132,12 +125,16 @@ export function Work() {
                   <span className={`absolute left-3 top-3 rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${categoryColor[p.category]}`}>
                     {p.category}
                   </span>
-                </button>
+                </Link>
               )}
 
               <div className="flex flex-1 flex-col p-5">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="font-display text-xl font-bold text-ct-text">{p.title}</h3>
+                  <h3 className="font-display text-xl font-bold text-ct-text">
+                    <Link href={`/work/${p.slug}`} prefetch={false} className="hover:text-ct-mauve">
+                      {p.title}
+                    </Link>
+                  </h3>
                   <span className="font-mono text-[11px] text-ct-subtext0">{p.year}</span>
                 </div>
                 <p className="text-sm font-medium text-ct-mauve">{p.tagline}</p>
@@ -153,13 +150,13 @@ export function Work() {
                 </div>
 
                 <div className="mt-5 flex items-center justify-between border-t border-ct-surface0/60 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => openProject(p.slug)}
+                  <Link
+                    href={`/work/${p.slug}`}
+                    prefetch={false}
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-ct-blue transition-colors hover:text-ct-sapphire"
                   >
                     Case study <ArrowUpRight size={15} aria-hidden />
-                  </button>
+                  </Link>
                   <div className="flex items-center gap-2">
                     {p.links.map((l) => (
                       <a

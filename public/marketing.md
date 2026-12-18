@@ -1,17 +1,19 @@
 # Hire Oussama Ben Belgacem — Software Engineer (Tunis, Remote)
 
 ## Who
-Mouhamed Oussama Ben Belgacem — full-stack, DevOps and applied AI engineer in Tunis. ESPRIT engineering student, Licence en Informatique (FST).
+Mouhamed Oussama Ben Belgacem — full-stack, DevOps and applied AI engineer in Tunis. ESPRIT engineering student, Licence en Informatique (FST). Open to freelance projects and internship/junior roles, on-site in Tunisia or remote.
 
-## Proof
-- CastiRo7ek (live): Flutter FR/AR app + .NET 10 + PostgreSQL + Next.js portals.
-- SmartDocs AI (Legalyz): 6-layer RAG document intelligence, offline-first.
-- AutoHub: Spring Cloud microservices marketplace with Garage microservice; 30 requests / 53 assertions Postman suite.
-- English Connect Hub (live): trilingual EN/FR/AR site, SEO + WhatsApp conversion.
+## Proof (case studies)
+- CastiRo7ek (live freelance, 1.5 months): https://oussamabelgacem.vercel.app/work/castiro7ek — Flutter FR/AR app + .NET 10 + PostgreSQL + Next.js recruiter/admin portals. Live at https://castiro7ek.studio
+- SmartDocs AI (Legalyz internship, 1.5 months): https://oussamabelgacem.vercel.app/work/smartdocs-ai — 6-layer RAG document intelligence, offline-first, FastAPI + React.
+- AutoHub (microservices): https://oussamabelgacem.vercel.app/work/autohub — Spring Cloud microservices marketplace with a dedicated Garage microservice; 30 requests / 53 assertions Postman suite.
+- English Connect Hub (personal site for an English teacher): https://oussamabelgacem.vercel.app/work/english-connect-hub — trilingual EN/FR/AR site, SEO + WhatsApp conversion. Live at https://missmolka.vercel.app
+- AML ensemble study: https://oussamabelgacem.vercel.app/work/aml-ensemble-disease — 16 clinical cohorts, 15 ensembles, SHAP explainability.
 
 ## Services
 Product engineering · Microservices & APIs · Applied AI & RAG · QA automation & audits.
 
 ## Contact
-Email oussamabbelgacem@gmail.com · Phone +216 55 435 015 · LinkedIn linkedin.com/in/oussama-belgacem-6786991a6 · GitHub github.com/oussamaOB2
+Email oussamabbelgacem@gmail.com · Phone +216 55 435 015 · LinkedIn https://www.linkedin.com/in/oussama-belgacem-6786991a6 · GitHub https://github.com/oussamaOB2
 Download CV: https://oussamabelgacem.vercel.app/cv.pdf
+RSS feed of case studies: https://oussamabelgacem.vercel.app/feed.xml

@@ -12,6 +12,7 @@ type QuestContextValue = {
   markContacted: () => void;
   reset: () => void;
   interacted: boolean;
+  hydrated: boolean;
 };
 
 const QuestContext = createContext<QuestContextValue | null>(null);
@@ -115,8 +116,9 @@ export function QuestProvider({ children }: { children: React.ReactNode }) {
       markContacted,
       reset,
       interacted: state.xp > 0,
+      hydrated,
     };
-  }, [state, xpToast, award, markContacted, reset]);
+  }, [state, xpToast, award, markContacted, reset, hydrated]);
 
   return (
     <QuestContext.Provider value={value}>

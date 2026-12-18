@@ -160,11 +160,11 @@ export function Intro3D() {
           <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-ct-green" aria-hidden />
           oussamabelgacem — interactive opening
         </div>
-        <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+        <p className="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
           Software that
           <br />
           <span className="text-ct-mauve">survives real users</span>
-        </h1>
+        </p>
         <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-ct-subtext1 sm:text-base">
           Mouhamed Oussama Ben Belgacem — software engineer in Tunis. Drag the object to spin it, then step into the work.
         </p>

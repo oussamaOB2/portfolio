@@ -78,7 +78,7 @@ export function Experience() {
         </ol>
 
         <div className="space-y-4">
-          <div className="card p-5">
+          <div id="services" className="card scroll-mt-24 p-5">
             <p className="section-label mb-2">Services for clients</p>
             <ul className="space-y-3">
               {services.map((s) => (

@@ -104,7 +104,7 @@ export function Hero() {
                 <span className="h-2.5 w-2.5 rounded-full bg-ct-red" aria-hidden />
                 <span className="h-2.5 w-2.5 rounded-full bg-ct-yellow" aria-hidden />
                 <span className="h-2.5 w-2.5 rounded-full bg-ct-green" aria-hidden />
-                <span className="ml-2 font-mono text-[11px] text-ct-subtext0">~/portfolio — oussama</span>
+                <span className="ml-2 font-mono text-[11px] text-ct-subtext0">~/oussamabelgacem</span>
               </div>
               <div className="space-y-1.5 px-4 py-4 font-mono text-[12.5px] leading-relaxed sm:px-5 sm:text-[13px]">
                 {terminalLines.map((line, i) => (

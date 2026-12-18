@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
+import { Intro3D } from "@/components/Intro3D";
 import { Nav } from "@/components/Nav";
 import { SceneMount } from "@/components/SceneMount";
 import { ScrollUI } from "@/components/ScrollUI";
@@ -31,12 +32,16 @@ const TerminalPalette = dynamic(() => import("@/components/TerminalPalette").the
 });
 import { Footer } from "@/components/Footer";
 import { faqs, projects, roles, services, site, skillGroups, certifications, education, spokenLanguages } from "@/data/portfolio";
+import { LAST_UPDATED, caseStudyUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Oussama Ben Belgacem — Full-Stack, DevOps & Applied AI Engineer in Tunis",
   description:
     "Portfolio of Mouhamed Oussama Ben Belgacem, software engineer in Tunis. Freelance full-stack web & mobile apps, Spring Boot microservices, .NET APIs, RAG document AI and QA automation. Download CV, try Atlas AI and run a role-fit match.",
-  alternates: { canonical: site.url },
+  alternates: {
+    canonical: site.url,
+    types: { "application/rss+xml": [{ url: `${site.url}/feed.xml`, title: `${site.name} — Case studies` }] },
+  },
 };
 
 function JsonLd() {
@@ -69,13 +74,67 @@ function JsonLd() {
       name: c.name,
       description: c.detail,
     })),
+    sameAs: [site.github, site.linkedin, "https://github.com/oussamaOB2/oussamaOB2"],
+    hasOccupation: {
+      "@type": "Occupation",
+      name: "Software Engineer",
+      occupationLocation: { "@type": "City", name: "Tunis" },
+      skills: "Full-stack web and mobile development, microservices, applied AI/RAG, QA automation",
+    },
+    worksFor: {
+      "@type": "Organization",
+      name: "Independent · Freelance",
+      url: site.url,
+    },
+  };
+
+  const professionalService = {
+    "@type": "ProfessionalService",
+    "@id": `${site.url}/#service`,
+    name: "Oussama Ben Belgacem — Freelance Software Engineering",
+    url: site.url,
+    image: `${site.url}/og.png`,
+    description:
+      "Freelance software engineering in Tunis and remote: full-stack web and mobile products, Spring Boot and .NET microservices, applied AI/RAG pipelines and QA automation.",
+    provider: { "@id": `${site.url}/#person` },
+    founder: { "@id": `${site.url}/#person` },
+    telephone: site.phone,
+    email: `mailto:${site.email}`,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Tunis",
+      addressRegion: "Tunis",
+      addressCountry: "TN",
+    },
+    areaServed: [
+      { "@type": "Country", name: "Tunisia" },
+      { "@type": "Place", name: "Remote / Worldwide" },
+    ],
+    availableLanguage: ["English", "French", "Arabic"],
+    knowsLanguage: ["ar", "fr", "en"],
     sameAs: [site.github, site.linkedin],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Engineering services",
+      itemListElement: services.map((s) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: s.title,
+          description: s.detail,
+          serviceType: s.title,
+          provider: { "@id": `${site.url}/#person` },
+          areaServed: ["Tunisia", "Remote"],
+        },
+      })),
+    },
   };
 
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
       person,
+      professionalService,
       {
         "@type": "WebSite",
         "@id": `${site.url}/#website`,
@@ -84,15 +143,24 @@ function JsonLd() {
         description: "Portfolio and case studies of Mouhamed Oussama Ben Belgacem.",
         inLanguage: "en",
         publisher: { "@id": `${site.url}/#person` },
+        dateModified: LAST_UPDATED,
       },
       {
         "@type": "ProfilePage",
         "@id": `${site.url}/#profilepage`,
         url: site.url,
         name: "Oussama Ben Belgacem — Full-Stack, DevOps & Applied AI Engineer",
+        description:
+          "Portfolio of Mouhamed Oussama Ben Belgacem, a software engineer in Tunis: full-stack web and mobile, microservices, applied AI/RAG and QA automation.",
         isPartOf: { "@id": `${site.url}/#website` },
         mainEntity: { "@id": `${site.url}/#person` },
         about: { "@id": `${site.url}/#person` },
+        dateModified: LAST_UPDATED,
+        inLanguage: "en",
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["#about h2", "#about p"],
+        },
       },
       ...services.map((s) => ({
         "@type": "Service",
@@ -104,17 +172,25 @@ function JsonLd() {
       })),
       ...projects.map((p) => ({
         "@type": "CreativeWork",
+        "@id": `${caseStudyUrl(p.slug)}#work`,
         name: p.title,
+        headline: p.title,
         description: p.summary,
-        url: p.links[0]?.href ?? `${site.url}/#work`,
+        url: caseStudyUrl(p.slug),
+        mainEntityOfPage: caseStudyUrl(p.slug),
         creator: { "@id": `${site.url}/#person` },
+        author: { "@id": `${site.url}/#person` },
         keywords: p.keywords.join(", "),
-        dateCreated: p.year,
+        dateCreated: `${p.year}-01-01`,
+        dateModified: LAST_UPDATED,
         genre: p.category,
+        inLanguage: "en",
+        ...(p.links.length > 0 ? { sameAs: p.links.map((l) => l.href) } : {}),
       })),
       {
         "@type": "FAQPage",
         "@id": `${site.url}/#faq`,
+        dateModified: LAST_UPDATED,
         mainEntity: faqs.map((f) => ({
           "@type": "Question",
           name: f.q,
@@ -144,6 +220,7 @@ function JsonLd() {
 export default function Home() {
   return (
     <>
+      <Intro3D />
       <JsonLd />
       <SceneMount />
       <ScrollUI />
@@ -179,6 +256,9 @@ function About() {
           <h2 className="font-display text-2xl font-bold tracking-tight text-ct-text sm:text-3xl">
             Software engineer in Tunis, Tunisia — full-stack, microservices, applied AI and QA automation
           </h2>
+          <p className="mt-3 text-ct-subtext1">
+            <strong className="text-ct-text">Short answer:</strong> Mouhamed Oussama Ben Belgacem is a freelance software engineer and ESPRIT engineering student in Tunis, Tunisia. He builds full-stack web and mobile apps, Spring Boot and .NET microservices, applied AI and RAG document pipelines, and automated QA suites — available for freelance projects and internships in Tunisia or remote.
+          </p>
           <p className="mt-3">
             Mouhamed Oussama Ben Belgacem is a computer-science engineering student at ESPRIT and a freelance software engineer with a Licence en Informatique from the Faculté des Sciences de Tunis. He builds complete products: React and Next.js interfaces, Flutter mobile apps, Spring Boot and .NET backends, FastAPI AI services and automated test suites.
           </p>
@@ -187,6 +267,9 @@ function About() {
           </p>
           <p>
             He works in English, French and Arabic, ships with Docker, GitHub Actions and Vercel, and is available for freelance projects and internship or junior engineering roles in Tunisia or remote. Every claim on this page links to a case study, and Atlas AI answers questions with citations from the same content.
+          </p>
+          <p className="mt-4 font-mono text-[11px] text-ct-subtext0">
+            Last updated <time dateTime={LAST_UPDATED}>December 18, 2026</time> · Based in Tunis, Tunisia · Available remote worldwide
           </p>
         </div>
         <dl className="grid grid-cols-2 gap-3 self-start">

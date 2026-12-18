@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ArrowUpRight, Command, Download, Menu, Moon, Sun, X } from "lucide-react";
 import { useQuest } from "@/components/QuestProvider";
 
 const links = [
-  { href: "#work", label: "Work" },
-  { href: "#atlas", label: "Atlas AI" },
-  { href: "#experience", label: "Experience" },
-  { href: "#skills", label: "Skills" },
-  { href: "#quest", label: "Recruiter Quest" },
-  { href: "#contact", label: "Contact" },
-];
+  { id: "work", label: "Work" },
+  { id: "atlas", label: "Atlas AI" },
+  { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
+  { id: "quest", label: "Recruiter Quest" },
+  { id: "contact", label: "Contact" },
+].map((l) => ({ ...l, href: `/#${l.id}` }));
 
 const sections = ["home", "work", "atlas", "experience", "skills", "quest", "contact"];
 
@@ -71,29 +72,29 @@ export function Nav() {
       }`}
     >
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6" aria-label="Main">
-        <a href="#home" className="flex items-center gap-2 font-display text-base font-bold tracking-tight">
+        <Link href="/#home" className="flex items-center gap-2 font-display text-base font-bold tracking-tight">
           <span className="grid h-8 w-8 place-items-center rounded-lg border border-ct-mauve/40 bg-ct-mantle font-mono text-xs text-ct-mauve">
             OB
           </span>
-          <span className="hidden sm:inline">
-            oussama<span className="text-ct-mauve">.</span>dev
+          <span className="hidden md:inline">
+            oussama belgacem
           </span>
-        </a>
+        </Link>
 
         <ul className="hidden items-center gap-0.5 rounded-full border border-ct-surface0/70 bg-ct-mantle/70 px-1.5 py-1 text-sm lg:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <a
+              <Link
                 href={l.href}
-                onClick={() => award(`section:${l.href.slice(1)}`, 10, "Explored a section")}
+                onClick={() => award(`section:${l.id}`, 10, "Explored a section")}
                 className={`rounded-full px-3 py-1.5 transition-colors ${
-                  active === l.href.slice(1)
+                  active === l.id
                     ? "bg-ct-surface0 text-ct-text"
                     : "text-ct-subtext0 hover:text-ct-text"
                 }`}
               >
                 {l.label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -109,15 +110,15 @@ export function Nav() {
             <span>K</span>
           </button>
 
-          <a
-            href="#quest"
+          <Link
+            href="/#quest"
             className="hidden items-center gap-2 rounded-lg border border-ct-yellow/30 bg-ct-yellow/10 px-2.5 py-1.5 font-mono text-xs text-ct-yellow transition-colors hover:border-ct-yellow/60 md:flex"
             aria-label={`Recruiter level ${level.current.name} ${state.xp} XP`}
           >
             <span aria-hidden>{level.current.icon}</span>
             <span>{level.current.name}</span>
             <span className="text-ct-yellow/70">{state.xp} XP</span>
-          </a>
+          </Link>
 
           <button
             type="button"
@@ -154,14 +155,14 @@ export function Nav() {
           <ul className="flex flex-col">
             {links.map((l) => (
               <li key={l.href}>
-                <a
+                <Link
                   href={l.href}
                   onClick={() => setOpen(false)}
                   className="flex items-center justify-between rounded-lg px-3 py-3 text-sm text-ct-subtext1 hover:bg-ct-mantle hover:text-ct-text"
                 >
                   {l.label}
                   <ArrowUpRight size={14} aria-hidden />
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -174,9 +175,9 @@ export function Nav() {
             >
               Download CV
             </a>
-            <a href="#contact" onClick={() => setOpen(false)} className="btn btn-ghost flex-1">
+            <Link href="/#contact" onClick={() => setOpen(false)} className="btn btn-ghost flex-1">
               Contact
-            </a>
+            </Link>
           </div>
         </div>
       )}

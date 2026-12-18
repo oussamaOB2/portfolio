@@ -81,7 +81,7 @@ function buildCorpus(): Source[] {
     out.push({
       id: `project-${p.slug}`,
       title: p.title,
-      anchor: `#work-${p.slug}`,
+      anchor: `/work/${p.slug}`,
       kind: "project",
       text: `${p.title}: ${p.tagline} ${p.summary} Problem: ${p.problem} Solution: ${p.solution} Highlights: ${p.highlights.join(" ")} Stack: ${p.stack.join(", ")}. Role: ${p.role}, ${p.year}, status ${p.status}. Metrics: ${p.metrics.map((m) => `${m.value} ${m.label}`).join("; ")}. Keywords: ${p.keywords.join(", ")}. ${p.links.map((l) => `${l.label} ${l.href}`).join(" ")}`,
     });

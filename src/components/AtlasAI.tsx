@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Bot, CornerDownLeft, ExternalLink, Mic, MicOff, Sparkles, User, Volume2, VolumeX } from "lucide-react";
 import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/assistant";
 import { useQuest } from "@/components/QuestProvider";
@@ -344,13 +345,13 @@ export function AtlasAI() {
                     {m.sources && m.sources.length > 0 && (
                       <>
                         {m.sources.map((s) => (
-                          <a
+                          <Link
                             key={s.id}
                             href={s.anchor}
                             className="inline-flex items-center gap-1 rounded-full border border-ct-surface1 px-2 py-0.5 font-mono text-[10px] text-ct-subtext0 transition-colors hover:border-ct-blue hover:text-ct-blue"
                           >
                             {s.title} <ExternalLink size={9} aria-hidden />
-                          </a>
+                          </Link>
                         ))}
                       </>
                     )}

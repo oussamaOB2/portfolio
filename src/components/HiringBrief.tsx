@@ -68,7 +68,7 @@ function drawBrief(canvas: HTMLCanvasElement) {
   }
   ctx.fillStyle = "#9399b2";
   ctx.font = '500 18px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText("~/portfolio — hiring brief", 150, 54);
+  ctx.fillText("~/oussamabelgacem — hiring brief", 150, 54);
 
   // label
   ctx.fillStyle = "#94e2d5";
