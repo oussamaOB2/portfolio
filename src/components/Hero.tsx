@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Download, Mail, MapPin } from "lucide-react";
+import { Check, Copy, Download, Mail, MapPin } from "lucide-react";
 import { site, stats } from "@/data/portfolio";
 import { useQuest } from "@/components/QuestProvider";
 import { Tilt } from "@/components/Tilt";
@@ -18,6 +19,17 @@ const terminalLines = [
 
 export function Hero() {
   const { award } = useQuest();
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${site.email}`;
+    }
+  };
 
   return (
     <section id="home" className="relative overflow-hidden pb-16 pt-28 sm:pt-32">
@@ -144,13 +156,15 @@ export function Hero() {
                   <p className="truncate font-display text-sm font-semibold text-ct-text">{site.name}</p>
                   <p className="truncate font-mono text-[11px] text-ct-subtext0">{site.email}</p>
                 </div>
-                <a
-                  href={`mailto:${site.email}`}
+                <button
+                  type="button"
+                  onClick={copyEmail}
                   className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-ct-surface1 text-ct-subtext1 transition-colors hover:border-ct-mauve hover:text-ct-mauve"
-                  aria-label="Email Oussama"
+                  aria-label={copied ? "Email copied" : "Copy email address"}
+                  title={copied ? "Email copied" : "Copy email address"}
                 >
-                  <ArrowUpRight size={15} aria-hidden />
-                </a>
+                  {copied ? <Check size={15} className="text-ct-green" aria-hidden /> : <Copy size={15} aria-hidden />}
+                </button>
               </div>
             </div>
           </Tilt>

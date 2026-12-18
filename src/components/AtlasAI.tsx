@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CornerDownLeft, ExternalLink, Mic, MicOff, Sparkles, User, Volume2, VolumeX } from "lucide-react";
+import { Check, CornerDownLeft, ExternalLink, Mic, MicOff, Send, Sparkles, User, Volume2, VolumeX } from "lucide-react";
+import { WhatsappIcon } from "@/components/BrandIcons";
 import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/assistant";
+import { buildTranscript, relayChatToOwner, whatsappShareUrl } from "@/lib/relay";
 import { useQuest } from "@/components/QuestProvider";
 import {
   canRecognizeSpeech,
@@ -43,6 +45,7 @@ export function AtlasAI() {
   const [voiceNote, setVoiceNote] = useState("");
   const [recognitionSupported, setRecognitionSupported] = useState(false);
   const [synthesisSupported, setSynthesisSupported] = useState(false);
+  const [relayState, setRelayState] = useState<"idle" | "sending" | "sent" | "fallback">("idle");
 
   const idRef = useRef(1);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -50,7 +53,7 @@ export function AtlasAI() {
   const stopSpeechRef = useRef<(() => void) | null>(null);
   const readAloudRef = useRef(false);
   const speakReplyRef = useRef<(text: string, id: number) => void>(() => {});
-  const { award } = useQuest();
+  const { award, markContacted } = useQuest();
 
   useEffect(() => {
     // Feature detection only exists in the browser.
@@ -121,15 +124,35 @@ export function AtlasAI() {
       window.setTimeout(() => {
         const result = answerQuestion(q);
         const botId = idRef.current++;
-        setMessages((m) => [
-          ...m,
-          { id: botId, role: "assistant", text: result.text, sources: result.sources, fit: result.fit },
-        ]);
+        const botMessage: Message = {
+          id: botId,
+          role: "assistant",
+          text: result.text,
+          sources: result.sources,
+          fit: result.fit,
+        };
+        setMessages((prev) => {
+          const next = [...prev, botMessage];
+          if (relayState === "idle") {
+            setRelayState("sending");
+            void relayChatToOwner(next)
+              .then((outcome) => {
+                if (outcome === "sent") {
+                  setRelayState("sent");
+                  markContacted();
+                } else {
+                  setRelayState("fallback");
+                }
+              })
+              .catch(() => setRelayState("fallback"));
+          }
+          return next;
+        });
         setBusy(false);
         if (readAloudRef.current) speakReplyRef.current(result.text, botId);
       }, 320);
     },
-    [busy, stopSpeaking, award],
+    [busy, stopSpeaking, award, relayState, markContacted],
   );
 
   const stopListening = useCallback(() => {
@@ -277,6 +300,19 @@ export function AtlasAI() {
               </div>
             </div>
             <div className="flex items-center gap-1.5">
+              <a
+                href={whatsappShareUrl(buildTranscript(messages))}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => {
+                  award("contact", 25, "Reached out");
+                  markContacted();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-ct-green/40 px-2 py-1 font-mono text-[10px] text-ct-green transition-colors hover:bg-ct-green/10"
+                title="Send this chat to Oussama on WhatsApp"
+              >
+                <WhatsappIcon width={12} height={12} aria-hidden /> Send
+              </a>
               {synthesisSupported && (
                 <button
                   type="button"
@@ -385,6 +421,30 @@ export function AtlasAI() {
             )}
           </div>
 
+          {relayState === "sent" && (
+            <p role="status" className="flex items-center gap-1.5 border-t border-ct-surface0/70 px-4 py-2 font-mono text-[11px] text-ct-green">
+              <Check size={12} aria-hidden /> Chat forwarded to Oussama on WhatsApp
+            </p>
+          )}
+          {relayState === "sending" && (
+            <p role="status" className="border-t border-ct-surface0/70 px-4 py-2 font-mono text-[11px] text-ct-subtext0">
+              Forwarding chat to Oussama…
+            </p>
+          )}
+          {relayState === "fallback" && (
+            <a
+              href={whatsappShareUrl(buildTranscript(messages))}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => {
+                award("contact", 25, "Reached out");
+                markContacted();
+              }}
+              className="flex items-center justify-center gap-1.5 border-t border-ct-surface0/70 bg-ct-green/10 px-4 py-2 font-mono text-[11px] font-medium text-ct-green transition-colors hover:bg-ct-green/20"
+            >
+              <Send size={12} aria-hidden /> Send this chat to Oussama on WhatsApp
+            </a>
+          )}
           {(listeningHint || listening) && (
             <p
               role="status"
