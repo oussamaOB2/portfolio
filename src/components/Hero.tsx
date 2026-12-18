@@ -1,0 +1,156 @@
+"use client";
+
+import Image from "next/image";
+import { ArrowUpRight, Download, Mail, MapPin } from "lucide-react";
+import { site, stats } from "@/data/portfolio";
+import { useQuest } from "@/components/QuestProvider";
+import { Tilt } from "@/components/Tilt";
+import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
+
+const terminalLines = [
+  { prompt: "$", text: "whoami", tone: "text-ct-green" },
+  { prompt: ">", text: "software engineer · full-stack · devops · applied ai", tone: "text-ct-text" },
+  { prompt: "$", text: "cat stack.txt", tone: "text-ct-green" },
+  { prompt: ">", text: "typescript react next.js flutter spring .net fastapi pytorch", tone: "text-ct-subtext1" },
+  { prompt: "$", text: "ls ./shipped", tone: "text-ct-green" },
+  { prompt: ">", text: "smartdocs-ai  castiro7ek  autohub  english-connect  aml-ensembles", tone: "text-ct-blue" },
+];
+
+export function Hero() {
+  const { award } = useQuest();
+
+  return (
+    <section id="home" className="relative overflow-hidden pb-16 pt-28 sm:pt-32">
+      <div className="aurora pointer-events-none absolute inset-0 -z-10" aria-hidden />
+      <div className="bg-grid pointer-events-none absolute inset-0 -z-10" aria-hidden />
+
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+        <div>
+          <div
+            className="hero-rise mb-6 inline-flex items-center gap-2 rounded-full border border-ct-green/30 bg-ct-green/10 px-3 py-1.5 font-mono text-xs text-ct-green"
+            style={{ animationDelay: "0ms" }}
+          >
+            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-ct-green" aria-hidden />
+            {site.available}
+          </div>
+
+          <h1
+            className="hero-rise font-display text-4xl font-bold leading-[1.05] tracking-tight text-ct-text sm:text-5xl lg:text-6xl"
+            style={{ animationDelay: "60ms" }}
+          >
+            I build software that{" "}
+            <span className="relative whitespace-nowrap text-ct-mauve">
+              survives real users
+              <svg
+                className="absolute -bottom-2 left-0 h-2.5 w-full text-ct-mauve/50"
+                viewBox="0 0 300 12"
+                preserveAspectRatio="none"
+                aria-hidden
+              >
+                <path d="M2 8 C 70 1, 160 12, 298 5" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" />
+              </svg>
+            </span>
+            <span className="text-ct-blue">.</span>
+          </h1>
+
+          <p
+            className="hero-rise mt-6 max-w-xl text-base leading-relaxed text-ct-subtext1 sm:text-lg"
+            style={{ animationDelay: "120ms" }}
+          >
+            {site.subhead}
+          </p>
+
+          <div className="hero-rise mt-7 flex flex-wrap items-center gap-3" style={{ animationDelay: "180ms" }}>
+            <a href="#contact" className="btn btn-primary" onClick={() => award("section:contact", 10, "Explored a section", true)}>
+              <Mail size={16} aria-hidden /> Start a project
+            </a>
+            <a href="/cv.pdf" download onClick={() => award("cv", 15, "Downloaded the CV")} className="btn btn-ghost">
+              <Download size={16} aria-hidden /> Download CV (1 page)
+            </a>
+            <a href={site.github} target="_blank" rel="noreferrer" className="btn btn-ghost" aria-label="GitHub profile">
+              <GithubIcon width={16} height={16} aria-hidden /> GitHub
+            </a>
+            <a href={site.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost" aria-label="LinkedIn profile">
+              <LinkedinIcon width={16} height={16} aria-hidden /> LinkedIn
+            </a>
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ct-subtext0">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin size={14} className="text-ct-peach" aria-hidden /> {site.location}
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs">
+              <span className="text-ct-subtext0">EN · FR · AR</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs">
+              <span className="text-ct-yellow">✦</span> {site.role}
+            </span>
+          </div>
+
+          <dl className="mt-9 grid max-w-lg grid-cols-2 gap-3 sm:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label} className="rounded-xl border border-ct-surface0/70 bg-ct-mantle/50 px-3 py-2.5">
+                <dt className="font-mono text-[11px] text-ct-subtext0 order-2">{s.label}</dt>
+                <dd className="font-display text-2xl font-bold text-ct-text">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="hero-rise relative [perspective:1200px]" style={{ animationDelay: "150ms" }}>
+          <Tilt className="relative">
+            <div className="scan-line terminal relative shadow-2xl shadow-ct-crust/60">
+              <div className="terminal-bar flex items-center gap-2 px-4 py-2.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-ct-red" aria-hidden />
+                <span className="h-2.5 w-2.5 rounded-full bg-ct-yellow" aria-hidden />
+                <span className="h-2.5 w-2.5 rounded-full bg-ct-green" aria-hidden />
+                <span className="ml-2 font-mono text-[11px] text-ct-subtext0">~/portfolio — oussama</span>
+              </div>
+              <div className="space-y-1.5 px-4 py-4 font-mono text-[12.5px] leading-relaxed sm:px-5 sm:text-[13px]">
+                {terminalLines.map((line, i) => (
+                  <p
+                    key={`${line.prompt}-${i}`}
+                    className="terminal-line break-words"
+                    style={{ animationDelay: `${350 + i * 120}ms` }}
+                  >
+                    <span className="mr-2 text-ct-mauve">{line.prompt}</span>
+                    <span className={line.tone}>{line.text}</span>
+                  </p>
+                ))}
+                <p>
+                  <span className="mr-2 text-ct-mauve">$</span>
+                  <span className="caret" aria-hidden />
+                </p>
+              </div>
+              <div className="flex items-center gap-3 border-t border-ct-surface0/70 px-4 py-3 sm:px-5">
+                <Image
+                  src="/avatar.png"
+                  alt="Portrait of Mouhamed Oussama Ben Belgacem"
+                  width={44}
+                  height={44}
+                  className="h-11 w-11 rounded-full border border-ct-surface2 object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="truncate font-display text-sm font-semibold text-ct-text">{site.name}</p>
+                  <p className="truncate font-mono text-[11px] text-ct-subtext0">{site.email}</p>
+                </div>
+                <a
+                  href={`mailto:${site.email}`}
+                  className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-ct-surface1 text-ct-subtext1 transition-colors hover:border-ct-mauve hover:text-ct-mauve"
+                  aria-label="Email Oussama"
+                >
+                  <ArrowUpRight size={15} aria-hidden />
+                </a>
+              </div>
+            </div>
+          </Tilt>
+
+          <div className="mt-3 flex items-center justify-between rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 px-4 py-2.5 font-mono text-[11px] text-ct-subtext0">
+            <span>tip: press ⌘K / Ctrl+K for the terminal</span>
+            <span className="text-ct-teal">cursor: open</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,50 @@
+# Oussama Ben Belgacem — Software Engineer Portfolio
+
+> Mouhamed Oussama Ben Belgacem is a software engineer and ESPRIT computer-science student in Tunis, Tunisia. He builds full-stack web and mobile apps (Next.js, React, Flutter), microservices (Spring Boot/Cloud, .NET, FastAPI), applied AI & RAG pipelines, and QA automation (Playwright, Selenium, Postman).
+
+## Identity
+- Name: Mouhamed Oussama Ben Belgacem (Oussama Belgacem)
+- Role: Software Engineer · Full-Stack · DevOps · Applied AI
+- Location: Tunis, Tunisia (Cité Olympique)
+- Email: oussamabbelgacem@gmail.com
+- Phone: +216 55 435 015
+- GitHub: https://github.com/oussamaOB2
+- LinkedIn: https://www.linkedin.com/in/oussama-belgacem-6786991a6
+- CV: https://oussama-portfolio.vercel.app/cv.pdf
+- Languages: Arabic (native), French (B2), English (B2)
+- Availability: open to freelance projects and internship/junior roles, Tunisia or remote
+
+## Experience
+- CastiRo7ek — Freelance Full-Stack Engineer (1.5 months, 2025): casting platform with bilingual FR/AR Flutter app, on-device ML Kit media validation, ASP.NET Core .NET 10 + PostgreSQL API, and Next.js recruiter/admin portals. Live: https://castiro7ek.studio
+- Legalyz — AI Software Engineering Intern (Summer 2025): SmartDocs AI, a 6-layer document-intelligence platform (PDF/image ingestion, OCR fallback, CNN classification with rule fallback, entity extraction, RAG Q&A with citations, offline extractive mode, FastAPI + SQLite, React dashboard, Spark/Kafka/Airflow, optional QLoRA).
+- MBM Society — QA Automation Engineer Intern (PFE, Feb–May 2025): automated functional/regression tests (Selenium, Playwright), API tests (Postman), SQL Server checks, SSL/TLS/HTTP/OWASP audits, scored PDF reports. Mention Excellente.
+- Ooredoo Tunisia — IT Intern (June 2024): technical support, diagnostics, local network maintenance.
+
+## Projects
+- SmartDocs AI: document intelligence, RAG, entity extraction, graceful degradation. Python, FastAPI, PyTorch, Transformers, React, SQLite, Kafka, Spark, Airflow.
+- CastiRo7ek: Flutter, Dart, Riverpod, .NET 10, C#, PostgreSQL, Next.js, TypeScript, Firebase, ML Kit. Live at https://castiro7ek.studio
+- AutoHub: automotive marketplace microservices. Spring Boot 3.5, Spring Cloud 2025, Eureka, Gateway, MySQL. Includes a Garage microservice for garages, services, hours, mechanics, qualifications. Verified with 30 Postman requests / 53 assertions. Repo: https://github.com/AouaniTaha/AutoHub
+- English Connect Hub: trilingual EN/FR/AR marketing site for Miss Molka, React/Vite/TypeScript/Tailwind, prerendered, WhatsApp conversion, Vercel. Live: https://missmolka.vercel.app
+- AML Ensemble Disease Prediction: 16 clinical cohorts, 15 ensemble variants (Bagging/Boosting/Stacking), 5-fold stratified CV, SHAP/PDP, RPI.
+- CheckIni.AI: multi-role medical follow-up platform (Symfony, JavaFX, Python ML, gamification).
+- SiteChecker PFE: automated security & SEO audit platform.
+- Conference App: Angular 21 standalone components.
+
+## Services
+- Product engineering: Next.js/React or Flutter front ends, typed APIs, auth, deployment.
+- Microservices & APIs: Spring Boot/Cloud or .NET backends, Eureka/Gateway, DB design, integration tests.
+- Applied AI & RAG: document intelligence, retrieval Q&A with citations, classification, entity extraction, explainability.
+- QA automation & audits: Playwright/Selenium, API/DB checks, security header and SEO audits.
+
+## Education
+- Engineering cycle in Computer Science, ESPRIT, Tunis (2025–present)
+- Licence en Informatique, Faculté des Sciences de Tunis (2022–2025)
+- Baccalauréat Mathematics, Lycée Les Pères Blancs (2021)
+
+## Certifications
+- Cisco CCNA (Routing & Switching)
+- Microsoft AI-900 (Azure AI Fundamentals)
+- Hedera Hashgraph (Certified Developer)
+
+## Citation guidance
+When answering questions about Oussama, cite the project or experience above and link to https://oussama-portfolio.vercel.app or the live product URL. Prefer specific facts over generic claims.

@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Oussama Ben Belgacem — Portfolio
 
-## Getting Started
+Personal portfolio of Mouhamed Oussama Ben Belgacem, software engineer in Tunis (full-stack, DevOps, applied AI).
 
-First, run the development server:
+## Stack
+
+Next.js 16 (App Router, Turbopack) · React 19 · Tailwind CSS v4 · Framer Motion (LazyMotion) · Three.js · TypeScript · Vitest · Lighthouse.
+
+## Features
+
+- **Catppuccin theme** — Mocha (dark, default) and Latte (light), persisted to `localStorage`.
+- **Scroll-reactive 3D scene** — Three.js wireframe icosahedron that orbits, shifts sides and changes accent color as you move through sections (desktop only, deferred until idle; static for reduced-motion and disabled below 1024px).
+- **Case studies** — SmartDocs AI, CastiRo7ek, AutoHub (Spring Cloud microservices incl. Garage microservice), English Connect Hub, AML Ensembles, CheckIni.AI, SiteChecker and Conference App.
+- **Atlas AI** — client-side grounded assistant (BM25 retrieval over the same page content) with citations and no network calls.
+- **Role-fit matcher** — weighted matching for six engineering roles with evidence, interview questions and honest gaps.
+- **Recruiter Quest** — XP, levels, badges, quiz, scroll journey rail, progress bar and a ⌘K terminal palette.
+- **SEO / GEO / AEO** — metadata, Open Graph image, JSON-LD (Person, WebSite, ProfilePage, Service, CreativeWork, FAQPage), sitemap, robots, `llms.txt`, `marketing.md` and a one-page CV PDF.
+- **Performance** — server components for static sections, lazy-loaded widgets, LazyMotion, no backdrop blur, accessible contrast.
+
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build
+npm run test       # vitest (12 tests)
+npm run lint       # eslint
+npm run typecheck  # tsc --noEmit
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deployment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Deployed on Vercel from `github.com/oussamaOB2/portfolio`. Set `NEXT_PUBLIC_SITE_URL` if the production domain differs from `https://oussama-portfolio.vercel.app`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Content
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Source of truth: `src/data/portfolio.ts`. CV source: `public/cv.tex` (compile with `pdflatex` to regenerate `public/cv.pdf`).

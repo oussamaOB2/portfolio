@@ -1,0 +1,142 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[top=0.3cm, bottom=0.2cm, left=0.8cm, right=0.8cm]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{parskip}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{tikz}
+
+\definecolor{primary}{RGB}{0, 90, 156}
+\definecolor{secondary}{RGB}{100, 100, 100}
+\definecolor{accent}{RGB}{230, 0, 0}
+
+\titleformat{\section}
+    {\color{primary}\normalfont\small\bfseries\uppercase}
+    {}
+    {0em}
+    {}
+    [\titlerule]
+\titlespacing*{\section}{0pt}{0.7ex plus .1ex minus .1ex}{0.35ex}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlist[itemize]{leftmargin=*, nosep, itemsep=0.01cm, topsep=0pt, after=\vspace{-0.12cm}}
+\hypersetup{colorlinks=true, urlcolor=primary, linkcolor=primary}
+\pagenumbering{gobble}
+
+\begin{document}
+
+\begin{tabularx}{\textwidth}{@{} X c @{}}
+    \begin{minipage}[t]{0.78\textwidth}
+        \vspace{0pt}
+        {\LARGE\bfseries Mouhamed Oussama Ben Belgacem}\\[2pt]
+        {\small\color{accent} Élève Ingénieur en Informatique (ESPRIT) | Full-Stack \& DevOps
+        | QA / Test Automatisé | IA appliquée}\\[4pt]
+        \begin{tabular}{@{}ll@{\hspace{12pt}}ll@{}}
+            {\small\faPhone} & {\small +216 55 435 015} &
+            {\small\faMapMarker} & {\small Cité Olympique, Tunis} \\
+            {\small\faEnvelope} & {\small\href{mailto:oussamabbelgacem@gmail.com}{oussamabbelgacem@gmail.com}} &
+            {\small\faLinkedin} & {\small\href{https://www.linkedin.com/in/oussama-belgacem-6786991a6}{linkedin.com/in/oussama-belgacem}} \\
+            {\small\faGithub} & {\small\href{https://github.com/oussamaOB2}{github.com/oussamaOB2}} &
+            & \\
+        \end{tabular}
+    \end{minipage}
+    \begin{minipage}[t]{0.2\textwidth}
+    \vspace{0pt}
+    \begin{flushright}
+        \begin{tikzpicture}
+            \clip (0,0) circle (1.25cm);
+            \node at (0,0) {\includegraphics[width=2.5cm]{LINKEDIN_PDP.png}};
+        \end{tikzpicture}
+    \end{flushright}
+    \end{minipage}
+\end{tabularx}
+
+\section*{\faUser\ À PROPOS}
+\footnotesize
+Élève ingénieur en informatique à ESPRIT, titulaire d'une licence en informatique (FST). Je conçois et livre des produits logiciels complets : plateformes web et mobiles, architectures microservices, pipelines d'IA/ML et automatisation de tests. Freelance pour CastiRo7ek et auteur d'un site personnel pour une professeure d'anglais (English Connect Hub), j'ai conçu SmartDocs AI chez Legalyz et contribué à AutoHub (marketplace microservices). Rigoureux, produit et orienté qualité, je cherche à apporter une valeur mesurable en environnement Agile.
+
+\section*{\faBriefcase\ EXPÉRIENCE PROFESSIONNELLE}
+
+\textbf{\faLaptopCode\ Développeur Full-Stack Freelance | CastiRo7ek \hfill \faCalendar\ 2025 -- Présent}\\
+Plateforme de casting et gestion de talents (Flutter iOS/Android, .NET 10 + PostgreSQL, Next.js).
+\begin{itemize}
+    \item Application Flutter bilingue FR/AR (RTL) : onboarding en 3 phases, profil talent, dashboard recruteur, notifications push (Firebase), auth Google/Facebook.
+    \item Détection et validation de médias sur appareil : ML Kit face detection, contrôle de pose et reconnaissance de texte, compression vidéo, stockage sécurisé.
+    \item Backend ASP.NET Core + EF Core/PostgreSQL, portail recruteur web Next.js (entry-web, recruiter-web, admin-web), contrats OpenAPI et client Dart généré.
+    \item Sécurité et qualité : audit sécurité, verrouillage d'accès, rate limiting, tests Playwright, CI/CD et déploiement web.
+\end{itemize}
+{\footnotesize\textbf{Stack :} Flutter, Dart, Riverpod, .NET 10, C\#, PostgreSQL, Next.js, TypeScript, Tailwind CSS, Firebase, ML Kit, Docker, GitHub Actions}
+
+\vspace{0.15em}
+
+\textbf{\faLaptopCode\ Stage Ingénieur IA \& Logiciel | Legalyz (Legaltech), Tunis \hfill \faCalendar\ 06/2025 -- 08/2025}\\
+\textit{\faStar\ SmartDocs AI} --- Plateforme d'intelligence documentaire modulaire.
+\begin{itemize}
+    \item Pipeline hybride PDF/images : extraction de texte, OCR de secours, classification (CNN entraîné + fallback par règles), extraction d'entités (dates, montants, identifiants fiscaux, organisations).
+    \item Questions-réponses fondées (RAG) avec recherche sémantique, citations de sources, mode extractif hors-ligne et dégradation progressive sur 6 couches.
+    \item API FastAPI, persistance SQLite (documents, rappels, collections, sessions), dashboard React/Vite/Tailwind, rappels intelligents créés depuis les dates extraites ou le chat.
+    \item Orchestration batch/stream : Spark, Kafka et DAG Airflow ; fine-tuning QLoRA (Llama-3-8B) optionnel, désactivé par défaut (confidentialité).
+\end{itemize}
+{\footnotesize\textbf{Stack :} Python, FastAPI, PyTorch, Transformers, React, Vite, Tailwind CSS, SQLite, Docker, Kafka, Spark, Airflow, QLoRA}
+
+\vspace{0.15em}
+
+\textbf{\faLaptopCode\ Stage PFE | MBM Society, Tunis \hfill \faCalendar\ 02/2025 -- 05/2025}\\
+{\footnotesize\faStar\ \textit{Mention Excellente}} --- Plateforme d'audit web automatisé (Sécurité \& SEO).
+\begin{itemize}
+    \item Conception et exécution de tests fonctionnels et de régression automatisés (Selenium, Playwright) ; tests d'API (Postman) et contrôles SQL Server.
+    \item Détection et suivi des anomalies : SSL/TLS, en-têtes HTTP, vulnérabilités OWASP ; rapports qualité structurés avec scoring personnalisé et export PDF.
+\end{itemize}
+{\footnotesize\textbf{Stack :} Python, Selenium, Playwright, Postman, SQL Server, FastAPI, Docker, Git, Jira}
+
+\vspace{0.15em}
+
+\textbf{\faLaptopCode\ Stage IT | Ooredoo Tunisie \hfill \faCalendar\ 06/2024}\\
+{\footnotesize Support technique, diagnostic matériel/logiciel et maintenance réseau local.}
+
+\section*{\faCode\ PROJETS SÉLECTIONNÉS}
+\begin{itemize}[leftmargin=0.0cm]
+    \item {\footnotesize\textbf{\faCar\ AutoHub} --- Marketplace automobile en microservices : Spring Boot 3.5 + Spring Cloud (Eureka, Gateway), MySQL, contrats REST, résilience et tests d'intégration (30 requêtes / 53 assertions Postman).}
+    \item {\footnotesize\textbf{\faBrain\ AML Ensemble Disease Prediction} --- Étude comparative Bagging / Boosting / Stacking : 16 cohortes cliniques, 15 variantes d'ensembles, validation croisée 5-fold, SHAP/PDP et indice RPI.}
+    \item {\footnotesize\textbf{\faChalkboardTeacher\ English Connect Hub} --- Site personnel pour une professeure d'anglais (Vite, React, TypeScript, Tailwind) : SEO multilingue EN/FR/AR, pré-rendu, CTA WhatsApp et déploiement Vercel.}
+    \item {\footnotesize\textbf{\faHeartbeat\ CheckIni.AI} --- Plateforme médicale multi-rôles (Symfony, JavaFX, Python ML) : scoring santé, rendez-vous, gamification, tests API et suivi Agile.}
+    \item {\footnotesize\textbf{\faGraduationCap\ Conference App} --- Application Angular 21 de gestion de conférences (composants standalone, data-binding, directives, pipes, tests).}
+\end{itemize}
+
+\section*{\faGraduationCap\ FORMATION}
+\begin{tabularx}{\textwidth}{@{} X r @{}}
+    \textbf{Cycle Ingénieur en Informatique} \textit{(en cours)} | ESPRIT, Tunis & \faCalendar\ 2025 -- Présent \\
+    \textbf{Licence en Informatique} | Faculté des Sciences de Tunis (FST) & \faCalendar\ 2022 -- 2025 \\
+    \textbf{Baccalauréat Mathématiques} | Lycée Les Pères Blancs, Tunis & \faCalendar\ 2021 \\
+\end{tabularx}
+
+\section*{\faCogs\ COMPÉTENCES}
+\begin{multicols}{2}
+\begin{itemize}
+    \item {\footnotesize\textbf{Frontend :} React, Next.js, TypeScript, Tailwind CSS, Flutter, Angular, Framer Motion}
+    \item {\footnotesize\textbf{Backend :} Spring Boot, .NET / C\#, FastAPI, Python, Node.js, REST, JWT}
+    \item {\footnotesize\textbf{Données :} PostgreSQL, MySQL, SQL Server, SQLite, JPA, EF Core}
+\end{itemize}
+\columnbreak
+\begin{itemize}
+    \item {\footnotesize\textbf{IA / ML :} PyTorch, Scikit-learn, Transformers, RAG, QLoRA, SHAP, Pandas}
+    \item {\footnotesize\textbf{DevOps \& QA :} Docker, Git, GitHub Actions, Vercel, Linux, Playwright, Selenium, Postman, Jira}
+    \item {\footnotesize\textbf{Méthodes :} Agile / Scrum, SDLC, revue de code, pair testing, UML}
+\end{itemize}
+\end{multicols}
+
+\section*{\faCertificate\ CERTIFICATIONS \& LANGUES}
+\begin{tabularx}{\textwidth}{@{} X X @{}}
+    {\footnotesize\textbf{Cisco CCNA} --- Routing \& Switching} & {\footnotesize\textbf{Arabe} --- Langue maternelle} \\
+    {\footnotesize\textbf{Microsoft AI-900} --- Azure AI Fundamentals} & {\footnotesize\textbf{Français} --- Courant (B2)} \\
+    {\footnotesize\textbf{Hedera Hashgraph} --- Développeur Certifié} & {\footnotesize\textbf{Anglais} --- Courant (B2)} \\
+\end{tabularx}
+
+\end{document}

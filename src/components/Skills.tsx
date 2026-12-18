@@ -1,0 +1,119 @@
+import { Award, GraduationCap, Languages } from "lucide-react";
+import { certifications, education, skillGroups, spokenLanguages } from "@/data/portfolio";
+
+const toneBorder: Record<string, string> = {
+  blue: "border-t-ct-blue",
+  mauve: "border-t-ct-mauve",
+  green: "border-t-ct-green",
+  peach: "border-t-ct-peach",
+  teal: "border-t-ct-teal",
+  yellow: "border-t-ct-yellow",
+};
+
+const toneText: Record<string, string> = {
+  blue: "text-ct-blue",
+  mauve: "text-ct-mauve",
+  green: "text-ct-green",
+  peach: "text-ct-peach",
+  teal: "text-ct-teal",
+  yellow: "text-ct-yellow",
+};
+
+export function Skills() {
+  return (
+    <section id="skills" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <div className="mb-8 max-w-2xl">
+        <p className="section-label mb-2">Skills & education</p>
+        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+          A stack chosen for shipping
+        </h2>
+        <p className="mt-3 text-ct-subtext1">
+          Six areas, each anchored in delivered projects. Levels reflect real project usage, not tutorials.
+        </p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {skillGroups.map((g) => (
+          <div key={g.title} className={`card border-t-2 p-5 ${toneBorder[g.tone]}`}
+          >
+            <h3 className={`font-display text-base font-bold ${toneText[g.tone]}`}>{g.title}</h3>
+            <ul className="mt-3.5 space-y-2.5">
+              {g.items.map((item) => (
+                <li key={item.name}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-sm text-ct-text">{item.name}</span>
+                    <span className="flex gap-0.5" role="img" aria-label={`${item.level} out of 5`}>
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <span
+                          key={i}
+                          className={`h-1.5 w-2.5 rounded-full ${
+                            i < item.level ? toneText[g.tone].replace("text-", "bg-") : "bg-ct-surface1"
+                          }`}
+                        />
+                      ))}
+                    </span>
+                  </div>
+                  {item.note && <p className="mt-0.5 font-mono text-[10.5px] text-ct-subtext0">{item.note}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div id="education" className="mt-12 grid gap-4 lg:grid-cols-[1.4fr_0.6fr]">
+        <div className="card p-5 sm:p-6">
+          <p className="mb-4 flex items-center gap-2 font-display text-lg font-bold">
+            <GraduationCap size={18} className="text-ct-mauve" aria-hidden /> Education
+          </p>
+          <ol className="space-y-4">
+            {education.map((ed) => (
+              <li key={ed.degree} className="border-b border-ct-surface0/60 pb-4 last:border-0 last:pb-0">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-sm font-semibold text-ct-text">{ed.degree}</p>
+                  <span className="font-mono text-[11px] text-ct-subtext0">{ed.period}</span>
+                </div>
+                <p className="mt-0.5 text-sm text-ct-mauve">{ed.school}</p>
+                <p className="mt-1 font-mono text-[11px] text-ct-subtext0">{ed.place}</p>
+                {ed.note && <p className="mt-1.5 text-xs leading-relaxed text-ct-subtext0">{ed.note}</p>}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="space-y-4">
+          <div className="card p-5">
+            <p className="mb-3 flex items-center gap-2 font-display text-base font-bold">
+              <Award size={16} className="text-ct-yellow" aria-hidden /> Certifications
+            </p>
+            <ul className="space-y-2.5">
+              {certifications.map((c) => (
+                <li key={c.name} className="flex items-start gap-2.5">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ct-yellow" aria-hidden />
+                  <div>
+                    <p className="text-sm text-ct-text">{c.name}</p>
+                    <p className="text-xs text-ct-subtext0">{c.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="card p-5">
+            <p className="mb-3 flex items-center gap-2 font-display text-base font-bold">
+              <Languages size={16} className="text-ct-teal" aria-hidden /> Languages
+            </p>
+            <ul className="space-y-2">
+              {spokenLanguages.map((l) => (
+                <li key={l.name} className="flex items-center justify-between gap-2 text-sm">
+                  <span className="text-ct-text">{l.name}</span>
+                  <span className="font-mono text-[11px] text-ct-subtext0">{l.level}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

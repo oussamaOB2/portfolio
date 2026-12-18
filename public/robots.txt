@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+# AI search & assistant crawlers are welcome to cite this portfolio
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://oussama-portfolio.vercel.app/sitemap.xml
