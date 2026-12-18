@@ -14,4 +14,4 @@ Product engineering · Microservices & APIs · Applied AI & RAG · QA automation
 
 ## Contact
 Email oussamabbelgacem@gmail.com · Phone +216 55 435 015 · LinkedIn linkedin.com/in/oussama-belgacem-6786991a6 · GitHub github.com/oussamaOB2
-Download CV: https://portfolio-two-psi-95.vercel.app/cv.pdf
+Download CV: https://oussamabelgacem.vercel.app/cv.pdf

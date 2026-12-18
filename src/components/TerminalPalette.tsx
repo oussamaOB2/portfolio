@@ -25,7 +25,7 @@ const HELP = `Available commands:
 export function TerminalPalette() {
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<Line[]>([
-    { kind: "output", text: "Welcome to oussama.dev terminal. Type 'help' to list commands." },
+    { kind: "output", text: "Welcome to oussamabelgacem terminal. Type 'help' to list commands." },
   ]);
   const [input, setInput] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);

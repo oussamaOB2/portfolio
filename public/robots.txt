@@ -14,4 +14,4 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap: https://portfolio-two-psi-95.vercel.app/sitemap.xml
+Sitemap: https://oussamabelgacem.vercel.app/sitemap.xml

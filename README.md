@@ -4,7 +4,7 @@ Personal portfolio of Mouhamed Oussama Ben Belgacem, software engineer in Tunis 
 
 ## Stack
 
-Next.js 16 (App Router, Turbopack) · React 19 · Tailwind CSS v4 · Framer Motion (LazyMotion) · Three.js · TypeScript · Vitest · Lighthouse.
+Next.js 16 (App Router, Turbopack) · React 19 · Tailwind CSS v4 · Three.js · TypeScript · Vitest · Lighthouse.
 
 ## Features
 
@@ -30,7 +30,7 @@ npm run typecheck  # tsc --noEmit
 
 ## Deployment
 
-Deployed on Vercel from `github.com/oussamaOB2/portfolio`. Set `NEXT_PUBLIC_SITE_URL` if the production domain differs from `https://portfolio-two-psi-95.vercel.app`.
+Deployed on Vercel from `github.com/oussamaOB2/portfolio`. Set `NEXT_PUBLIC_SITE_URL` if the production domain differs from `https://oussamabelgacem.vercel.app`.
 
 ## Content
 

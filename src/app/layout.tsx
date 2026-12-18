@@ -102,7 +102,7 @@ const themeScript = `(() => {
     document.documentElement.setAttribute("data-theme", t === "latte" ? "latte" : "mocha");
   } catch {}
   try {
-    if (sessionStorage.getItem("ob-portfolio-intro-seen")) document.documentElement.dataset.intro = "off";
+    if (sessionStorage.getItem("ob-portfolio-intro-seen") === "1") document.documentElement.dataset.intro = "off";
   } catch {}
 })();`;
 

@@ -53,7 +53,7 @@ export const site = {
   cv: "/cv.pdf",
   available: "Open to freelance & internship",
   languages: ["English", "French", "Arabic"],
-  url: typeof process !== "undefined" && process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL : "https://portfolio-two-psi-95.vercel.app",
+  url: typeof process !== "undefined" && process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL : "https://oussamabelgacem.vercel.app",
 } as const;
 
 export const stats = [

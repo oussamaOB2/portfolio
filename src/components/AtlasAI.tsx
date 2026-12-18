@@ -1,9 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Bot, CornerDownLeft, ExternalLink, Sparkles, User } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Bot, CornerDownLeft, ExternalLink, Mic, MicOff, Sparkles, User, Volume2, VolumeX } from "lucide-react";
 import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/assistant";
 import { useQuest } from "@/components/QuestProvider";
+import {
+  canRecognizeSpeech,
+  canSynthesizeSpeech,
+  describeSpeechError,
+  getSpeechRecognition,
+  recognitionLanguage,
+  speakText,
+  type SpeechRecognitionLike,
+} from "@/lib/voice";
 
 type Message = {
   id: number;
@@ -19,13 +28,63 @@ const initial: Message = {
   text: "Hi, I'm Atlas AI — Oussama's grounded portfolio assistant. I run entirely in your browser, no API key or network calls. Ask me about projects, stack, experience or availability, and I'll cite the section I used.",
 };
 
+type VoiceStatus = "idle" | "starting" | "listening" | "denied";
+
 export function AtlasAI() {
   const [messages, setMessages] = useState<Message[]>([initial]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [readAloud, setReadAloud] = useState(false);
+  const [speakingId, setSpeakingId] = useState<number | null>(null);
+  const [listening, setListening] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState<VoiceStatus>("idle");
+  const [voiceNote, setVoiceNote] = useState("");
+  const [recognitionSupported, setRecognitionSupported] = useState(false);
+  const [synthesisSupported, setSynthesisSupported] = useState(false);
+
   const idRef = useRef(1);
   const inputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const stopSpeechRef = useRef<(() => void) | null>(null);
+  const readAloudRef = useRef(false);
+  const speakReplyRef = useRef<(text: string, id: number) => void>(() => {});
   const { award } = useQuest();
+
+  useEffect(() => {
+    // Feature detection only exists in the browser.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRecognitionSupported(canRecognizeSpeech());
+    setSynthesisSupported(canSynthesizeSpeech());
+  }, []);
+
+  useEffect(() => {
+    readAloudRef.current = readAloud;
+  }, [readAloud]);
+
+  const stopSpeaking = useCallback(() => {
+    stopSpeechRef.current?.();
+    stopSpeechRef.current = null;
+    setSpeakingId(null);
+  }, []);
+
+  const speakReply = useCallback(
+    (text: string, id: number) => {
+      if (!canSynthesizeSpeech()) return;
+      stopSpeaking();
+      setSpeakingId(id);
+      stopSpeechRef.current = speakText(text, { rate: 1.02 });
+      // SpeechSynthesis does not always fire reliable events across browsers; estimate end time.
+      const estimatedMs = Math.min(90000, 1200 + text.length * 62);
+      window.setTimeout(() => {
+        setSpeakingId((current) => (current === id ? null : current));
+      }, estimatedMs);
+    },
+    [stopSpeaking],
+  );
+
+  useEffect(() => {
+    speakReplyRef.current = speakReply;
+  }, [speakReply]);
 
   useEffect(() => {
     const focus = () => {
@@ -36,25 +95,129 @@ export function AtlasAI() {
     return () => window.removeEventListener("focus-atlas", focus);
   }, []);
 
-  const send = (raw: string) => {
-    const q = raw.trim();
-    if (!q || busy) return;
-    const userId = idRef.current++;
-    setMessages((m) => [...m, { id: userId, role: "user", text: q }]);
-    setInput("");
-    setBusy(true);
-    award("ai", 15, "Asked Atlas AI");
+  // Stop any active speech or recognition when the component unmounts.
+  useEffect(() => {
+    return () => {
+      stopSpeechRef.current?.();
+      recognitionRef.current?.abort();
+      if (canSynthesizeSpeech()) window.speechSynthesis.cancel();
+    };
+  }, []);
 
-    window.setTimeout(() => {
-      const result = answerQuestion(q);
-      const botId = idRef.current++;
-      setMessages((m) => [
-        ...m,
-        { id: botId, role: "assistant", text: result.text, sources: result.sources, fit: result.fit },
-      ]);
-      setBusy(false);
-    }, 320);
+  const send = useCallback(
+    (raw: string, viaVoice = false) => {
+      const q = raw.trim();
+      if (!q || busy) return;
+      const userId = idRef.current++;
+      setMessages((m) => [...m, { id: userId, role: "user", text: q }]);
+      setInput("");
+      setBusy(true);
+      setVoiceNote("");
+      stopSpeaking();
+      award("ai", 15, viaVoice ? "Asked Atlas AI by voice" : "Asked Atlas AI");
+
+      window.setTimeout(() => {
+        const result = answerQuestion(q);
+        const botId = idRef.current++;
+        setMessages((m) => [
+          ...m,
+          { id: botId, role: "assistant", text: result.text, sources: result.sources, fit: result.fit },
+        ]);
+        setBusy(false);
+        if (readAloudRef.current) speakReplyRef.current(result.text, botId);
+      }, 320);
+    },
+    [busy, stopSpeaking, award],
+  );
+
+  const stopListening = useCallback(() => {
+    recognitionRef.current?.stop();
+    recognitionRef.current = null;
+    setListening(false);
+    setVoiceStatus("idle");
+  }, []);
+
+  const startListening = useCallback(() => {
+    if (listening) {
+      stopListening();
+      return;
+    }
+    const Recognition = getSpeechRecognition();
+    if (!Recognition) {
+      setVoiceNote("Voice input needs Chrome, Edge or Safari. You can keep typing below.");
+      return;
+    }
+    stopSpeaking();
+    setVoiceNote("");
+    try {
+      const recognition = new Recognition();
+      recognition.lang = recognitionLanguage(navigator.language);
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        setListening(true);
+        setVoiceStatus("listening");
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        let finalText = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const result = event.results[i];
+          const transcript = result[0]?.transcript ?? "";
+          if (result.isFinal) finalText += transcript;
+          else interim += transcript;
+        }
+        if (interim) setInput(interim);
+        if (finalText.trim()) {
+          setListening(false);
+          setVoiceStatus("idle");
+          send(finalText.trim(), true);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        const error = event.error;
+        setListening(false);
+        recognitionRef.current = null;
+        if (error === "not-allowed" || error === "service-not-allowed") setVoiceStatus("denied");
+        else setVoiceStatus("idle");
+        const message = describeSpeechError(error);
+        if (message) setVoiceNote(message);
+      };
+
+      recognition.onend = () => {
+        recognitionRef.current = null;
+        setListening(false);
+        setVoiceStatus((s) => (s === "listening" ? "idle" : s));
+      };
+
+      recognitionRef.current = recognition;
+      setVoiceStatus("starting");
+      recognition.start();
+    } catch {
+      setListening(false);
+      setVoiceStatus("idle");
+      setVoiceNote("Voice input could not start. Check microphone permissions and try again.");
+    }
+  }, [listening, stopListening, stopSpeaking, send]);
+
+  const toggleReadAloud = () => {
+    setReadAloud((on) => {
+      const next = !on;
+      if (!next) stopSpeaking();
+      return next;
+    });
   };
+
+  const listeningHint =
+    voiceStatus === "starting"
+      ? "Requesting microphone…"
+      : voiceStatus === "listening"
+        ? "Listening… speak your question"
+        : voiceNote;
 
   return (
     <section id="atlas" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
@@ -72,8 +235,8 @@ export function AtlasAI() {
             {[
               ["BM25-style retrieval", "Ranked passages from projects, experience, skills and FAQ"],
               ["Grounded citations", "Every answer links back to the section it came from"],
-              ["Role–fit scoring", "Weighted matching for six engineering roles"],
-              ["Zero network calls", "Works offline once the page is loaded"],
+              ["Voice in & out", "Ask by microphone and hear answers spoken with the browser's voice engine"],
+              ["Zero network calls", "Works offline once the page is loaded — voice uses your device's speech APIs"],
             ].map(([t, d]) => (
               <div key={t} className="flex gap-3 rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 p-3">
                 <Sparkles size={16} className="mt-0.5 shrink-0 text-ct-yellow" aria-hidden />
@@ -110,9 +273,27 @@ export function AtlasAI() {
                 <p className="font-mono text-[10px] text-ct-subtext0">local · grounded · no network</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-ct-green/30 bg-ct-green/10 px-2 py-0.5 font-mono text-[10px] text-ct-green">
-              <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-ct-green" aria-hidden /> online
-            </span>
+            <div className="flex items-center gap-1.5">
+              {synthesisSupported && (
+                <button
+                  type="button"
+                  onClick={toggleReadAloud}
+                  aria-pressed={readAloud}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 font-mono text-[10px] transition-colors ${
+                    readAloud
+                      ? "border-ct-mauve/50 bg-ct-mauve/15 text-ct-mauve"
+                      : "border-ct-surface1 text-ct-subtext0 hover:border-ct-mauve hover:text-ct-mauve"
+                  }`}
+                  title={readAloud ? "Spoken answers are on" : "Hear answers spoken aloud"}
+                >
+                  {readAloud ? <Volume2 size={11} aria-hidden /> : <VolumeX size={11} aria-hidden />}
+                  Read aloud
+                </button>
+              )}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ct-green/30 bg-ct-green/10 px-2 py-0.5 font-mono text-[10px] text-ct-green">
+                <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-ct-green" aria-hidden /> online
+              </span>
+            </div>
           </div>
 
           <div className="flex h-[340px] flex-col gap-3 overflow-y-auto p-4" aria-live="polite">
@@ -137,19 +318,43 @@ export function AtlasAI() {
                     {m.text}
                   </div>
 
-                  {m.sources && m.sources.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {m.sources.map((s) => (
-                        <a
-                          key={s.id}
-                          href={s.anchor}
-                          className="inline-flex items-center gap-1 rounded-full border border-ct-surface1 px-2 py-0.5 font-mono text-[10px] text-ct-subtext0 transition-colors hover:border-ct-blue hover:text-ct-blue"
-                        >
-                          {s.title} <ExternalLink size={9} aria-hidden />
-                        </a>
-                      ))}
-                    </div>
-                  )}
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    {m.role === "assistant" && synthesisSupported && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (speakingId === m.id) {
+                            stopSpeaking();
+                            setReadAloud(false);
+                          } else {
+                            speakReply(m.text, m.id);
+                          }
+                        }}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                          speakingId === m.id
+                            ? "border-ct-mauve/50 bg-ct-mauve/15 text-ct-mauve"
+                            : "border-ct-surface1 text-ct-subtext0 hover:border-ct-mauve hover:text-ct-mauve"
+                        }`}
+                        aria-label={speakingId === m.id ? "Stop reading this answer" : "Read this answer aloud"}
+                      >
+                        {speakingId === m.id ? <VolumeX size={10} aria-hidden /> : <Volume2 size={10} aria-hidden />}
+                        {speakingId === m.id ? "Stop" : "Listen"}
+                      </button>
+                    )}
+                    {m.sources && m.sources.length > 0 && (
+                      <>
+                        {m.sources.map((s) => (
+                          <a
+                            key={s.id}
+                            href={s.anchor}
+                            className="inline-flex items-center gap-1 rounded-full border border-ct-surface1 px-2 py-0.5 font-mono text-[10px] text-ct-subtext0 transition-colors hover:border-ct-blue hover:text-ct-blue"
+                          >
+                            {s.title} <ExternalLink size={9} aria-hidden />
+                          </a>
+                        ))}
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
@@ -173,6 +378,17 @@ export function AtlasAI() {
             )}
           </div>
 
+          {(listeningHint || listening) && (
+            <p
+              role="status"
+              className={`border-t border-ct-surface0/70 px-4 py-2 font-mono text-[11px] ${
+                voiceStatus === "denied" || voiceNote ? "text-ct-peach" : "text-ct-mauve"
+              }`}
+            >
+              {listeningHint}
+            </p>
+          )}
+
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -188,9 +404,32 @@ export function AtlasAI() {
               id="atlas-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about projects, stack, availability…"
+              placeholder={listening ? "Listening…" : "Ask about projects, stack, availability…"}
               className="min-w-0 flex-1 rounded-lg border border-ct-surface1 bg-ct-base px-3 py-2.5 text-sm text-ct-text placeholder:text-ct-subtext0 focus:border-ct-mauve focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={startListening}
+              disabled={busy}
+              aria-pressed={listening}
+              aria-label={listening ? "Stop voice input" : recognitionSupported ? "Ask by voice" : "Voice input unavailable in this browser"}
+              title={
+                recognitionSupported
+                  ? listening
+                    ? "Stop listening"
+                    : "Ask by voice"
+                  : "Voice input needs Chrome, Edge or Safari — type instead"
+              }
+              className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                listening
+                  ? "border-ct-red/60 bg-ct-red/15 text-ct-red"
+                  : recognitionSupported
+                    ? "border-ct-surface1 text-ct-subtext1 hover:border-ct-mauve hover:text-ct-mauve"
+                    : "border-ct-surface0 text-ct-subtext0"
+              }`}
+            >
+              {listening ? <MicOff size={16} aria-hidden /> : <Mic size={16} aria-hidden />}
+            </button>
             <button
               type="submit"
               disabled={!input.trim() || busy}

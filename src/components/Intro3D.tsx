@@ -22,43 +22,44 @@ function hardwareWebGL(): boolean {
   }
 }
 
+type Phase = "idle" | "shown" | "leaving" | "gone";
+
 /**
  * Cinematic 3D opening: draggable PBR scene from Three.js on hardware-accelerated
  * desktops and an interactive CSS-3D cube everywhere else. Shown once per session.
+ *
+ * Rendered only after mount so a blocked script or hydration error can never leave
+ * an opaque overlay covering the portfolio.
  */
 export function Intro3D() {
-  const [leaving, setLeaving] = useState(false);
-  const [gone, setGone] = useState(false);
+  const [phase, setPhase] = useState<Phase>("idle");
   const [webgl, setWebgl] = useState(false);
   const cubeRef = useRef<HTMLDivElement>(null);
+  const leavingRef = useRef(false);
 
   useEffect(() => {
     let seen = false;
     try {
-      seen = !!sessionStorage.getItem(STORAGE_KEY);
+      seen = sessionStorage.getItem(STORAGE_KEY) === "1";
     } catch {
-      // storage blocked: keep showing
+      // storage blocked: show the intro
     }
-    let cancelled = false;
-    const id = window.setTimeout(() => {
-      if (cancelled) return;
-      if (seen || document.documentElement.dataset.intro === "off") {
-        setGone(true);
-        return;
-      }
-      document.body.style.overflow = "hidden";
-      if (window.matchMedia("(min-width: 1024px)").matches && hardwareWebGL()) setWebgl(true);
-    }, 0);
+    if (seen || document.documentElement.dataset.intro === "off") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPhase("gone");
+      return;
+    }
+    document.body.style.overflow = "hidden";
+    setPhase("shown");
+    if (window.matchMedia("(min-width: 1024px)").matches && hardwareWebGL()) setWebgl(true);
     return () => {
-      cancelled = true;
-      window.clearTimeout(id);
       document.body.style.overflow = "";
     };
   }, []);
 
   // Interactive CSS-3D cube: CSS handles idle spin; pointer events override it (no rAF loop).
   useEffect(() => {
-    if (webgl || gone) return;
+    if (phase !== "shown" || webgl) return;
     const el = cubeRef.current;
     if (!el) return;
     let rx = -18;
@@ -96,11 +97,12 @@ export function Intro3D() {
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
-  }, [webgl, gone]);
+  }, [phase, webgl]);
 
   const enter = useCallback(() => {
-    if (leaving) return;
-    setLeaving(true);
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    setPhase("leaving");
     try {
       sessionStorage.setItem(STORAGE_KEY, "1");
     } catch {
@@ -108,13 +110,13 @@ export function Intro3D() {
     }
     document.documentElement.dataset.intro = "off";
     window.setTimeout(() => {
-      setGone(true);
+      setPhase("gone");
       document.body.style.overflow = "";
     }, 650);
-  }, [leaving]);
+  }, []);
 
   useEffect(() => {
-    if (gone) return;
+    if (phase !== "shown") return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Enter" || e.key === "Escape" || e.key === " ") {
         e.preventDefault();
@@ -123,15 +125,17 @@ export function Intro3D() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [gone, enter]);
+  }, [phase, enter]);
 
-  if (gone) return null;
+  if (phase === "idle" || phase === "gone") return null;
+  const leaving = phase === "leaving";
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Portfolio 3D intro"
+      onClick={enter}
       className={`intro-root fixed inset-0 z-[120] flex flex-col items-center justify-center overflow-hidden bg-ct-crust text-ct-text transition-all duration-[600ms] ${
         leaving ? "pointer-events-none scale-[1.04] opacity-0" : "opacity-100"
       }`}
@@ -157,7 +161,7 @@ export function Intro3D() {
       <div className="pointer-events-none relative z-10 mx-auto max-w-xl px-6 text-center">
         <div className="pointer-events-auto mb-5 inline-flex items-center gap-2 rounded-full border border-ct-mauve/40 bg-ct-mantle/80 px-3 py-1.5 font-mono text-[11px] text-ct-mauve">
           <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-ct-green" aria-hidden />
-          oussama.dev — interactive opening
+          oussamabelgacem — interactive opening
         </div>
         <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
           Software that
@@ -169,13 +173,16 @@ export function Intro3D() {
         </p>
         <button
           type="button"
-          onClick={enter}
+          onClick={(e) => {
+            e.stopPropagation();
+            enter();
+          }}
           className="btn btn-primary pointer-events-auto mt-7 px-6 py-3 text-base"
           autoFocus
         >
           <Code2 size={17} aria-hidden /> Enter portfolio <ArrowRight size={16} aria-hidden />
         </button>
-        <p className="mt-3 font-mono text-[11px] text-ct-subtext0">drag to spin · press Enter to continue</p>
+        <p className="mt-3 font-mono text-[11px] text-ct-subtext0">drag to spin · press Enter or click anywhere to continue</p>
       </div>
     </div>
   );
