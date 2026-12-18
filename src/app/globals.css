@@ -524,3 +524,8 @@ html[data-intro="off"] .intro-root {
     animation: none !important;
   }
 }
+
+/* Reserve scrollbar space so hiding it for the intro overlay does not shift layout (CLS). */
+html {
+  scrollbar-gutter: stable;
+}
