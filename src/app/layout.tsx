@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import { QuestProvider } from "@/components/QuestProvider";
-import { MotionProvider } from "@/components/MotionProvider";
+import { Intro3D } from "@/components/Intro3D";
 import { site } from "@/data/portfolio";
 
 const bricolage = Bricolage_Grotesque({
@@ -101,6 +101,9 @@ const themeScript = `(() => {
     const t = localStorage.getItem("ob-portfolio-theme");
     document.documentElement.setAttribute("data-theme", t === "latte" ? "latte" : "mocha");
   } catch {}
+  try {
+    if (sessionStorage.getItem("ob-portfolio-intro-seen")) document.documentElement.dataset.intro = "off";
+  } catch {}
 })();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -121,9 +124,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <MotionProvider>
-          <QuestProvider>{children}</QuestProvider>
-        </MotionProvider>
+        <Intro3D />
+        <QuestProvider>{children}</QuestProvider>
       </body>
     </html>
   );

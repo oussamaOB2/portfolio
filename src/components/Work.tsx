@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowUpRight, ExternalLink, Layers, Target, X } from "lucide-react";
 import { GithubIcon } from "@/components/BrandIcons";
 import { projects, type Project } from "@/data/portfolio";
@@ -35,11 +34,12 @@ export function Work() {
       if (projects.some((p) => p.slug === slug)) {
         setFilter("All");
         setOpenSlug(slug);
+        award(`project:${slug}`, 10, "Opened a case study");
       }
     };
     window.addEventListener("open-project", onOpen);
     return () => window.removeEventListener("open-project", onOpen);
-  }, []);
+  }, [award]);
 
   const active = projects.find((p) => p.slug === openSlug) ?? null;
   const shown = filter === "All" ? projects : projects.filter((p) => p.category === filter);
@@ -94,13 +94,9 @@ export function Work() {
         {shown.map((p, idx) => {
           const featured = p.featured && filter === "All";
           return (
-            <motion.article
+            <article
               key={p.slug}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.4, delay: Math.min(idx * 0.04, 0.2) }}
-              className={`card card-hover group flex flex-col overflow-hidden ${
+              className={`reveal card card-hover group flex flex-col overflow-hidden ${
                 featured && idx === 0 ? "md:col-span-2 lg:col-span-2" : ""
               }`}
             >
@@ -180,30 +176,22 @@ export function Work() {
                   </div>
                 </div>
               </div>
-            </motion.article>
+            </article>
           );
         })}
       </div>
 
-      <AnimatePresence>
-        {active && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] flex items-end justify-center bg-ct-crust/80 p-0 sm:items-center sm:p-6"
+      {active && (
+          <div
+            className="modal-in fixed inset-0 z-[80] flex items-end justify-center bg-ct-crust/80 p-0 sm:items-center sm:p-6"
             onClick={() => setOpenSlug(null)}
             role="dialog"
             aria-modal="true"
             aria-label={`${active.title} case study`}
           >
-            <motion.div
-              initial={{ y: 30, opacity: 0, scale: 0.98 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 30, opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
+            <div
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-ct-surface1 bg-ct-base shadow-2xl sm:rounded-2xl"
+              className="modal-card-in max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-ct-surface1 bg-ct-base shadow-2xl sm:rounded-2xl"
             >
               <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-ct-surface0/70 bg-ct-base/95 px-5 py-4">
                 <div>
@@ -296,10 +284,9 @@ export function Work() {
                   </div>
                 )}
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
     </section>
   );
 }

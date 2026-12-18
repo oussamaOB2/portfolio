@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { m as motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { Bot, CornerDownLeft, ExternalLink, Sparkles, User } from "lucide-react";
 import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/assistant";
 import { useQuest } from "@/components/QuestProvider";
@@ -25,7 +24,17 @@ export function AtlasAI() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const idRef = useRef(1);
+  const inputRef = useRef<HTMLInputElement>(null);
   const { award } = useQuest();
+
+  useEffect(() => {
+    const focus = () => {
+      inputRef.current?.focus();
+      inputRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    };
+    window.addEventListener("focus-atlas", focus);
+    return () => window.removeEventListener("focus-atlas", focus);
+  }, []);
 
   const send = (raw: string) => {
     const q = raw.trim();
@@ -90,13 +99,7 @@ export function AtlasAI() {
           </div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.45 }}
-          className="card overflow-hidden"
-        >
+        <div className="card reveal overflow-hidden">
           <div className="flex items-center justify-between gap-2 border-b border-ct-surface0/70 bg-ct-mantle/60 px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-ct-mauve/15 text-ct-mauve">
@@ -158,11 +161,10 @@ export function AtlasAI() {
                 <div className="rounded-xl border border-ct-surface0/70 bg-ct-mantle/70 px-3.5 py-3">
                   <span className="flex gap-1" aria-label="Atlas is thinking">
                     {[0, 1, 2].map((i) => (
-                      <motion.span
+                      <span
                         key={i}
-                        animate={{ opacity: [0.3, 1, 0.3] }}
-                        transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
-                        className="h-1.5 w-1.5 rounded-full bg-ct-mauve"
+                        className="thinking-dot h-1.5 w-1.5 rounded-full bg-ct-mauve"
+                        style={{ animationDelay: `${i * 150}ms` }}
                       />
                     ))}
                   </span>
@@ -182,6 +184,7 @@ export function AtlasAI() {
               Ask Atlas AI a question
             </label>
             <input
+              ref={inputRef}
               id="atlas-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -197,7 +200,7 @@ export function AtlasAI() {
               <CornerDownLeft size={16} aria-hidden />
             </button>
           </form>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

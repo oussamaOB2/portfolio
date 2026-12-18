@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { m as motion } from "framer-motion";
 import { CheckCircle2, Gauge, Target } from "lucide-react";
 import { roles } from "@/data/portfolio";
 import { scoreRole } from "@/lib/assistant";
@@ -112,13 +111,7 @@ export function RoleMatch() {
       </button>
 
       {result && (
-        <motion.div
-          initial={{ opacity: 0, y: 10, rotateX: 8 }}
-          animate={{ opacity: 1, y: 0, rotateX: 0 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-          style={{ transformPerspective: 900 }}
-          className="mt-5 rounded-xl border border-ct-surface0/70 bg-ct-mantle/50 p-4"
-        >
+        <div className="card-in mt-5 rounded-xl border border-ct-surface0/70 bg-ct-mantle/50 p-4">
           <div className="flex items-center gap-4">
             <div className="relative grid h-16 w-16 shrink-0 place-items-center">
               <svg viewBox="0 0 44 44" className="h-16 w-16 -rotate-90" aria-hidden>
@@ -192,7 +185,7 @@ export function RoleMatch() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       )}
     </div>
   );

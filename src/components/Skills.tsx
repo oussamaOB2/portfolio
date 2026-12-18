@@ -42,15 +42,15 @@ export function Skills() {
                 <li key={item.name}>
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-sm text-ct-text">{item.name}</span>
-                    <span className="flex gap-0.5" role="img" aria-label={`${item.level} out of 5`}>
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <span
-                          key={i}
-                          className={`h-1.5 w-2.5 rounded-full ${
-                            i < item.level ? toneText[g.tone].replace("text-", "bg-") : "bg-ct-surface1"
-                          }`}
-                        />
-                      ))}
+                    <span
+                      className="relative block h-1.5 w-14 overflow-hidden rounded-full bg-ct-surface1"
+                      role="img"
+                      aria-label={`${item.level} out of 5`}
+                    >
+                      <span
+                        className={`absolute inset-y-0 left-0 rounded-full ${toneText[g.tone].replace("text-", "bg-")}`}
+                        style={{ width: `${item.level * 20}%` }}
+                      />
                     </span>
                   </div>
                   {item.note && <p className="mt-0.5 font-mono text-[10.5px] text-ct-subtext0">{item.note}</p>}

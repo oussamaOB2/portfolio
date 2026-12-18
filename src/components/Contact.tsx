@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { m as motion } from "framer-motion";
 import { ArrowUpRight, Check, Copy, Download, Mail, MapPin, Phone } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
 import { faqs, services, site } from "@/data/portfolio";
@@ -99,13 +98,7 @@ export function Contact() {
             </div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.45 }}
-            className="terminal p-4 sm:p-5"
-          >
+          <div className="terminal reveal p-4 sm:p-5">
             <div className="mb-3 flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-ct-red" aria-hidden />
               <span className="h-2.5 w-2.5 rounded-full bg-ct-yellow" aria-hidden />
@@ -127,7 +120,7 @@ export function Contact() {
               <span>{state.contacted ? "✓ contact tracked — +25 XP earned" : "tip: reaching out unlocks the Connected badge"}</span>
               <ArrowUpRight size={12} aria-hidden />
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 
@@ -146,14 +139,10 @@ function Faq() {
         </h2>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
-        {faqs.map((f, i) => (
-          <motion.details
+        {faqs.map((f) => (
+          <details
             key={f.q}
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.35, delay: Math.min(i * 0.03, 0.15) }}
-            className="group rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 px-4 py-3.5 open:border-ct-mauve/40"
+            className="reveal group rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 px-4 py-3.5 open:border-ct-mauve/40"
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-ct-text marker:hidden">
               {f.q}
@@ -163,7 +152,7 @@ function Faq() {
               </span>
             </summary>
             <p className="mt-2.5 text-sm leading-relaxed text-ct-subtext1">{f.a}</p>
-          </motion.details>
+          </details>
         ))}
       </div>
     </div>

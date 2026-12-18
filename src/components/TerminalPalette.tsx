@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, m as motion } from "framer-motion";
 import { Terminal, X } from "lucide-react";
 import { useQuest } from "@/components/QuestProvider";
 import { answerQuestion } from "@/lib/assistant";
@@ -207,25 +206,17 @@ export function TerminalPalette() {
         <Terminal size={14} aria-hidden /> <span>⌘K</span>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[90] flex items-start justify-center bg-ct-crust/80 p-3 pt-[10vh] sm:p-6 sm:pt-[12vh]"
+      {open && (
+          <div
+            className="modal-in fixed inset-0 z-[90] flex items-start justify-center bg-ct-crust/80 p-3 pt-[10vh] sm:p-6 sm:pt-[12vh]"
             onClick={() => setOpen(false)}
             role="dialog"
             aria-modal="true"
             aria-label="Portfolio terminal"
           >
-            <motion.div
-              initial={{ opacity: 0, y: -10, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.98 }}
-              transition={{ duration: 0.2 }}
+            <div
               onClick={(e) => e.stopPropagation()}
-              className="terminal w-full max-w-2xl shadow-2xl"
+              className="terminal modal-card-in w-full max-w-2xl shadow-2xl"
             >
               <div className="terminal-bar flex items-center gap-2 px-4 py-2.5">
                 <Terminal size={13} className="text-ct-green" aria-hidden />
@@ -276,10 +267,9 @@ export function TerminalPalette() {
                   className="min-w-0 flex-1 bg-transparent font-mono text-[12.5px] text-ct-text placeholder:text-ct-subtext0 focus:outline-none"
                 />
               </form>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
     </>
   );
 }

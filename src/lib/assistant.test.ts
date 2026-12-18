@@ -66,21 +66,21 @@ describe("Atlas AI retrieval", () => {
 describe("Recruiter Quest", () => {
   it("levels progress monotonically", () => {
     const l0 = levelFor(0);
-    const l1 = levelFor(150);
+    const l1 = levelFor(100);
     const l2 = levelFor(600);
     expect(l0.index).toBe(0);
     expect(l1.index).toBe(2);
-    expect(l2.index).toBe(5);
+    expect(l2.index).toBe(3);
     expect(l2.progress).toBe(1);
   });
 
   it("awards badges from state", () => {
     const badges = earnedBadges({
       ...initialQuestState,
-      xp: 600,
-      seen: ["section:work", "section:skills", "section:quest", "project:a", "project:b", "project:c"],
+      xp: 200,
+      seen: ["section:work", "section:skills", "section:quest", "project:a", "project:b"],
       answers: ["answer:q1", "answer:q2", "answer:q3"],
-      terminalCmds: 3,
+      terminalCmds: 2,
       aiQuestions: 3,
       fitRuns: 1,
       themeToggles: 1,
@@ -91,6 +91,7 @@ describe("Recruiter Quest", () => {
     expect(badges).toContain("scout");
     expect(badges).toContain("case-explorer");
     expect(badges).toContain("quiz-ace");
+    expect(badges).toContain("case-explorer");
     expect(badges).toContain("connected");
   });
 

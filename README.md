@@ -30,7 +30,7 @@ npm run typecheck  # tsc --noEmit
 
 ## Deployment
 
-Deployed on Vercel from `github.com/oussamaOB2/portfolio`. Set `NEXT_PUBLIC_SITE_URL` if the production domain differs from `https://oussama-portfolio.vercel.app`.
+Deployed on Vercel from `github.com/oussamaOB2/portfolio`. Set `NEXT_PUBLIC_SITE_URL` if the production domain differs from `https://portfolio-two-psi-95.vercel.app`.
 
 ## Content
 

@@ -4,11 +4,19 @@ import { Nav } from "@/components/Nav";
 import { SceneMount } from "@/components/SceneMount";
 import { ScrollUI } from "@/components/ScrollUI";
 import { Hero } from "@/components/Hero";
-import { Work } from "@/components/Work";
 import { Experience } from "@/components/Experience";
 import { Skills } from "@/components/Skills";
-import { Contact } from "@/components/Contact";
 
+const HiringBrief = dynamic(() => import("@/components/HiringBrief").then((m) => m.HiringBrief), {
+  loading: () => <div className="mx-auto h-[260px] max-w-6xl px-4 py-6 sm:px-6" aria-hidden />,
+});
+
+const Work = dynamic(() => import("@/components/Work").then((m) => m.Work), {
+  loading: () => <div className="mx-auto h-[720px] max-w-6xl px-4 py-20 sm:px-6" aria-hidden />,
+});
+const Contact = dynamic(() => import("@/components/Contact").then((m) => m.Contact), {
+  loading: () => <div className="mx-auto h-[640px] max-w-6xl px-4 py-20 sm:px-6" aria-hidden />,
+});
 const AtlasAI = dynamic(() => import("@/components/AtlasAI").then((m) => m.AtlasAI), {
   loading: () => <div className="mx-auto h-[520px] max-w-6xl px-4 py-20 sm:px-6" aria-hidden />,
 });
@@ -151,6 +159,7 @@ export default function Home() {
         <Experience />
         <Skills />
         <Quest />
+        <HiringBrief />
         <Contact />
       </main>
       <div className="relative z-10">

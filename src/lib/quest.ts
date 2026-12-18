@@ -31,24 +31,22 @@ export const initialQuestState: QuestState = {
 
 export const LEVELS = [
   { min: 0, name: "Visitor", icon: "◆" },
-  { min: 60, name: "Tech Scout", icon: "◈" },
-  { min: 150, name: "Code Archaeologist", icon: "◉" },
-  { min: 260, name: "Stack Detective", icon: "✹" },
-  { min: 400, name: "Talent Magnet", icon: "✦" },
-  { min: 550, name: "Legendary Recruiter", icon: "★" },
+  { min: 40, name: "Talent Scout", icon: "◈" },
+  { min: 100, name: "Stack Insider", icon: "✦" },
+  { min: 180, name: "Hiring Legend", icon: "★" },
 ] as const;
 
 export const BADGES: Badge[] = [
-  { id: "scout", name: "Recruiter Scout", emoji: "🧭", description: "Explore 3 sections of the portfolio" },
-  { id: "case-explorer", name: "Case Explorer", emoji: "🔎", description: "Open 3 project case studies" },
-  { id: "prompt-engineer", name: "Prompt Engineer", emoji: "🤖", description: "Ask Atlas AI 3 questions" },
+  { id: "scout", name: "Quick Check", emoji: "🧭", description: "Try 2 actions on the page" },
+  { id: "case-explorer", name: "Case Explorer", emoji: "🔎", description: "Open 2 project case studies" },
+  { id: "prompt-engineer", name: "Curious", emoji: "🤖", description: "Ask Atlas AI 2 questions" },
   { id: "role-matcher", name: "Role Matcher", emoji: "🎯", description: "Run a role-fit match" },
-  { id: "quiz-ace", name: "Quiz Ace", emoji: "🧠", description: "Answer 3 quiz questions correctly" },
-  { id: "terminal-native", name: "Terminal Native", emoji: "⌨️", description: "Run 3 terminal commands" },
+  { id: "quiz-ace", name: "Quiz Ace", emoji: "🧠", description: "Answer all 3 quiz questions correctly" },
+  { id: "terminal-native", name: "Terminal Native", emoji: "⌨️", description: "Run 2 terminal commands" },
   { id: "cv-collector", name: "CV Collector", emoji: "📄", description: "Download the one-page CV" },
-  { id: "connected", name: "Connected", emoji: "✉️", description: "Reach out via email, LinkedIn or contact form" },
+  { id: "connected", name: "Connected", emoji: "✉️", description: "Reach out via email or LinkedIn" },
   { id: "theme-hacker", name: "Theme Hacker", emoji: "🎨", description: "Switch the palette once" },
-  { id: "legend", name: "Legendary Recruiter", emoji: "🏆", description: "Reach the Legendary Recruiter level" },
+  { id: "legend", name: "Hiring Legend", emoji: "🏆", description: "Reach the Hiring Legend level" },
 ];
 
 export type LevelInfo = {
@@ -65,23 +63,23 @@ export function levelFor(xp: number): LevelInfo {
   }
   const current = LEVELS[idx];
   const next = LEVELS[idx + 1] ?? null;
-  const progress = next
-    ? Math.min(1, (xp - current.min) / (next.min - current.min))
-    : 1;
+  const progress = next ? Math.min(1, (xp - current.min) / (next.min - current.min)) : 1;
   return { index: idx, current, next, progress };
 }
 
 export function earnedBadges(state: QuestState): string[] {
   const out: string[] = [];
-  if (state.seen.filter((s) => s.startsWith("section:")).length >= 3) out.push("scout");
-  if (state.seen.filter((s) => s.startsWith("project:")).length >= 3) out.push("case-explorer");
-  if (state.aiQuestions >= 3) out.push("prompt-engineer");
+  if (state.xp >= 20) out.push("scout");
+  if (state.seen.filter((s) => s.startsWith("project:")).length >= 2) out.push("case-explorer");
+  if (state.aiQuestions >= 2) out.push("prompt-engineer");
   if (state.fitRuns >= 1) out.push("role-matcher");
   if (state.answers.length >= 3) out.push("quiz-ace");
-  if (state.terminalCmds >= 3) out.push("terminal-native");
+  if (state.terminalCmds >= 2) out.push("terminal-native");
   if (state.cvDownloads >= 1) out.push("cv-collector");
   if (state.contacted) out.push("connected");
   if (state.themeToggles >= 1) out.push("theme-hacker");
-  if (levelFor(state.xp).index >= 5) out.push("legend");
+  if (levelFor(state.xp).index >= 3) out.push("legend");
   return out;
 }
+
+export const REWARD_XP = 100;

@@ -24,6 +24,9 @@ export function Footer() {
           <a href="/cv.pdf" download className="hover:text-ct-mauve">
             cv.pdf
           </a>
+          <a href="#brief" className="hover:text-ct-mauve">
+            hiring brief
+          </a>
           <a href="/llms.txt" className="hover:text-ct-mauve">
             llms.txt
           </a>
