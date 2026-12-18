@@ -133,7 +133,6 @@ export function Intro3D() {
       role="dialog"
       aria-modal="true"
       aria-label="Portfolio 3D intro"
-      onClick={enter}
       className={`intro-root fixed inset-0 z-[120] flex flex-col items-center justify-center overflow-hidden bg-ct-crust text-ct-text transition-all duration-[600ms] ${
         leaving ? "pointer-events-none scale-[1.04] opacity-0" : "opacity-100"
       }`}
@@ -180,7 +179,7 @@ export function Intro3D() {
         >
           <Code2 size={17} aria-hidden /> Enter portfolio <ArrowRight size={16} aria-hidden />
         </button>
-        <p className="mt-3 font-mono text-[11px] text-ct-subtext0">drag to spin · press Enter or click anywhere to continue</p>
+        <p className="mt-3 font-mono text-[11px] text-ct-subtext0">drag to spin · press Enter or click the button to continue</p>
       </div>
     </div>
   );
