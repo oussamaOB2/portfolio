@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Bot, CornerDownLeft, ExternalLink, Mic, MicOff, Sparkles, User, Volume2, VolumeX } from "lucide-react";
+import { CornerDownLeft, ExternalLink, Mic, MicOff, Sparkles, User, Volume2, VolumeX } from "lucide-react";
 import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/assistant";
 import { useQuest } from "@/components/QuestProvider";
 import {
@@ -26,7 +27,7 @@ type Message = {
 const initial: Message = {
   id: 0,
   role: "assistant",
-  text: "Hi, I'm Atlas AI — Oussama's grounded portfolio assistant. I run entirely in your browser, no API key or network calls. Ask me about projects, stack, experience or availability, and I'll cite the section I used.",
+  text: "Hi, I'm Virtual Oussama — Oussama's AI twin. I run entirely in your browser, no API key or network calls. Ask me about projects, stack, experience, services or availability, and I'll cite the section I used.",
 };
 
 type VoiceStatus = "idle" | "starting" | "listening" | "denied";
@@ -115,7 +116,7 @@ export function AtlasAI() {
       setBusy(true);
       setVoiceNote("");
       stopSpeaking();
-      award("ai", 15, viaVoice ? "Asked Atlas AI by voice" : "Asked Atlas AI");
+      award("ai", 15, viaVoice ? "Asked Virtual Oussama by voice" : "Asked Virtual Oussama");
 
       window.setTimeout(() => {
         const result = answerQuestion(q);
@@ -224,12 +225,12 @@ export function AtlasAI() {
     <section id="atlas" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
         <div>
-          <p className="section-label mb-2">Atlas AI</p>
+          <p className="section-label mb-2">AI twin · Virtual Oussama</p>
           <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            A grounded assistant for recruiters
+            An AI twin that answers for me
           </h2>
           <p className="mt-3 text-ct-subtext1">
-            Not a chatbot bolted on top. Atlas AI indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. It runs client-side, so nothing you type leaves the browser.
+            Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page, runs client-side, and nothing you type leaves the browser.
           </p>
 
           <div className="mt-5 space-y-2.5">
@@ -266,12 +267,13 @@ export function AtlasAI() {
         <div className="card reveal overflow-hidden">
           <div className="flex items-center justify-between gap-2 border-b border-ct-surface0/70 bg-ct-mantle/60 px-4 py-3">
             <div className="flex items-center gap-2">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-ct-mauve/15 text-ct-mauve">
-                <Bot size={15} aria-hidden />
+              <span className="relative block h-8 w-8 shrink-0 overflow-hidden rounded-full border border-ct-mauve/50 bg-ct-mantle">
+                <Image src="/avatar-chat.webp" alt="" width={32} height={32} className="h-full w-full object-cover" />
+                <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full border border-ct-mantle bg-ct-green" aria-hidden />
               </span>
               <div>
-                <p className="text-sm font-semibold leading-tight">Atlas AI</p>
-                <p className="font-mono text-[10px] text-ct-subtext0">local · grounded · no network</p>
+                <p className="text-sm font-semibold leading-tight">Virtual Oussama</p>
+                <p className="font-mono text-[10px] text-ct-subtext0">AI twin · grounded · no network</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
@@ -301,12 +303,16 @@ export function AtlasAI() {
             {messages.map((m) => (
               <div key={m.id} className={`flex gap-2.5 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
                 <span
-                  className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg ${
-                    m.role === "user" ? "bg-ct-blue/15 text-ct-blue" : "bg-ct-mauve/15 text-ct-mauve"
+                  className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full ${
+                    m.role === "user" ? "bg-ct-blue/15 text-ct-blue" : "border border-ct-mauve/40"
                   }`}
                   aria-hidden
                 >
-                  {m.role === "user" ? <User size={14} /> : <Bot size={14} />}
+                  {m.role === "user" ? (
+                    <User size={14} />
+                  ) : (
+                    <Image src="/avatar-chat.webp" alt="" width={28} height={28} className="h-full w-full rounded-full object-cover" />
+                  )}
                 </span>
                 <div className={`max-w-[85%] ${m.role === "user" ? "text-right" : ""}`}>
                   <div
@@ -361,8 +367,8 @@ export function AtlasAI() {
             ))}
             {busy && (
               <div className="flex gap-2.5">
-                <span className="mt-0.5 grid h-7 w-7 place-items-center rounded-lg bg-ct-mauve/15 text-ct-mauve" aria-hidden>
-                  <Bot size={14} />
+                <span className="mt-0.5 block h-7 w-7 overflow-hidden rounded-full border border-ct-mauve/40 bg-ct-mantle" aria-hidden>
+                  <Image src="/avatar-chat.webp" alt="" width={28} height={28} className="h-full w-full object-cover" />
                 </span>
                 <div className="rounded-xl border border-ct-surface0/70 bg-ct-mantle/70 px-3.5 py-3">
                   <span className="flex gap-1" aria-label="Atlas is thinking">
@@ -398,7 +404,7 @@ export function AtlasAI() {
             className="flex items-center gap-2 border-t border-ct-surface0/70 bg-ct-mantle/40 p-3"
           >
             <label htmlFor="atlas-input" className="sr-only">
-              Ask Atlas AI a question
+              Ask Virtual Oussama a question
             </label>
             <input
               ref={inputRef}

@@ -16,8 +16,8 @@ const STEPS = [
   {
     id: "ask",
     title: "Ask one question",
-    hint: "Type anything in Atlas AI and get a cited answer.",
-    cta: "Try Atlas AI",
+    hint: "Ask Virtual Oussama anything and get a cited answer.",
+    cta: "Talk to Virtual Oussama",
   },
   {
     id: "fit",

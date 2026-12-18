@@ -842,7 +842,7 @@ export const roles = [
 export const questActions = {
   explore: { xp: 10, label: "Opened a case study" },
   cv: { xp: 15, label: "Downloaded the CV" },
-  ai: { xp: 15, label: "Asked Atlas AI" },
+  ai: { xp: 15, label: "Asked Virtual Oussama" },
   fit: { xp: 40, label: "Ran a role match" },
   quiz: { xp: 20, label: "Answered a quiz question" },
   contact: { xp: 25, label: "Reached out" },

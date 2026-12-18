@@ -7,7 +7,7 @@ import { useQuest } from "@/components/QuestProvider";
 
 const links = [
   { id: "work", label: "Work" },
-  { id: "atlas", label: "Atlas AI" },
+  { id: "atlas", label: "AI Twin" },
   { id: "experience", label: "Experience" },
   { id: "skills", label: "Skills" },
   { id: "quest", label: "Recruiter Quest" },

@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Bot, CornerDownLeft, ExternalLink, MessageCircle, Mic, MicOff, Volume2, VolumeX, X } from "lucide-react";
+import { CornerDownLeft, ExternalLink, Mic, MicOff, Volume2, VolumeX, X } from "lucide-react";
 import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/assistant";
 import { useQuest } from "@/components/QuestProvider";
 import {
@@ -25,7 +26,7 @@ type Message = {
 const initial: Message = {
   id: 0,
   role: "assistant",
-  text: "Hi, I'm Atlas AI — Oussama's portfolio assistant. Ask about projects, stack, experience or availability.",
+  text: "Hi, I'm Virtual Oussama — Oussama's AI twin. I know his projects, stack, experience, services and availability. Ask me anything, or go straight to WhatsApp.",
 };
 
 export function FloatingChat() {
@@ -119,7 +120,7 @@ export function FloatingChat() {
       setBusy(true);
       setVoiceNote("");
       stopSpeaking();
-      award("ai", 15, viaVoice ? "Asked Atlas AI by voice" : "Asked Atlas AI");
+      award("ai", 15, viaVoice ? "Asked Virtual Oussama by voice" : "Asked Virtual Oussama");
       window.setTimeout(() => {
         const result = answerQuestion(q);
         const botId = idRef.current++;
@@ -194,14 +195,31 @@ export function FloatingChat() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="chat-launcher fixed bottom-4 right-4 z-[85] grid h-13 w-13 place-items-center rounded-2xl text-ct-crust shadow-[0_10px_30px_-8px_color-mix(in_srgb,var(--ct-mauve)_80%,transparent)] transition-transform hover:scale-105 active:scale-95"
-        aria-label={open ? "Close Atlas AI chat" : "Ask Atlas AI"}
+        className={`chat-launcher fixed bottom-4 right-4 z-[85] grid h-14 w-14 place-items-center overflow-visible rounded-full text-ct-crust shadow-[0_10px_30px_-8px_color-mix(in_srgb,var(--ct-mauve)_80%,transparent)] transition-transform hover:scale-105 active:scale-95 ${open ? "" : "chat-launcher-pulse"}`}
+        aria-label={open ? "Close Virtual Oussama chat" : "Ask Virtual Oussama"}
         aria-expanded={open}
         aria-controls="floating-chat"
       >
-        {open ? <X size={20} aria-hidden /> : <MessageCircle size={22} aria-hidden />}
+        <span className="relative block h-full w-full overflow-hidden rounded-full border-2 border-ct-mauve/70 bg-ct-mantle">
+          <Image
+            src="/avatar-chat.webp"
+            alt="Virtual Oussama"
+            width={56}
+            height={56}
+            className={`h-full w-full object-cover transition-all ${open ? "scale-90 opacity-30" : ""}`}
+            priority={false}
+          />
+          {open && (
+            <span className="absolute inset-0 grid place-items-center bg-ct-crust/55 text-ct-mauve">
+              <X size={20} aria-hidden />
+            </span>
+          )}
+        </span>
         {!open && (
-          <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-ct-base bg-ct-green pulse-dot" aria-hidden />
+          <>
+            <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-ct-base bg-ct-green pulse-dot" aria-hidden />
+            <span className="chat-launcher-ring" aria-hidden />
+          </>
         )}
       </button>
 
@@ -209,17 +227,18 @@ export function FloatingChat() {
         <div
           id="floating-chat"
           role="dialog"
-          aria-label="Atlas AI chat"
+          aria-label="Virtual Oussama AI chat"
           className="card modal-card-in fixed bottom-20 right-4 z-[85] flex h-[480px] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden shadow-2xl shadow-ct-crust/70"
         >
           <div className="flex items-center justify-between gap-2 border-b border-ct-surface0/70 bg-ct-mantle/70 px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-ct-mauve/15 text-ct-mauve">
-                <Bot size={16} aria-hidden />
+              <span className="relative block h-9 w-9 shrink-0 overflow-hidden rounded-full border border-ct-mauve/50 bg-ct-mantle">
+                <Image src="/avatar-chat.webp" alt="" width={36} height={36} className="h-full w-full object-cover" />
+                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border border-ct-mantle bg-ct-green" aria-hidden />
               </span>
               <div>
-                <p className="text-sm font-semibold leading-tight">Atlas AI</p>
-                <p className="font-mono text-[10px] text-ct-subtext0">local · grounded · online</p>
+                <p className="text-sm font-semibold leading-tight">Virtual Oussama</p>
+                <p className="font-mono text-[10px] text-ct-subtext0">AI twin · grounded · online</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
@@ -331,14 +350,14 @@ export function FloatingChat() {
             className="flex items-center gap-1.5 border-t border-ct-surface0/70 bg-ct-mantle/40 p-2.5"
           >
             <label htmlFor="floating-chat-input" className="sr-only">
-              Ask Atlas AI a question
+              Ask Virtual Oussama a question
             </label>
             <input
               ref={inputRef}
               id="floating-chat-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={listening ? "Listening…" : "Ask about projects, stack…"}
+              placeholder={listening ? "Listening…" : "Ask Virtual Oussama…"}
               className="min-w-0 flex-1 rounded-lg border border-ct-surface1 bg-ct-base px-2.5 py-2 text-[13px] text-ct-text placeholder:text-ct-subtext0 focus:border-ct-mauve focus:outline-none"
             />
             <button

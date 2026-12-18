@@ -39,7 +39,7 @@ export const LEVELS = [
 export const BADGES: Badge[] = [
   { id: "scout", name: "Quick Check", emoji: "🧭", description: "Try 2 actions on the page" },
   { id: "case-explorer", name: "Case Explorer", emoji: "🔎", description: "Open 2 project case studies" },
-  { id: "prompt-engineer", name: "Curious", emoji: "🤖", description: "Ask Atlas AI 2 questions" },
+  { id: "prompt-engineer", name: "Curious", emoji: "🤖", description: "Ask Virtual Oussama 2 questions" },
   { id: "role-matcher", name: "Role Matcher", emoji: "🎯", description: "Run a role-fit match" },
   { id: "quiz-ace", name: "Quiz Ace", emoji: "🧠", description: "Answer all 3 quiz questions correctly" },
   { id: "terminal-native", name: "Terminal Native", emoji: "⌨️", description: "Run 2 terminal commands" },

@@ -602,6 +602,45 @@ html {
 }
 .chat-launcher {
   background: linear-gradient(135deg, var(--ct-mauve), var(--ct-blue) 55%, var(--ct-pink));
+  padding: 2px;
+}
+.chat-launcher-pulse {
+  animation: launcher-bob 3.2s ease-in-out infinite;
+}
+.chat-launcher-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ct-mauve) 70%, transparent);
+  animation: launcher-ring 2.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes launcher-bob {
+  0%,
+  88%,
+  100% {
+    transform: translateY(0);
+  }
+  93% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes launcher-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  70%,
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-launcher-pulse,
+  .chat-launcher-ring {
+    animation: none;
+  }
 }
 .nav-pill-active {
   background: color-mix(in srgb, var(--ct-mauve) 16%, var(--ct-surface0));

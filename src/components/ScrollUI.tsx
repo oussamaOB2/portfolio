@@ -6,7 +6,7 @@ const SECTIONS = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
   { id: "work", label: "Work" },
-  { id: "atlas", label: "Atlas AI" },
+  { id: "atlas", label: "AI Twin" },
   { id: "fit", label: "Role fit" },
   { id: "experience", label: "Experience" },
   { id: "skills", label: "Skills" },
