@@ -116,6 +116,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <noscript>
+          <style>{`.intro-root{display:none!important}html,body{overflow:auto!important}`}</style>
+        </noscript>
       </head>
       <body className="min-h-screen bg-ct-base text-ct-text antialiased">
         <a

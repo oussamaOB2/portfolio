@@ -22,17 +22,16 @@ function hardwareWebGL(): boolean {
   }
 }
 
-type Phase = "idle" | "shown" | "leaving" | "gone";
-
 /**
  * Cinematic 3D opening: draggable PBR scene from Three.js on hardware-accelerated
  * desktops and an interactive CSS-3D cube everywhere else. Shown once per session.
  *
- * Rendered only after mount so a blocked script or hydration error can never leave
- * an opaque overlay covering the portfolio.
+ * Server-rendered so its headline is the first paint (LCP). Safety nets:
+ * <noscript> hides it when JS is off, and a CSS failsafe animation reveals the
+ * portfolio after 12s even if hydration never completes.
  */
 export function Intro3D() {
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [phase, setPhase] = useState<"shown" | "leaving" | "gone">("shown");
   const [webgl, setWebgl] = useState(false);
   const cubeRef = useRef<HTMLDivElement>(null);
   const leavingRef = useRef(false);
@@ -50,7 +49,6 @@ export function Intro3D() {
       return;
     }
     document.body.style.overflow = "hidden";
-    setPhase("shown");
     if (window.matchMedia("(min-width: 1024px)").matches && hardwareWebGL()) setWebgl(true);
     return () => {
       document.body.style.overflow = "";
@@ -127,7 +125,7 @@ export function Intro3D() {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, enter]);
 
-  if (phase === "idle" || phase === "gone") return null;
+  if (phase === "gone") return null;
   const leaving = phase === "leaving";
 
   return (

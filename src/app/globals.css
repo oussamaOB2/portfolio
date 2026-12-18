@@ -348,6 +348,17 @@ body {
 }
 
 /* CSS-3D fallback for the opening on small screens / no WebGL */
+.intro-root {
+  animation: intro-failsafe 0s linear 12s forwards;
+}
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
 .intro-cube {
   animation: intro-cube-spin 16s linear infinite;
   will-change: transform;
@@ -413,7 +424,18 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro-cube { animation: none; }
+  .intro-root {
+  animation: intro-failsafe 0s linear 12s forwards;
+}
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+.intro-cube { animation: none; }
 }
 
 html[data-intro="off"] .intro-root {
