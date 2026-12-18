@@ -1,4 +1,5 @@
-import { projects, site } from "@/data/portfolio";
+import { site } from "@/data/portfolio";
+import { WhatsappIcon } from "@/components/BrandIcons";
 
 export function Footer() {
   const year = 2026;
@@ -15,6 +16,15 @@ export function Footer() {
           <a href={`mailto:${site.email}`} className="hover:text-ct-mauve">
             email
           </a>
+          <a
+            href={site.whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 hover:text-ct-green"
+            aria-label="Chat on WhatsApp"
+          >
+            <WhatsappIcon width={13} height={13} aria-hidden /> whatsapp
+          </a>
           <a href={site.github} target="_blank" rel="noreferrer" className="hover:text-ct-mauve">
             github
           </a>
@@ -27,20 +37,8 @@ export function Footer() {
           <a href="#brief" className="hover:text-ct-mauve">
             hiring brief
           </a>
-          <a href="/llms.txt" className="hover:text-ct-mauve">
-            llms.txt
-          </a>
-          <a href="/feed.xml" className="hover:text-ct-mauve">
-            rss
-          </a>
-          <a href="/sitemap.xml" className="hover:text-ct-mauve">
-            sitemap
-          </a>
         </div>
       </div>
-      <p className="mx-auto max-w-6xl px-4 pb-6 font-mono text-[10.5px] leading-relaxed text-ct-subtext0 sm:px-6">
-        Projects: {projects.map((p) => p.title).join(" · ")}. Keywords: full-stack developer Tunisia, freelance software engineer Tunis, Next.js developer, Flutter developer, Spring Boot microservices, RAG document AI, QA automation.
-      </p>
     </footer>
   );
 }

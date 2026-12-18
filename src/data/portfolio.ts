@@ -48,6 +48,7 @@ export const site = {
   location: "Tunis, Tunisia",
   email: "oussamabbelgacem@gmail.com",
   phone: "+216 55 435 015",
+  whatsapp: "https://wa.me/21655435015?text=Bonjour%20Oussama%2C%20je%20vous%20contacte%20depuis%20votre%20portfolio.",
   github: "https://github.com/oussamaOB2",
   linkedin: "https://www.linkedin.com/in/oussama-belgacem-6786991a6",
   cv: "/cv.pdf",
@@ -705,7 +706,7 @@ export const faqs = [
   },
   {
     q: "What services does Oussama offer for freelance projects?",
-    a: "He takes freelance work in product engineering (Next.js, React, Flutter), microservice and API development (Spring Boot, .NET, FastAPI), applied AI and document intelligence (RAG, OCR, classification) and QA automation and website audits (Playwright, Selenium, SEO/security). The fastest way to start is email oussamabbelgacem@gmail.com.",
+    a: "He takes freelance work in product engineering (Next.js, React, Flutter), microservice and API development (Spring Boot, .NET, FastAPI), applied AI and document intelligence (RAG, OCR, classification) and QA automation and website audits (Playwright, Selenium, SEO/security). The fastest way to start is WhatsApp (wa.me/21655435015) or email oussamabbelgacem@gmail.com.",
   },
   {
     q: "Which technologies does Oussama use most?",
@@ -725,7 +726,7 @@ export const faqs = [
   },
   {
     q: "Is Oussama available for hire or internships?",
-    a: "Yes. Oussama is open to freelance projects and internship or junior engineering roles, in Tunisia or remote. The quickest contact is email at oussamabbelgacem@gmail.com or LinkedIn at linkedin.com/in/oussama-belgacem-6786991a6.",
+    a: "Yes. Oussama is open to freelance projects and internship or junior engineering roles, in Tunisia or remote. The quickest contact is WhatsApp at wa.me/21655435015, email at oussamabbelgacem@gmail.com or LinkedIn at linkedin.com/in/oussama-belgacem-6786991a6.",
   },
   {
     q: "Where is Oussama based and which languages does he speak?",

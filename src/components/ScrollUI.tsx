@@ -16,22 +16,8 @@ const SECTIONS = [
 
 export function ScrollUI() {
   const [active, setActive] = useState("home");
-  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-      setProgress(Math.min(Math.max(window.scrollY / max, 0), 1));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -44,13 +30,7 @@ export function ScrollUI() {
       const el = document.getElementById(s.id);
       if (el) observer.observe(el);
     }
-
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
 
   const activeIndex = Math.max(
@@ -60,13 +40,6 @@ export function ScrollUI() {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px]" aria-hidden>
-        <div
-          className="h-full origin-left bg-gradient-to-r from-ct-blue via-ct-mauve to-ct-pink transition-transform duration-150"
-          style={{ transform: `scaleX(${progress})` }}
-        />
-      </div>
-
       <nav
         aria-label="Scroll journey"
         className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-2 xl:flex"

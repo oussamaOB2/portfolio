@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowUpRight, Check, Copy, Download, Mail, MapPin, Phone } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
+import { GithubIcon, LinkedinIcon, WhatsappIcon } from "@/components/BrandIcons";
 import { faqs, services, site } from "@/data/portfolio";
 import { useQuest } from "@/components/QuestProvider";
 
@@ -47,6 +47,15 @@ export function Contact() {
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href={site.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => ping("contact")}
+                className="btn btn-whatsapp"
+              >
+                <WhatsappIcon width={16} height={16} aria-hidden /> WhatsApp Oussama
+              </a>
               <a href={emailHref} onClick={() => ping("contact")} className="btn btn-primary">
                 <Mail size={16} aria-hidden /> Email Oussama
               </a>
@@ -83,6 +92,15 @@ export function Contact() {
                 className="flex items-center gap-2 rounded-lg border border-ct-surface0/70 bg-ct-mantle/40 px-3 py-2.5 font-mono text-xs transition-colors hover:border-ct-mauve"
               >
                 <Phone size={15} className="text-ct-green" aria-hidden /> {site.phone}
+              </a>
+              <a
+                href={site.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => ping("contact")}
+                className="flex items-center gap-2 rounded-lg border border-ct-surface0/70 bg-ct-mantle/40 px-3 py-2.5 font-mono text-xs transition-colors hover:border-ct-green"
+              >
+                <WhatsappIcon width={15} height={15} className="text-ct-green" aria-hidden /> WhatsApp
               </a>
               <span className="flex items-center gap-2 rounded-lg border border-ct-surface0/70 bg-ct-mantle/40 px-3 py-2.5 font-mono text-xs">
                 <MapPin size={15} className="text-ct-peach" aria-hidden /> {site.location}

@@ -100,6 +100,14 @@ function JsonLd() {
     founder: { "@id": `${site.url}/#person` },
     telephone: site.phone,
     email: `mailto:${site.email}`,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: site.phone,
+      email: site.email,
+      url: site.whatsapp,
+      availableLanguage: ["English", "French", "Arabic"],
+    },
     address: {
       "@type": "PostalAddress",
       addressLocality: "Tunis",

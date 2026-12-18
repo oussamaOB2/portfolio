@@ -19,6 +19,16 @@ const toneText: Record<string, string> = {
   yellow: "text-ct-yellow",
 };
 
+// Static class names so Tailwind emits the background utilities.
+const toneBar: Record<string, string> = {
+  blue: "bg-ct-blue",
+  mauve: "bg-ct-mauve",
+  green: "bg-ct-green",
+  peach: "bg-ct-peach",
+  teal: "bg-ct-teal",
+  yellow: "bg-ct-yellow",
+};
+
 export function Skills() {
   return (
     <section id="skills" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
@@ -48,7 +58,7 @@ export function Skills() {
                       aria-label={`${item.level} out of 5`}
                     >
                       <span
-                        className={`absolute inset-y-0 left-0 rounded-full ${toneText[g.tone].replace("text-", "bg-")}`}
+                        className={`absolute inset-y-0 left-0 rounded-full ${toneBar[g.tone]}`}
                         style={{ width: `${item.level * 20}%` }}
                       />
                     </span>

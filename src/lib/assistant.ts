@@ -319,7 +319,7 @@ export function answerQuestion(query: string): AssistantAnswer {
   if (intent === "contact") {
     return {
       intent,
-      text: "The fastest way to reach Oussama is email at oussamabbelgacem@gmail.com or LinkedIn at linkedin.com/in/oussama-belgacem-6786991a6. He is based in Tunis and open to freelance projects and internship/junior roles, on-site or remote. You can also download the one-page CV from the hero section.",
+      text: "The fastest way to reach Oussama is WhatsApp at wa.me/21655435015, email at oussamabbelgacem@gmail.com, or LinkedIn at linkedin.com/in/oussama-belgacem-6786991a6. He is based in Tunis and open to freelance projects and internship/junior roles, on-site or remote. You can also download the one-page CV from the hero section.",
       sources: retrieve("profile contact email available freelance internship", 2),
     };
   }

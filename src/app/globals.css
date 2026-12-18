@@ -184,6 +184,15 @@ body {
 .btn-primary:hover {
   background: color-mix(in srgb, var(--ct-mauve) 85%, white);
 }
+.btn-whatsapp {
+  background: #25d366;
+  color: #0b1f12;
+  box-shadow: 0 6px 18px -8px rgba(37, 211, 102, 0.7);
+}
+.btn-whatsapp:hover {
+  background: #1ebe5b;
+  box-shadow: 0 8px 22px -8px rgba(37, 211, 102, 0.85);
+}
 .btn-ghost {
   border-color: color-mix(in srgb, var(--ct-surface2) 80%, transparent);
   color: var(--ct-text);
@@ -528,4 +537,89 @@ html[data-intro="off"] .intro-root {
 /* Reserve scrollbar space so hiding it for the intro overlay does not shift layout (CLS). */
 html {
   scrollbar-gutter: stable;
+}
+
+/* Floating glass navigation shell */
+.nav-shell {
+  border: 1px solid color-mix(in srgb, var(--ct-surface0) 55%, transparent);
+  background: color-mix(in srgb, var(--ct-mantle) 55%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 6%, transparent),
+    0 8px 28px -18px rgba(0, 0, 0, 0.55);
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+[data-theme="latte"] .nav-shell {
+  background: color-mix(in srgb, var(--ct-base) 62%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 8px 24px -18px rgba(76, 79, 105, 0.45);
+}
+.nav-shell-scrolled {
+  border-color: color-mix(in srgb, var(--ct-surface1) 65%, transparent);
+  background: color-mix(in srgb, var(--ct-mantle) 78%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 7%, transparent),
+    0 14px 34px -20px rgba(0, 0, 0, 0.65);
+}
+[data-theme="latte"] .nav-shell-scrolled {
+  background: color-mix(in srgb, var(--ct-base) 82%, transparent);
+}
+.nav-pill-active {
+  background: color-mix(in srgb, var(--ct-mauve) 16%, var(--ct-surface0));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ct-mauve) 35%, transparent);
+}
+.nav-logo {
+  background: linear-gradient(135deg, var(--ct-mauve), var(--ct-blue) 60%, var(--ct-pink));
+  box-shadow: 0 4px 14px -2px color-mix(in srgb, var(--ct-mauve) 55%, transparent);
+}
+.nav-icon-btn {
+  border: 1px solid transparent;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.nav-icon-btn:hover {
+  border-color: color-mix(in srgb, var(--ct-surface1) 80%, transparent);
+  background: color-mix(in srgb, var(--ct-surface0) 55%, transparent);
+  color: var(--ct-text);
+}
+.nav-xp {
+  border: 1px solid color-mix(in srgb, var(--ct-yellow) 28%, transparent);
+  background: color-mix(in srgb, var(--ct-yellow) 10%, transparent);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.nav-xp:hover {
+  border-color: color-mix(in srgb, var(--ct-yellow) 55%, transparent);
+  background: color-mix(in srgb, var(--ct-yellow) 16%, transparent);
+}
+.btn-primary-glow {
+  background: var(--ct-mauve);
+  color: var(--ct-crust);
+  transition:
+    background-color 160ms ease,
+    box-shadow 200ms ease,
+    transform 160ms ease;
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--ct-mauve) 80%, transparent);
+}
+.btn-primary-glow:hover {
+  background: var(--ct-lavender);
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--ct-mauve) 95%, transparent);
+  transform: translateY(-1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-shell,
+  .nav-icon-btn,
+  .nav-xp,
+  .btn-primary-glow,
+  .nav-logo {
+    transition: none;
+  }
 }
