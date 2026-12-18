@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, Layers, Target } fro
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { CaseTracker } from "@/components/CaseTracker";
+import { FloatingChat } from "@/components/FloatingChat";
 import { GithubIcon } from "@/components/BrandIcons";
 import { projects, site } from "@/data/portfolio";
 import { LAST_UPDATED, LAST_UPDATED_LABEL, caseStudyDescription, caseStudyUrl } from "@/lib/seo";
@@ -276,6 +277,7 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
       <div className="relative z-10">
         <Footer />
       </div>
+      <FloatingChat />
     </>
   );
 }

@@ -200,7 +200,7 @@ export function TerminalPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-40 hidden items-center gap-2 rounded-full border border-ct-surface1 bg-ct-mantle/90 px-3.5 py-2.5 font-mono text-xs text-ct-subtext1 shadow-lg transition-colors hover:border-ct-green hover:text-ct-green sm:flex"
+        className="fixed bottom-4 right-[4.6rem] z-40 hidden items-center gap-2 rounded-full border border-ct-surface1 bg-ct-mantle/90 px-3.5 py-2.5 font-mono text-xs text-ct-subtext1 shadow-lg transition-colors hover:border-ct-green hover:text-ct-green sm:flex"
         aria-label="Open terminal palette ⌘K"
       >
         <Terminal size={14} aria-hidden /> <span>⌘K</span>

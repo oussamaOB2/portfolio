@@ -30,6 +30,9 @@ const Quest = dynamic(() => import("@/components/Quest").then((m) => m.Quest), {
 const TerminalPalette = dynamic(() => import("@/components/TerminalPalette").then((m) => m.TerminalPalette), {
   loading: () => null,
 });
+const FloatingChat = dynamic(() => import("@/components/FloatingChat").then((m) => m.FloatingChat), {
+  loading: () => null,
+});
 import { Footer } from "@/components/Footer";
 import { faqs, projects, roles, services, site, skillGroups, certifications, education, spokenLanguages } from "@/data/portfolio";
 import { LAST_UPDATED, caseStudyUrl } from "@/lib/seo";
@@ -251,6 +254,7 @@ export default function Home() {
         <Footer />
       </div>
       <TerminalPalette />
+      <FloatingChat />
     </>
   );
 }

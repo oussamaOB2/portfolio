@@ -106,22 +106,32 @@ export function Hero() {
                 <span className="h-2.5 w-2.5 rounded-full bg-ct-green" aria-hidden />
                 <span className="ml-2 font-mono text-[11px] text-ct-subtext0">~/oussamabelgacem</span>
               </div>
-              <div className="space-y-1.5 px-4 py-4 font-mono text-[12.5px] leading-relaxed sm:px-5 sm:text-[13px]">
-                {terminalLines.map((line, i) => (
-                  <p
-                    key={`${line.prompt}-${i}`}
-                    className="terminal-line break-words"
-                    style={{ animationDelay: `${350 + i * 120}ms` }}
-                  >
-                    <span className="mr-2 text-ct-mauve">{line.prompt}</span>
-                    <span className={line.tone}>{line.text}</span>
-                  </p>
-                ))}
-                <p>
-                  <span className="mr-2 text-ct-mauve">$</span>
-                  <span className="caret" aria-hidden />
-                </p>
-              </div>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("open-terminal"))}
+                className="group block w-full cursor-pointer px-4 py-4 text-left font-mono text-[12.5px] leading-relaxed transition-colors hover:bg-ct-surface0/25 focus-visible:bg-ct-surface0/25 sm:px-5 sm:text-[13px]"
+                aria-label="Open the interactive terminal"
+              >
+                <span className="block space-y-1.5">
+                  {terminalLines.map((line, i) => (
+                    <span
+                      key={`${line.prompt}-${i}`}
+                      className="terminal-line block break-words"
+                      style={{ animationDelay: `${350 + i * 120}ms` }}
+                    >
+                      <span className="mr-2 text-ct-mauve">{line.prompt}</span>
+                      <span className={line.tone}>{line.text}</span>
+                    </span>
+                  ))}
+                  <span className="block">
+                    <span className="mr-2 text-ct-mauve">$</span>
+                    <span className="caret" aria-hidden />
+                  </span>
+                </span>
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-ct-surface1/80 px-2.5 py-1 text-[10px] text-ct-subtext0 transition-colors group-hover:border-ct-green group-hover:text-ct-green">
+                  click to open the interactive terminal
+                </span>
+              </button>
               <div className="flex items-center gap-3 border-t border-ct-surface0/70 px-4 py-3 sm:px-5">
                 <Image
                   src="/avatar.png"
@@ -146,7 +156,7 @@ export function Hero() {
           </Tilt>
 
           <div className="mt-3 flex items-center justify-between rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 px-4 py-2.5 font-mono text-[11px] text-ct-subtext0">
-            <span>tip: press ⌘K / Ctrl+K for the terminal</span>
+            <span>tip: click the terminal or press ⌘K / Ctrl+K</span>
             <span className="text-ct-teal">cursor: open</span>
           </div>
         </div>
