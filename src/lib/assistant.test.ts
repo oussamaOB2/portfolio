@@ -54,12 +54,19 @@ describe("Atlas AI retrieval", () => {
   });
 
   it("every service maps to a role or offer", () => {
-    expect(services.length).toBe(4);
+    expect(services.length).toBe(5);
     for (const s of services) expect(s.deliverable.length).toBeGreaterThan(5);
   });
 
-  it("roles cover the six engineering tracks", () => {
-    expect(roles.map((r) => r.id)).toEqual(["fullstack", "backend", "mobile", "ai", "qa", "devops"]);
+  it("roles cover the seven engineering tracks including agent engineering", () => {
+    expect(roles.map((r) => r.id)).toEqual(["fullstack", "backend", "mobile", "ai", "agent", "qa", "devops"]);
+  });
+
+  it("scores an AI agent engineer role from agent keywords", () => {
+    const fit = scoreRole("agent", "mcp tools evals guardrails agents.md multi-agent observability");
+    expect(fit).not.toBeNull();
+    expect(fit!.score).toBeGreaterThanOrEqual(85);
+    expect(fit!.evidence.some((e) => /agent/i.test(e))).toBe(true);
   });
 });
 

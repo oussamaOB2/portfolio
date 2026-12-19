@@ -74,7 +74,7 @@ function buildCorpus(): Source[] {
     title: "Profile",
     anchor: "#home",
     kind: "profile",
-    text: "Mouhamed Oussama Ben Belgacem is a software engineer and computer science engineering student at ESPRIT in Tunis, Tunisia. Full-stack, DevOps and applied AI. Open to freelance projects and internships or junior engineering roles, in Tunisia or remote. Speaks Arabic natively, French B2, English B2. Located in Cité Olympique, Tunis. Contact oussamabbelgacem@gmail.com, +216 55 435 015, github.com/oussamaOB2, linkedin.com/in/oussama-belgacem-6786991a6.",
+    text: "Mouhamed Oussama Ben Belgacem is a software engineer and computer science engineering student at ESPRIT in Tunis, Tunisia. Full-stack, DevOps, applied AI and AI agent management/configuration. Open to freelance projects and internships or junior engineering roles, in Tunisia or remote. Configures AI agents with MCP servers, reusable skills, AGENTS.md rules, subagent roles, approval gates, evals and observability. Speaks Arabic natively, French B2, English B2. Located in Cité Olympique, Tunis. Contact oussamabbelgacem@gmail.com, +216 55 435 015, github.com/oussamaOB2, linkedin.com/in/oussama-belgacem-6786991a6.",
   });
 
   for (const p of projects) {
@@ -228,6 +228,11 @@ const SKILL_SYNONYMS: Record<string, string[]> = {
   csharp: [".net", "c#", "ef core"],
   python: ["fastapi", "pytorch", "scikit-learn", "pandas", "ai", "ml"],
   ai: ["machine learning", "rag", "pytorch", "transformers", "llm", "qlora"],
+  agent: ["mcp", "evals", "guardrails", "agents.md", "multi-agent", "tool use", "observability", "orchestration"],
+  mcp: ["agent", "tools", "guardrails", "skills", "agents.md"],
+  evals: ["agent", "evaluation", "regression", "guardrails", "observability"],
+  guardrails: ["agent", "safety", "approval gates", "mcp", "evals"],
+  observability: ["agent", "evals", "tracing", "guardrails"],
   ml: ["machine learning", "scikit-learn", "shap", "pytorch"],
   rag: ["retrieval", "embeddings", "smartdocs", "llm", "document"],
   qa: ["playwright", "selenium", "postman", "testing", "automation", "newman"],
@@ -258,6 +263,7 @@ export function detectIntent(query: string): AssistantAnswer["intent"] {
   if (/\b(fit|match|role|profile for|good for|suitable|candidate|stack for|compare|score)\b/.test(q)) return "fit";
   if (/\b(project|built|build|portfolio|worked on|work on|case study|smartdocs|castiro|autohub|english|checkini|sitechecker|conference|aml|disease)\b/.test(q)) return "project";
   if (/\b(experience|worked at|intern|internship|company|companies|career|legalyz|mbm|ooredoo|history|timeline)\b/.test(q)) return "experience";
+  if (/\b(agent|agents|mcp|evals?|guardrails?|observability|orchestrat|tools?)\b/.test(q)) return "skill";
   if (/\b(skill|technolog|stack|know|language|framework|tool|expert|proficien)\b/.test(q)) return "skill";
   if (/\b(service|offer|help with|can you do|freelance service|build for me|price|pricing|cost|quote)\b/.test(q)) return "service";
   if (/\b(who|about|bio|education|study|studies|school|esprit|fst|degree|language speak|where|based|location|certif|ccna|azure|hedera)\b/.test(q)) return "profile";

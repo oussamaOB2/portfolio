@@ -356,106 +356,6 @@ body {
   }
 }
 
-/* CSS-3D fallback for the opening on small screens / no WebGL */
-.intro-root {
-  animation: intro-failsafe 0s linear 12s forwards;
-}
-@keyframes intro-failsafe {
-  to {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-}
-
-.intro-cube {
-  animation: intro-cube-spin 16s linear infinite;
-  will-change: transform;
-}
-.intro-cube-face {
-  position: absolute;
-  inset: 0;
-  border: 1px solid color-mix(in srgb, var(--ct-mauve) 80%, transparent);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--ct-mauve) 22%, transparent), transparent 55%),
-    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--ct-teal) 30%, transparent), transparent 60%),
-    color-mix(in srgb, var(--ct-blue) 8%, transparent);
-  box-shadow:
-    inset 0 0 28px color-mix(in srgb, var(--ct-mauve) 25%, transparent),
-    0 0 18px color-mix(in srgb, var(--ct-mauve) 12%, transparent);
-}
-.intro-cube-front { transform: translateZ(88px); }
-.intro-cube-back { transform: rotateY(180deg) translateZ(88px); }
-.intro-cube-right { transform: rotateY(90deg) translateZ(88px); }
-.intro-cube-left { transform: rotateY(-90deg) translateZ(88px); }
-.intro-cube-top { transform: rotateX(90deg) translateZ(88px); }
-.intro-cube-bottom { transform: rotateX(-90deg) translateZ(88px); }
-.intro-cube-core {
-  position: absolute;
-  inset: 36%;
-  border-radius: 999px;
-  background: radial-gradient(circle, var(--ct-yellow), color-mix(in srgb, var(--ct-mauve) 60%, transparent) 40%, transparent 72%);
-  filter: blur(2px);
-  opacity: 0.95;
-  transition: transform 120ms ease-out;
-}
-
-.intro-orbit {
-  position: absolute;
-  width: 340px;
-  height: 340px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--ct-teal) 35%, transparent);
-  transform: rotateX(68deg);
-  box-shadow: 0 0 40px color-mix(in srgb, var(--ct-mauve) 18%, transparent);
-}
-.intro-orbit::after {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: var(--ct-yellow);
-  box-shadow: 0 0 14px var(--ct-yellow);
-  animation: intro-orbit-spin 7s linear infinite;
-  transform-origin: 0 175px;
-}
-
-@keyframes intro-orbit-spin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes intro-cube-spin {
-  from { transform: rotateX(-18deg) rotateY(0deg); }
-  to { transform: rotateX(-18deg) rotateY(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .intro-root {
-  animation: intro-failsafe 0s linear 12s forwards;
-}
-@keyframes intro-failsafe {
-  to {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-}
-
-.intro-cube { animation: none; }
-}
-
-html[data-intro="off"] .intro-root {
-  display: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .intro-root {
-    display: none !important;
-  }
-}
-
 .tilt-card {
   transform: perspective(1200px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
   transition: transform 220ms cubic-bezier(0.22, 0.8, 0.28, 1);
@@ -534,7 +434,7 @@ html[data-intro="off"] .intro-root {
   }
 }
 
-/* Reserve scrollbar space so hiding it for the intro overlay does not shift layout (CLS). */
+/* Reserve scrollbar space so modal scroll locks do not shift layout (CLS). */
 html {
   scrollbar-gutter: stable;
 }

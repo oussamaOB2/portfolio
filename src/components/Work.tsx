@@ -44,10 +44,15 @@ export function Work() {
       if (e.key === "Escape") setOpenSlug(null);
     };
     window.addEventListener("keydown", onKey);
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      // Restore whatever was there before, so nested/rapid open-close never leaves scroll locked.
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
     };
   }, [active]);
 

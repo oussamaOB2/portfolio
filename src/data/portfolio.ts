@@ -44,7 +44,7 @@ export const site = {
   role: "Software Engineer · Full-Stack, DevOps & Applied AI",
   headline: "I build software that survives real users.",
   subhead:
-    "Full-stack engineer and ESPRIT student in Tunis. I ship mobile and web products, microservice backends, RAG pipelines and test automation — from first commit to production.",
+    "Full-stack and applied-AI engineer in Tunis. I ship web and mobile products, microservice backends and RAG pipelines — and I configure AI agents that actually run in production: MCP tools, skills, guardrails, evals and observability.",
   location: "Tunis, Tunisia",
   email: "oussamabbelgacem@gmail.com",
   phone: "+216 55 435 015",
@@ -59,12 +59,28 @@ export const site = {
 
 export const stats = [
   { value: "8", label: "products shipped" },
-  { value: "16", label: "clinical cohorts modelled" },
   { value: "6", label: "layer AI pipeline" },
-  { value: "3", label: "languages spoken" },
+  { value: "16", label: "clinical cohorts modelled" },
+  { value: "113", label: "automated E2E checks" },
 ] as const;
 
 export const experiences: Experience[] = [
+  {
+    company: "Independent · AI agent configuration",
+    role: "AI Agent Engineer / Agent Ops (Freelance & personal builds)",
+    period: "2025 — present",
+    location: "Tunis, Tunisia · Remote",
+    type: "Freelance · AI agent management & configuration",
+    blurb:
+      "Configure and operate AI coding and domain agents end to end: reusable skills, repo rules (AGENTS.md), subagent roles and model routing, approval gates, deterministic fallbacks, evaluation and observability.",
+    highlights: [
+      "Configured multi-agent workflows with explicit subagent roles and per-role model routing (plan, implementation, review, commit agents) with isolated context and approval gates before destructive or external actions.",
+      "Set up reusable skill libraries and repo-level AGENTS.md rules for AI coding agents, with permission scoping and deterministic fallbacks when a model or tool is unavailable.",
+      "Built the evaluation and verification loop for this portfolio: 113 Playwright checks across desktop and mobile, Lighthouse budgets, schema/JSON-LD checks and a grounded AI twin with cited answers and voice in/out.",
+      "Operate agents with observability and cost discipline: task tracking, tracing of tool calls, retries scoped to safe operations and per-task cost/latency budgets.",
+    ],
+    stack: ["Agent skills", "AGENTS.md", "Subagents", "Model routing", "Guardrails", "Evals", "Playwright", "Lighthouse", "TypeScript", "Python"],
+  },
   {
     company: "CastiRo7ek",
     role: "Freelance Full-Stack Engineer",
@@ -605,6 +621,9 @@ export const skillGroups: SkillGroup[] = [
     tone: "peach",
     items: [
       { name: "RAG & embeddings", level: 4, note: "retrieval, citations, fallbacks" },
+      { name: "AI agent management & config", level: 4, note: "MCP tools, skills, AGENTS.md, guardrails" },
+      { name: "Agent evals & observability", level: 3, note: "regression checks, tracing, cost budgets" },
+      { name: "Multi-agent orchestration", level: 3, note: "subagent roles, routing, approval gates" },
       { name: "PyTorch / Transformers", level: 4 },
       { name: "Scikit-learn / ensembles", level: 5, note: "16 datasets, SHAP" },
       { name: "QLoRA / fine-tuning", level: 3 },
@@ -692,6 +711,12 @@ export const services = [
     deliverable: "Pipeline, evaluation report, demo",
   },
   {
+    title: "AI agent configuration & operations",
+    detail:
+      "Set up and harden AI coding or enterprise agents: MCP tool wiring and permissions, reusable skills and repo rules (AGENTS.md/CLAUDE.md), subagent roles, approval gates, eval suites, tracing and cost/latency budgets.",
+    deliverable: "Configured agent stack, guardrails, eval report",
+  },
+  {
     title: "QA automation & audits",
     detail:
       "Playwright/Selenium suites, API and database checks, security header and SEO audits with clear, prioritised reports.",
@@ -706,7 +731,11 @@ export const faqs = [
   },
   {
     q: "What services does Oussama offer for freelance projects?",
-    a: "He takes freelance work in product engineering (Next.js, React, Flutter), microservice and API development (Spring Boot, .NET, FastAPI), applied AI and document intelligence (RAG, OCR, classification) and QA automation and website audits (Playwright, Selenium, SEO/security). The fastest way to start is WhatsApp (wa.me/21655435015) or email oussamabbelgacem@gmail.com.",
+    a: "He takes freelance work in product engineering (Next.js, React, Flutter), microservice and API development (Spring Boot, .NET, FastAPI), AI agent management and configuration (MCP servers, skills, AGENTS.md, guardrails, evals, observability), applied AI and document intelligence (RAG, OCR, classification) and QA automation and website audits (Playwright, Selenium, SEO/security). The fastest way to start is WhatsApp (wa.me/21655435015) or email oussamabbelgacem@gmail.com.",
+  },
+  {
+    q: "Does Oussama have experience with AI agent management and configuration?",
+    a: "Yes. He configures and operates AI coding and domain agents: reusable skills, repo rules (AGENTS.md), subagent roles and per-role model routing, tool permissions, approval gates, deterministic fallbacks and eval/regression harnesses. He built this portfolio's grounded AI twin (BM25 retrieval, citations, voice in/out, 113-check Playwright E2E suite) and the SmartDocs AI RAG pipeline with offline fallbacks. For client work he also wires MCP servers and tool integrations, guardrails, tracing and cost/latency budgets.",
   },
   {
     q: "Which technologies does Oussama use most?",
@@ -790,18 +819,35 @@ export const roles = [
     id: "ai",
     label: "AI / ML Engineer",
     weights: {
-      Python: 3, PyTorch: 3, Transformers: 2, RAG: 3, OCR: 2, QLoRA: 2, "Scikit-learn": 3, SHAP: 2, Pandas: 2, FastAPI: 2, Docker: 1,
+      Python: 3, PyTorch: 3, Transformers: 2, RAG: 3, MCP: 2, Evals: 2, OCR: 2, QLoRA: 2, "Scikit-learn": 3, SHAP: 2, Pandas: 2, FastAPI: 2, Docker: 1,
     },
     evidence: [
       "SmartDocs AI: 6-layer RAG + classification + entity extraction pipeline.",
+      "Portfolio AI twin: local retrieval, citations, voice I/O and a 113-check Playwright E2E suite.",
       "AML study: 16 clinical cohorts, 15 ensemble variants, SHAP explainability.",
-      "QLoRA fine-tuning pipeline for Llama-3-8B, disabled by default.",
     ],
     questions: [
       "How do you evaluate retrieval quality in SmartDocs AI's RAG pipeline?",
       "How did you prevent data leakage in the 16-cohort ensemble study?",
     ],
     gaps: ["Distributed GPU training at scale", "Production model monitoring over long horizons"],
+  },
+  {
+    id: "agent",
+    label: "AI Agent Engineer / Agent Manager",
+    weights: {
+      MCP: 4, Evals: 4, "Guardrails": 3, "AGENTS.md": 3, "Multi-agent": 3, "Tool use": 3, TypeScript: 2, Python: 2, Docker: 2, "GitHub Actions": 1, Observability: 2,
+    },
+    evidence: [
+      "This portfolio: configured a grounded AI twin with retrieval, citations, voice in/out, guardrails, session state and automated E2E verification.",
+      "SmartDocs AI: tool-style pipeline layers with deterministic fallbacks, retrieval evals and offline mode.",
+      "Repo-level agent configuration: AGENTS.md rules, reusable skills, subagent model routing and CI checks on every deploy.",
+    ],
+    questions: [
+      "How do you decide which tools an agent may call without human approval, and how do you test that boundary?",
+      "Walk me through an eval suite you would add before changing an agent's prompt, tools or model.",
+    ],
+    gaps: ["Enterprise IdP/SSO agent rollouts", "Large-scale red-team exercises beyond the personal workflow"],
   },
   {
     id: "qa",
@@ -856,16 +902,16 @@ export type QuestAction = keyof typeof questActions;
 export const quizQuestions = [
   {
     id: "q1",
-    question: "Which layer gives SmartDocs AI its 'offline-first' superpower?",
+    question: "What keeps an AI agent safe to run in production when a tool or model fails?",
     options: [
-      "A single monolithic LLM call",
-      "Six independent layers with graceful fallbacks",
-      "A paid cloud OCR API",
-      "A browser extension",
+      "A longer system prompt",
+      "A bigger model",
+      "Guardrails, fallbacks and evals on every tool boundary",
+      "Disabling logging",
     ],
-    answer: 1,
+    answer: 2,
     explain:
-      "Each layer — vision, extraction, embeddings, search, generation, interface — has a deterministic fallback, so the pipeline keeps working without a model, key or network.",
+      "Agent configuration that survives production adds explicit approval gates, deterministic fallbacks when a tool or model is unavailable, and an eval suite that runs before every prompt, tool or model change — the same pattern SmartDocs AI uses across its six layers.",
   },
   {
     id: "q2",

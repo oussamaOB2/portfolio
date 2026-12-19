@@ -7,7 +7,7 @@ export function Footer() {
     <footer className="border-t border-ct-surface0/70 bg-ct-mantle/30">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-ct-subtext0 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>
-          © {year} {site.name}. Built with Next.js, Tailwind CSS and Three.js · deployed on{" "}
+          © {year} {site.name}. Built with Next.js, Tailwind CSS, Three.js and configured AI agents (MCP, skills, evals) · deployed on{" "}
           <a href="https://vercel.com" target="_blank" rel="noreferrer" className="link-underline">
             Vercel
           </a>

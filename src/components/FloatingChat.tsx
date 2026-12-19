@@ -76,7 +76,7 @@ export function FloatingChat() {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, busy]);
 
-  // Welcome bubble from the avatar: once per session, after the intro is dismissed.
+  // Welcome bubble from the avatar: once per session, shortly after load.
   useEffect(() => {
     let seen = false;
     try {
@@ -85,36 +85,8 @@ export function FloatingChat() {
       // storage blocked: still show the welcome once per page load
     }
     if (seen) return;
-    let shown = false;
-    const reveal = () => {
-      if (shown) return;
-      shown = true;
-      setWelcomeOpen(true);
-    };
-    const introVisible = () =>
-      document.documentElement.dataset.intro !== "off" && Boolean(document.querySelector(".intro-root"));
-    const onIntro = () => window.setTimeout(reveal, 650);
-    window.addEventListener("intro-entered", onIntro);
-    const first = window.setTimeout(() => {
-      if (!introVisible()) reveal();
-    }, 1200);
-    const poll = window.setInterval(() => {
-      if (shown) {
-        window.clearInterval(poll);
-        return;
-      }
-      if (!introVisible()) {
-        window.clearInterval(poll);
-        reveal();
-      }
-    }, 500);
-    const stopPoll = window.setTimeout(() => window.clearInterval(poll), 20000);
-    return () => {
-      window.clearTimeout(first);
-      window.clearTimeout(stopPoll);
-      window.clearInterval(poll);
-      window.removeEventListener("intro-entered", onIntro);
-    };
+    const t = window.setTimeout(() => setWelcomeOpen(true), 900);
+    return () => window.clearTimeout(t);
   }, []);
 
   const dismissWelcome = useCallback(() => {

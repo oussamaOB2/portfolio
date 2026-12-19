@@ -10,9 +10,9 @@ import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
 
 const terminalLines = [
   { prompt: "$", text: "whoami", tone: "text-ct-green" },
-  { prompt: ">", text: "software engineer · full-stack · devops · applied ai", tone: "text-ct-text" },
+  { prompt: ">", text: "software engineer · full-stack · devops · applied ai · agent ops", tone: "text-ct-text" },
   { prompt: "$", text: "cat stack.txt", tone: "text-ct-green" },
-  { prompt: ">", text: "typescript react next.js flutter spring .net fastapi pytorch", tone: "text-ct-subtext1" },
+  { prompt: ">", text: "typescript react next.js flutter spring .net fastapi pytorch mcp evals", tone: "text-ct-subtext1" },
   { prompt: "$", text: "ls ./shipped", tone: "text-ct-green" },
   { prompt: ">", text: "smartdocs-ai  castiro7ek  autohub  english-connect  aml-ensembles", tone: "text-ct-blue" },
 ];

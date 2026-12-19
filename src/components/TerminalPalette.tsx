@@ -15,7 +15,7 @@ const HELP = `Available commands:
   skills               list skill groups
   experience           work history summary
   contact              how to reach Oussama
-  ask <question>       ask Atlas AI
+  ask <question>       ask Virtual Oussama
   goto <section>       scroll to home | work | atlas | experience | skills | quest | contact
   theme                toggle Catppuccin Mocha / Latte
   cv                   download the one-page CV
@@ -145,7 +145,7 @@ export function TerminalPalette() {
               break;
             }
             const res = answerQuestion(arg);
-            award("ai", 15, "Asked Atlas AI");
+            award("ai", 15, "Asked Virtual Oussama");
             push([{ kind: "output", text: res.text }]);
             break;
           }

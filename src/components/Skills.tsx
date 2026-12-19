@@ -38,7 +38,7 @@ export function Skills() {
           A stack chosen for shipping
         </h2>
         <p className="mt-3 text-ct-subtext1">
-          Six areas, each anchored in delivered projects. Levels reflect real project usage, not tutorials.
+          Six areas, each anchored in delivered projects — from full-stack and DevOps to AI agent management, MCP configuration and evals. Levels reflect real project usage, not tutorials.
         </p>
       </div>
 

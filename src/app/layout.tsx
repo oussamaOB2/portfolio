@@ -22,9 +22,9 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const title = "Oussama Ben Belgacem — Full-Stack, DevOps & Applied AI Engineer";
+const title = "Oussama Ben Belgacem — Full-Stack, DevOps, AI Agent & Applied AI Engineer";
 const description =
-  "Portfolio of Mouhamed Oussama Ben Belgacem, software engineer in Tunis: full-stack web & mobile apps (Next.js, Flutter, Spring Boot, .NET, FastAPI), applied AI & RAG pipelines, microservices and QA automation. Open to freelance and internships.";
+  "Portfolio of Mouhamed Oussama Ben Belgacem, software engineer in Tunis: full-stack web & mobile apps (Next.js, Flutter, Spring Boot, .NET, FastAPI), AI agent management & configuration (MCP, skills, guardrails, evals), applied AI & RAG pipelines, microservices and QA automation. Open to freelance and internships.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -43,6 +43,11 @@ export const metadata: Metadata = {
     "Flutter developer Tunisia",
     "Spring Boot microservices",
     "AI RAG developer",
+    "AI agent engineer Tunisia",
+    "AI agent management",
+    "MCP server configuration",
+    "agent evals guardrails",
+    "AI agent orchestration",
     "DevOps engineer Tunisia",
     "QA automation Playwright",
     "SmartDocs AI",
@@ -109,9 +114,6 @@ const themeScript = `(() => {
     const t = localStorage.getItem("ob-portfolio-theme");
     document.documentElement.setAttribute("data-theme", t === "latte" ? "latte" : "mocha");
   } catch {}
-  try {
-    if (sessionStorage.getItem("ob-portfolio-intro-seen") === "1") document.documentElement.dataset.intro = "off";
-  } catch {}
 })();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -124,9 +126,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <noscript>
-          <style>{`.intro-root{display:none!important}html,body{overflow:auto!important}`}</style>
-        </noscript>
       </head>
       <body className="min-h-screen bg-ct-base text-ct-text antialiased">
         <a

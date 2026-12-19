@@ -1,8 +1,8 @@
 import type { Project } from "@/data/portfolio";
 import { site } from "@/data/portfolio";
 
-export const LAST_UPDATED = "2026-12-18";
-export const LAST_UPDATED_LABEL = "December 18, 2026";
+export const LAST_UPDATED = "2026-12-19";
+export const LAST_UPDATED_LABEL = "December 19, 2026";
 
 export function caseStudyUrl(slug: string): string {
   return `${site.url}/work/${slug}`;
