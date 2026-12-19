@@ -76,7 +76,7 @@ export function FloatingChat() {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, busy]);
 
-  // Welcome bubble from the avatar: once per session, shortly after load.
+  // Welcome bubble from the avatar: once per session, after the opening curtain clears.
   useEffect(() => {
     let seen = false;
     try {
@@ -85,8 +85,36 @@ export function FloatingChat() {
       // storage blocked: still show the welcome once per page load
     }
     if (seen) return;
-    const t = window.setTimeout(() => setWelcomeOpen(true), 900);
-    return () => window.clearTimeout(t);
+    let shown = false;
+    const reveal = () => {
+      if (shown) return;
+      shown = true;
+      setWelcomeOpen(true);
+    };
+    const introVisible = () =>
+      document.documentElement.dataset.intro !== "off" && Boolean(document.querySelector(".intro-root"));
+    const onIntro = () => window.setTimeout(reveal, 900);
+    window.addEventListener("intro-entered", onIntro);
+    const first = window.setTimeout(() => {
+      if (!introVisible()) reveal();
+    }, 1200);
+    const poll = window.setInterval(() => {
+      if (shown) {
+        window.clearInterval(poll);
+        return;
+      }
+      if (!introVisible()) {
+        window.clearInterval(poll);
+        reveal();
+      }
+    }, 500);
+    const stopPoll = window.setTimeout(() => window.clearInterval(poll), 20000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearTimeout(stopPoll);
+      window.clearInterval(poll);
+      window.removeEventListener("intro-entered", onIntro);
+    };
   }, []);
 
   const dismissWelcome = useCallback(() => {
@@ -274,50 +302,46 @@ export function FloatingChat() {
         <div
           role="dialog"
           aria-label="Welcome from Virtual Oussama"
-          className="card modal-card-in fixed bottom-20 right-4 z-[84] w-[calc(100vw-2rem)] max-w-xs overflow-hidden p-3.5 shadow-2xl shadow-ct-crust/70"
+          className="card modal-card-in fixed bottom-20 right-3 z-[84] w-[min(17.5rem,calc(100vw-1.5rem))] overflow-hidden p-3 shadow-2xl shadow-ct-crust/70 sm:right-4"
         >
-          <div className="flex items-start gap-3">
-            <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-ct-mauve/60 bg-ct-mantle">
-              <Image src="/avatar-chat.webp" alt="" width={48} height={48} className="h-full w-full object-cover" />
-              <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-ct-mantle bg-ct-green" aria-hidden />
+          <div className="flex items-center gap-2.5">
+            <span className="relative block h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-ct-mauve/60 bg-ct-mantle">
+              <Image src="/avatar-chat.webp" alt="" width={36} height={36} className="h-full w-full object-cover" />
+              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-ct-mantle bg-ct-green" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-sm font-semibold leading-tight text-ct-text">Hi, I&apos;m Virtual Oussama</p>
-                  <p className="mt-0.5 font-mono text-[10px] text-ct-green">online · answers with sources</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={dismissWelcome}
-                  className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-ct-subtext0 transition-colors hover:bg-ct-surface0 hover:text-ct-text"
-                  aria-label="Dismiss welcome"
-                >
-                  <X size={13} aria-hidden />
-                </button>
-              </div>
-              <p className="mt-2 text-[12.5px] leading-relaxed text-ct-subtext1">
-                Oussama&apos;s AI twin here. Ask me about his projects, stack or availability — I reply with cited sources, and you can forward the chat to his WhatsApp.
-              </p>
+              <p className="truncate text-[13px] font-semibold leading-tight text-ct-text">Hi, I&apos;m Virtual Oussama</p>
+              <p className="truncate font-mono text-[10px] text-ct-green">online · replies with sources</p>
             </div>
+            <button
+              type="button"
+              onClick={dismissWelcome}
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-ct-subtext0 transition-colors hover:bg-ct-surface0 hover:text-ct-text"
+              aria-label="Dismiss welcome"
+            >
+              <X size={14} aria-hidden />
+            </button>
           </div>
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <p className="mt-2 text-xs leading-snug text-ct-subtext1">
+            Ask me anything about Oussama — projects, stack, availability.
+          </p>
+          <div className="mt-2.5 flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
                 dismissWelcome();
                 setOpen(true);
               }}
-              className="btn-primary-glow inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold"
+              className="btn-primary-glow inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold"
             >
-              <CornerDownLeft size={13} aria-hidden /> Ask me anything
+              <CornerDownLeft size={12} aria-hidden /> Ask me
             </button>
             <Link
               href="/#work"
               onClick={dismissWelcome}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-ct-surface1 px-3 py-2 text-xs font-medium text-ct-subtext1 transition-colors hover:border-ct-mauve hover:text-ct-mauve"
+              className="inline-flex items-center gap-1 rounded-lg border border-ct-surface1 px-2.5 py-1.5 text-xs font-medium text-ct-subtext1 transition-colors hover:border-ct-mauve hover:text-ct-mauve"
             >
-              <ExternalLink size={12} aria-hidden /> See his work
+              Work
             </Link>
             <a
               href={site.whatsapp}
@@ -328,9 +352,11 @@ export function FloatingChat() {
                 award("contact", 25, "Reached out");
                 markContacted();
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-ct-green/40 px-3 py-2 text-xs font-medium text-ct-green transition-colors hover:bg-ct-green/10"
+              className="grid h-8 w-8 place-items-center rounded-lg border border-ct-green/40 text-ct-green transition-colors hover:bg-ct-green/10"
+              aria-label="WhatsApp Oussama"
+              title="WhatsApp Oussama"
             >
-              <WhatsappIcon width={12} height={12} aria-hidden /> WhatsApp
+              <WhatsappIcon width={13} height={13} aria-hidden />
             </a>
           </div>
         </div>

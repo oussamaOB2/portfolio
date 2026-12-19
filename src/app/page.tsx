@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
+import { Intro3D } from "@/components/Intro3D";
 import { Nav } from "@/components/Nav";
 import { SceneMount } from "@/components/SceneMount";
 import { ScrollUI } from "@/components/ScrollUI";
@@ -230,6 +231,7 @@ function JsonLd() {
 export default function Home() {
   return (
     <>
+      <Intro3D />
       <JsonLd />
       <SceneMount />
       <ScrollUI />

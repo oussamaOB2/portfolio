@@ -97,11 +97,11 @@ export function Nav() {
     >
       <nav
         aria-label="Main"
-        className={`nav-shell relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-2xl px-3 transition-all duration-300 sm:h-15 sm:px-4 ${
+        className={`nav-shell relative mx-auto flex h-14 max-w-6xl flex-nowrap items-center justify-between gap-2 whitespace-nowrap rounded-2xl px-3 transition-all duration-300 sm:h-15 sm:px-4 ${
           scrolled ? "nav-shell-scrolled" : ""
         }`}
       >
-        <Link href="/#home" className="group flex items-center gap-2.5 font-display text-base font-bold tracking-tight">
+        <Link href="/#home" className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-base font-bold tracking-tight">
           <span className="nav-logo grid h-9 w-9 place-items-center rounded-xl font-mono text-xs font-bold text-ct-crust transition-transform duration-300 group-hover:rotate-6">
             OB
           </span>
@@ -113,7 +113,7 @@ export function Nav() {
           </span>
         </Link>
 
-        <ul className="hidden items-center gap-1 rounded-full border border-ct-surface0/60 bg-ct-crust/50 p-1 text-[13px] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:flex">
+        <ul className="hidden items-center gap-0.5 rounded-full border border-ct-surface0/60 bg-ct-crust/50 p-1 text-[12.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:flex xl:gap-1 xl:text-[13px]">
           {links.map((l) => {
             const isActive = active === l.id;
             return (
@@ -122,7 +122,7 @@ export function Nav() {
                   href={l.href}
                   aria-current={isActive ? "true" : undefined}
                   onClick={() => award(`section:${l.id}`, 10, "Explored a section")}
-                  className={`relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-medium transition-all duration-200 ${
+                  className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 font-medium transition-all duration-200 xl:px-3.5 ${
                     isActive
                       ? "nav-pill-active text-ct-text"
                       : "text-ct-subtext0 hover:bg-ct-surface0/50 hover:text-ct-text"
@@ -138,11 +138,11 @@ export function Nav() {
           })}
         </ul>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("open-terminal"))}
-            className="nav-icon-btn hidden h-9 items-center gap-1.5 rounded-xl px-2.5 font-mono text-xs text-ct-subtext0 sm:flex"
+            className="nav-icon-btn hidden h-9 items-center gap-1.5 rounded-xl px-2.5 font-mono text-xs text-ct-subtext0 xl:flex"
             aria-label="Open terminal command palette"
           >
             <Command size={13} aria-hidden />
@@ -155,7 +155,7 @@ export function Nav() {
             aria-label={`Recruiter level ${level.current.name} ${state.xp} XP`}
           >
             <span aria-hidden>{level.current.icon}</span>
-            <span className="hidden xl:inline">{level.current.name}</span>
+            <span className="hidden 2xl:inline">{level.current.name}</span>
             <span className="text-ct-yellow/75">{state.xp} XP</span>
           </Link>
 
@@ -172,7 +172,7 @@ export function Nav() {
             href="/cv.pdf"
             download
             onClick={() => award("cv", 15, "Downloaded the CV")}
-            className="btn-primary-glow hidden items-center gap-1.5 rounded-xl px-3.5 py-2 text-[13px] font-semibold sm:inline-flex"
+            className="btn-primary-glow hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-[13px] font-semibold sm:inline-flex"
           >
             CV <Download size={14} aria-hidden />
           </a>

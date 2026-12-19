@@ -114,6 +114,9 @@ const themeScript = `(() => {
     const t = localStorage.getItem("ob-portfolio-theme");
     document.documentElement.setAttribute("data-theme", t === "latte" ? "latte" : "mocha");
   } catch {}
+  try {
+    if (sessionStorage.getItem("ob-portfolio-intro-seen") === "1") document.documentElement.dataset.intro = "off";
+  } catch {}
 })();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -126,6 +129,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <noscript>
+          <style>{`.intro-root{display:none!important}`}</style>
+        </noscript>
       </head>
       <body className="min-h-screen bg-ct-base text-ct-text antialiased">
         <a

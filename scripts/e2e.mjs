@@ -78,18 +78,45 @@ async function desktopSuite(browser) {
   await clearStorage(page);
   await page.reload({ waitUntil: "networkidle0" });
 
-  // --- Direct open (no blocking intro) + scroll ---
-  check("opening: portfolio visible immediately, no intro overlay", !(await page.$(".intro-root")));
-  const firstPaint = await page.evaluate(() => ({
+  // --- 3D opening: shown on first visit, does not lock scroll, auto-opens ---
+  const introShown = await page.waitForSelector(".intro-root", { timeout: 4000 }).catch(() => null);
+  check("opening: 3D intro visible on first visit", Boolean(introShown));
+  if (introShown) {
+    const introInfo = await page.evaluate(() => {
+      const el = document.querySelector(".intro-root");
+      const r = el?.getBoundingClientRect();
+      return {
+        covers: r ? r.width >= window.innerWidth - 20 && r.height >= window.innerHeight - 2 : false,
+        hasButton: Boolean(document.querySelector(".intro-root button")),
+        overflow: getComputedStyle(document.body).overflow,
+        canvasOrCube: Boolean(document.querySelector(".intro-root canvas, .intro-cube")),
+        progress: Boolean(document.querySelector(".intro-progress")),
+      };
+    });
+    check("opening: intro covers viewport with 3D asset + enter button", introInfo.covers && introInfo.hasButton && introInfo.canvasOrCube && introInfo.progress, JSON.stringify(introInfo));
+    check("opening: intro never locks body scroll", introInfo.overflow !== "hidden", introInfo.overflow);
+    // drag the asset: must not dismiss
+    await page.mouse.move(720, 450);
+    await page.mouse.down();
+    await page.mouse.move(860, 500, { steps: 6 });
+    await page.mouse.up();
+    await sleep(300);
+    check("opening: dragging the 3D asset does not dismiss intro", Boolean(await page.$(".intro-root")));
+    // auto-opens within AUTO_ENTER_MS
+    await page.waitForFunction(() => !document.querySelector(".intro-root"), { timeout: 9000 });
+    check("opening: intro auto-opens without clicking", true);
+    await sleep(300);
+  }
+  const afterIntro = await page.evaluate(() => ({
     h1: Boolean(document.querySelector("h1")),
-    scrollable: document.documentElement.scrollHeight > window.innerHeight + 400,
     overflow: getComputedStyle(document.body).overflow,
+    scrollable: document.documentElement.scrollHeight > window.innerHeight + 400,
   }));
-  check("opening: hero visible on first load", firstPaint.h1 && firstPaint.scrollable);
-  check("opening: body is not scroll-locked", firstPaint.overflow !== "hidden", firstPaint.overflow);
+  check("opening: hero visible after intro", afterIntro.h1 && afterIntro.scrollable);
+  check("opening: body is never scroll-locked", afterIntro.overflow !== "hidden", afterIntro.overflow);
   await page.evaluate(() => window.scrollTo(0, 600));
   await sleep(150);
-  check("opening: page scrolls right away", (await page.evaluate(() => window.scrollY)) > 400);
+  check("opening: page scrolls after intro", (await page.evaluate(() => window.scrollY)) > 400);
   await page.evaluate(() => window.scrollTo(0, 0));
   await sleep(150);
 
@@ -109,12 +136,17 @@ async function desktopSuite(browser) {
     });
     check("welcome: avatar image rendered", info.hasImg && info.imgOk);
     check("welcome: fits viewport", info.withinViewport);
+    const size = await page.evaluate(() => {
+      const r = document.querySelector('[aria-label="Welcome from Virtual Oussama"]').getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height) };
+    });
+    check("welcome: compact popup (max 280x190 desktop)", size.w <= 280 && size.h <= 190, JSON.stringify(size));
     // "See his work" link present
     const workLink = await page.$eval(
       '[aria-label="Welcome from Virtual Oussama"]',
       (d) => d.querySelector('a[href="/#work"]')?.textContent?.trim() ?? "",
     );
-    check("welcome: has See his work link", /See his work/.test(workLink));
+    check("welcome: has work link", /Work|See his work/.test(workLink), workLink);
     const wa = await page.$eval(
       '[aria-label="Welcome from Virtual Oussama"]',
       (d) => d.querySelector('a[href*="wa.me"]')?.getAttribute("href") ?? "",
@@ -123,9 +155,10 @@ async function desktopSuite(browser) {
     await dismissWelcome(page);
     check("welcome: dismiss closes it", !(await page.$('[aria-label="Welcome from Virtual Oussama"]')));
   }
-  // Reload in same session: welcome should stay dismissed.
+  // Reload in same session: intro is skipped and welcome stays dismissed.
   await page.reload({ waitUntil: "networkidle0" });
-  await sleep(500);
+  await sleep(400);
+  check("opening: intro not shown again in same session", !(await page.$(".intro-root")));
   await sleep(1600);
   check("welcome: not shown again in same session", !(await page.$('[aria-label="Welcome from Virtual Oussama"]')));
 
@@ -139,6 +172,23 @@ async function desktopSuite(browser) {
   });
   check("nav: glassmorphism backdrop-filter", /blur\(/.test(nav.backdrop), nav.backdrop);
   check("nav: visible height 56-64px", nav.h >= 54 && nav.h <= 64, `${nav.h}px`);
+  const navLayout = await page.evaluate(() => {
+    const nav = document.querySelector("nav[aria-label=Main]");
+    const items = [...nav.querySelectorAll("a, button")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+    const tops = items.map((e) => Math.round(e.getBoundingClientRect().top));
+    const r = nav.getBoundingClientRect();
+    const allInside = items.every((e) => {
+      const b = e.getBoundingClientRect();
+      return b.left >= r.left - 1 && b.right <= r.right + 1;
+    });
+    const maxH = Math.max(...items.map((e) => e.getBoundingClientRect().height));
+    return { spread: Math.max(...tops) - Math.min(...tops), allInside, maxH: Math.round(maxH) };
+  });
+  check("nav: items stay on one row (no wrapped links)", navLayout.spread <= 6, JSON.stringify(navLayout));
+  check("nav: items stay inside the bar", navLayout.allInside, JSON.stringify(navLayout));
 
   for (const id of ["work", "atlas", "experience", "skills", "quest", "contact"]) {
     const clicked = await page.evaluate((id) => {
@@ -149,12 +199,13 @@ async function desktopSuite(browser) {
     }, id);
     check(`nav: link #${id} exists + clicks`, clicked);
   }
-  await sleep(300);
+  await page.waitForFunction(() => window.scrollY > 1000, { timeout: 4000 }).catch(() => {});
   check(
     "nav: link scrolled to contact",
     await page.evaluate(() => window.scrollY > 1000),
   );
   await page.evaluate(() => window.scrollTo(0, 0));
+  await sleep(400);
 
   // command palette button in nav
   await page.click('button[aria-label="Open terminal command palette"]');
@@ -489,18 +540,31 @@ async function mobileSuite(browser) {
   await clearStorage(page);
   await page.reload({ waitUntil: "networkidle0" });
 
-  // Direct open on mobile (no blocking intro) + scroll
-  check("mobile opening: no intro overlay", !(await page.$(".intro-root")));
+  // Mobile: CSS-3D intro curtain auto-opens, never locks scroll
+  const mIntro = await page.waitForSelector(".intro-root", { timeout: 4000 }).catch(() => null);
+  check("mobile opening: 3D intro visible on first visit", Boolean(mIntro));
+  if (mIntro) {
+    const mInfo = await page.evaluate(() => ({
+      overflow: getComputedStyle(document.body).overflow,
+      hasButton: Boolean(document.querySelector(".intro-root button")),
+      hasAsset: Boolean(document.querySelector(".intro-root canvas, .intro-cube")),
+    }));
+    check("mobile opening: intro has tap-to-enter button + 3D asset", mInfo.hasButton && mInfo.hasAsset, JSON.stringify(mInfo));
+    check("mobile opening: body is not scroll-locked", mInfo.overflow !== "hidden", mInfo.overflow);
+    await page.waitForFunction(() => !document.querySelector(".intro-root"), { timeout: 9000 });
+    check("mobile opening: intro auto-opens without tapping", true);
+    await sleep(300);
+  }
   const mOpen = await page.evaluate(() => ({
     overflow: getComputedStyle(document.body).overflow,
     h1: Boolean(document.querySelector("h1")),
     scrollable: document.documentElement.scrollHeight > window.innerHeight + 400,
   }));
   check("mobile opening: hero visible and scrollable", mOpen.h1 && mOpen.scrollable);
-  check("mobile opening: body not scroll-locked", mOpen.overflow !== "hidden", mOpen.overflow);
+  check("mobile opening: body never scroll-locked", mOpen.overflow !== "hidden", mOpen.overflow);
   await page.evaluate(() => window.scrollTo(0, 500));
   await sleep(150);
-  check("mobile opening: page scrolls right away", (await page.evaluate(() => window.scrollY)) > 300);
+  check("mobile opening: page scrolls after intro", (await page.evaluate(() => window.scrollY)) > 300);
   await page.evaluate(() => window.scrollTo(0, 0));
   await sleep(150);
 
@@ -513,8 +577,13 @@ async function mobileSuite(browser) {
       return { left: r.left, right: r.right, bottom: r.bottom, vw: window.innerWidth, vh: window.innerHeight };
     });
     check("mobile welcome: fits viewport", fit.left >= 0 && fit.right <= fit.vw && fit.bottom <= fit.vh, JSON.stringify(fit));
-    // tap "Ask me anything" -> opens chat
-    await clickText(page, '[aria-label="Welcome from Virtual Oussama"] button', "Ask me anything");
+    const msize = await page.evaluate(() => {
+      const r = document.querySelector('[aria-label="Welcome from Virtual Oussama"]').getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height), vw: window.innerWidth };
+    });
+    check("mobile welcome: compact popup (<= 280px wide, <= 180px tall)", msize.w <= 280 && msize.h <= 180, JSON.stringify(msize));
+    // tap "Ask me" -> opens chat
+    await clickText(page, '[aria-label="Welcome from Virtual Oussama"] button', "Ask me");
     await page.waitForSelector("#floating-chat", { timeout: 3000 });
     check("mobile welcome: Ask me anything opens chat", true);
     const chatFit = await page.evaluate(() => {
