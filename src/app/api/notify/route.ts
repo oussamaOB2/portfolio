@@ -23,6 +23,10 @@ function rateLimited(ip: string): boolean {
   return false;
 }
 
+export async function GET() {
+  return NextResponse.json({ configured: Boolean(process.env.CALLMEBOT_API_KEY) });
+}
+
 export async function POST(request: Request) {
   const apiKey = process.env.CALLMEBOT_API_KEY;
   const phone = process.env.WHATSAPP_PHONE || "+21655435015";

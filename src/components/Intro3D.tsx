@@ -107,6 +107,7 @@ export function Intro3D() {
       // ignore
     }
     document.documentElement.dataset.intro = "off";
+    window.dispatchEvent(new CustomEvent("intro-entered"));
     window.setTimeout(() => {
       setPhase("gone");
       document.body.style.overflow = "";

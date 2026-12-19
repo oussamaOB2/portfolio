@@ -41,11 +41,26 @@ export function whatsappShareUrl(transcript: string, number: string = WHATSAPP_N
 
 export type RelayResult = "sent" | "unconfigured" | "error";
 
+let configuredCache: Promise<boolean> | null = null;
+
+/** Asks the server once whether a WhatsApp provider key is configured. */
+function relayConfigured(): Promise<boolean> {
+  if (!configuredCache) {
+    configuredCache = fetch("/api/notify", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { configured: true }))
+      .then((body: { configured?: boolean }) => body.configured !== false)
+      .catch(() => true);
+  }
+  return configuredCache;
+}
+
 /**
- * Posts the transcript to the site's own /api/notify route, which forwards it
- * to Oussama's WhatsApp when a messaging provider key is configured.
+ * Forwards the transcript to Oussama's WhatsApp through /api/notify when a
+ * messaging provider key is configured; otherwise the UI offers the wa.me link.
  */
 export async function relayChatToOwner(turns: RelayTurn[]): Promise<RelayResult> {
+  const configured = await relayConfigured();
+  if (!configured) return "unconfigured";
   const transcript = buildTranscript(turns);
   try {
     const res = await fetch("/api/notify", {

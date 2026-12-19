@@ -8,6 +8,7 @@ import { WhatsappIcon } from "@/components/BrandIcons";
 import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/assistant";
 import { buildTranscript, relayChatToOwner, whatsappShareUrl } from "@/lib/relay";
 import { useQuest } from "@/components/QuestProvider";
+import { site } from "@/data/portfolio";
 import {
   canRecognizeSpeech,
   canSynthesizeSpeech,
@@ -42,6 +43,7 @@ export function FloatingChat() {
   const [synthesisSupported, setSynthesisSupported] = useState(false);
   const [voiceNote, setVoiceNote] = useState("");
   const [relayState, setRelayState] = useState<"idle" | "sending" | "sent" | "fallback">("idle");
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
 
   const idRef = useRef(1);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -73,6 +75,56 @@ export function FloatingChat() {
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, busy]);
+
+  // Welcome bubble from the avatar: once per session, after the intro is dismissed.
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("ob-welcome-seen") === "1";
+    } catch {
+      // storage blocked: still show the welcome once per page load
+    }
+    if (seen) return;
+    let shown = false;
+    const reveal = () => {
+      if (shown) return;
+      shown = true;
+      setWelcomeOpen(true);
+    };
+    const introVisible = () =>
+      document.documentElement.dataset.intro !== "off" && Boolean(document.querySelector(".intro-root"));
+    const onIntro = () => window.setTimeout(reveal, 650);
+    window.addEventListener("intro-entered", onIntro);
+    const first = window.setTimeout(() => {
+      if (!introVisible()) reveal();
+    }, 1200);
+    const poll = window.setInterval(() => {
+      if (shown) {
+        window.clearInterval(poll);
+        return;
+      }
+      if (!introVisible()) {
+        window.clearInterval(poll);
+        reveal();
+      }
+    }, 500);
+    const stopPoll = window.setTimeout(() => window.clearInterval(poll), 20000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearTimeout(stopPoll);
+      window.clearInterval(poll);
+      window.removeEventListener("intro-entered", onIntro);
+    };
+  }, []);
+
+  const dismissWelcome = useCallback(() => {
+    setWelcomeOpen(false);
+    try {
+      sessionStorage.setItem("ob-welcome-seen", "1");
+    } catch {
+      // ignore
+    }
+  }, []);
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -214,7 +266,10 @@ export function FloatingChat() {
     <>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setWelcomeOpen(false);
+          setOpen((v) => !v);
+        }}
         className={`chat-launcher fixed bottom-4 right-4 z-[85] grid h-14 w-14 place-items-center overflow-visible rounded-full text-ct-crust shadow-[0_10px_30px_-8px_color-mix(in_srgb,var(--ct-mauve)_80%,transparent)] transition-transform hover:scale-105 active:scale-95 ${open ? "" : "chat-launcher-pulse"}`}
         aria-label={open ? "Close Virtual Oussama chat" : "Ask Virtual Oussama"}
         aria-expanded={open}
@@ -242,6 +297,72 @@ export function FloatingChat() {
           </>
         )}
       </button>
+
+      {welcomeOpen && !open && (
+        <div
+          role="dialog"
+          aria-label="Welcome from Virtual Oussama"
+          className="card modal-card-in fixed bottom-20 right-4 z-[84] w-[calc(100vw-2rem)] max-w-xs overflow-hidden p-3.5 shadow-2xl shadow-ct-crust/70"
+        >
+          <div className="flex items-start gap-3">
+            <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-ct-mauve/60 bg-ct-mantle">
+              <Image src="/avatar-chat.webp" alt="" width={48} height={48} className="h-full w-full object-cover" />
+              <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-ct-mantle bg-ct-green" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold leading-tight text-ct-text">Hi, I&apos;m Virtual Oussama</p>
+                  <p className="mt-0.5 font-mono text-[10px] text-ct-green">online · answers with sources</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={dismissWelcome}
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-ct-subtext0 transition-colors hover:bg-ct-surface0 hover:text-ct-text"
+                  aria-label="Dismiss welcome"
+                >
+                  <X size={13} aria-hidden />
+                </button>
+              </div>
+              <p className="mt-2 text-[12.5px] leading-relaxed text-ct-subtext1">
+                Oussama&apos;s AI twin here. Ask me about his projects, stack or availability — I reply with cited sources, and you can forward the chat to his WhatsApp.
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                dismissWelcome();
+                setOpen(true);
+              }}
+              className="btn-primary-glow inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold"
+            >
+              <CornerDownLeft size={13} aria-hidden /> Ask me anything
+            </button>
+            <Link
+              href="/#work"
+              onClick={dismissWelcome}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-ct-surface1 px-3 py-2 text-xs font-medium text-ct-subtext1 transition-colors hover:border-ct-mauve hover:text-ct-mauve"
+            >
+              <ExternalLink size={12} aria-hidden /> See his work
+            </Link>
+            <a
+              href={site.whatsapp}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => {
+                dismissWelcome();
+                award("contact", 25, "Reached out");
+                markContacted();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-ct-green/40 px-3 py-2 text-xs font-medium text-ct-green transition-colors hover:bg-ct-green/10"
+            >
+              <WhatsappIcon width={12} height={12} aria-hidden /> WhatsApp
+            </a>
+          </div>
+        </div>
+      )}
 
       {open && (
         <div

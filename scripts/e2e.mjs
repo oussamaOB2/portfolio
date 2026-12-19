@@ -1,0 +1,607 @@
+// End-to-end browser checks for the portfolio: every interactive control on
+// desktop and mobile. Runs against a live server (BASE_URL, default local :3100).
+// Usage: node scripts/e2e.mjs
+
+import puppeteer from "puppeteer-core";
+import fs from "node:fs";
+import path from "node:path";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3100";
+const CHROME =
+  process.env.CHROME_PATH ??
+  "/home/oussa/.omp/puppeteer/chrome/linux-150.0.7871.24/chrome-linux64/chrome";
+const DOWNLOADS = "/tmp/portfolio-e2e-downloads";
+
+const results = [];
+let pageErrors = [];
+let consoleErrors = [];
+
+function check(name, ok, detail = "") {
+  results.push({ name, ok: Boolean(ok), detail });
+  if (!ok) console.log(`  ✗ ${name}${detail ? ` — ${detail}` : ""}`);
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function newPage(browser, viewport) {
+  const page = await browser.newPage();
+  await page.setViewport(viewport);
+  pageErrors = [];
+  consoleErrors = [];
+  page.on("pageerror", (e) => pageErrors.push(String(e)));
+  page.on("console", (m) => {
+    if (m.type() === "error") consoleErrors.push(m.text());
+  });
+  return page;
+}
+
+async function clearStorage(page) {
+  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+}
+
+async function enterPortfolio(page) {
+  await page.evaluate(() => {
+    document.querySelector(".intro-root")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  });
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => !document.querySelector(".intro-root"), { timeout: 5000 });
+  await sleep(900);
+}
+
+async function dismissWelcome(page) {
+  const btn = await page.$('button[aria-label="Dismiss welcome"]');
+  if (btn) {
+    await btn.click();
+    await sleep(250);
+  }
+}
+
+async function clickText(page, selector, text) {
+  const handles = await page.$$(selector);
+  for (const h of handles) {
+    const t = await h.evaluate((el) => (el.textContent ?? "").trim());
+    if (t.includes(text)) {
+      await h.click();
+      return true;
+    }
+  }
+  return false;
+}
+
+async function desktopSuite(browser) {
+  console.log("Desktop 1440x900");
+  fs.rmSync(DOWNLOADS, { recursive: true, force: true });
+  fs.mkdirSync(DOWNLOADS, { recursive: true });
+  const page = await newPage(browser, { width: 1440, height: 900 });
+  const cdp = await page.createCDPSession();
+  await cdp.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: DOWNLOADS });
+  await cdp.send("Browser.grantPermissions", {
+    origin: BASE,
+    permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"],
+  });
+
+  await clearStorage(page);
+  await page.reload({ waitUntil: "networkidle0" });
+
+  // --- Intro ---
+  const intro = await page.$(".intro-root");
+  check("intro: visible on first visit", Boolean(intro));
+
+  // Drag the 3D area: must NOT dismiss.
+  const box = await page.evaluate(() => {
+    const el = document.querySelector(".intro-root");
+    const r = el?.getBoundingClientRect();
+    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+  });
+  await page.mouse.move(box.x, box.y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 140, box.y + 40, { steps: 8 });
+  await page.mouse.up();
+  await sleep(300);
+  check("intro: dragging the 3D scene keeps intro open", Boolean(await page.$(".intro-root")));
+
+  // Enter button
+  await clickText(page, "button", "Enter portfolio");
+  await page.waitForFunction(() => !document.querySelector(".intro-root"), { timeout: 5000 });
+  check("intro: Enter button dismisses it", true);
+  await sleep(800);
+  check(
+    "intro: body scroll restored",
+    await page.evaluate(() => getComputedStyle(document.body).overflow !== "hidden"),
+  );
+
+  // --- Welcome popup ---
+  const welcome = await page.waitForSelector('[aria-label="Welcome from Virtual Oussama"]', { timeout: 6000 }).catch(() => null);
+  check("welcome: avatar popup appears after intro", Boolean(welcome));
+  if (welcome) {
+    const info = await page.evaluate(() => {
+      const d = document.querySelector('[aria-label="Welcome from Virtual Oussama"]');
+      const img = d?.querySelector("img");
+      const r = d?.getBoundingClientRect();
+      return {
+        hasImg: Boolean(img),
+        imgOk: img ? img.complete && img.naturalWidth > 0 : false,
+        withinViewport: r ? r.left >= 0 && r.right <= window.innerWidth && r.bottom <= window.innerHeight : false,
+      };
+    });
+    check("welcome: avatar image rendered", info.hasImg && info.imgOk);
+    check("welcome: fits viewport", info.withinViewport);
+    // "See his work" link present
+    const workLink = await page.$eval(
+      '[aria-label="Welcome from Virtual Oussama"]',
+      (d) => d.querySelector('a[href="/#work"]')?.textContent?.trim() ?? "",
+    );
+    check("welcome: has See his work link", /See his work/.test(workLink));
+    const wa = await page.$eval(
+      '[aria-label="Welcome from Virtual Oussama"]',
+      (d) => d.querySelector('a[href*="wa.me"]')?.getAttribute("href") ?? "",
+    );
+    check("welcome: has WhatsApp link", wa.startsWith("https://wa.me/"));
+    await dismissWelcome(page);
+    check("welcome: dismiss closes it", !(await page.$('[aria-label="Welcome from Virtual Oussama"]')));
+  }
+  // Reload in same session: intro + welcome should stay dismissed.
+  await page.reload({ waitUntil: "networkidle0" });
+  await sleep(500);
+  check("intro: not shown again in same session", !(await page.$(".intro-root")));
+  await sleep(1600);
+  check("welcome: not shown again in same session", !(await page.$('[aria-label="Welcome from Virtual Oussama"]')));
+
+  // --- Navbar ---
+  const nav = await page.$eval(".nav-shell", (el) => {
+    const s = getComputedStyle(el);
+    return {
+      backdrop: s.backdropFilter || s.webkitBackdropFilter,
+      h: el.getBoundingClientRect().height,
+    };
+  });
+  check("nav: glassmorphism backdrop-filter", /blur\(/.test(nav.backdrop), nav.backdrop);
+  check("nav: visible height 56-64px", nav.h >= 54 && nav.h <= 64, `${nav.h}px`);
+
+  for (const id of ["work", "atlas", "experience", "skills", "quest", "contact"]) {
+    const clicked = await page.evaluate((id) => {
+      const el = document.querySelector(`ul a[href="/#${id}"]`);
+      if (!el) return false;
+      el.click();
+      return true;
+    }, id);
+    check(`nav: link #${id} exists + clicks`, clicked);
+  }
+  await sleep(300);
+  check(
+    "nav: link scrolled to contact",
+    await page.evaluate(() => window.scrollY > 1000),
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  // command palette button in nav
+  await page.click('button[aria-label="Open terminal command palette"]');
+  await page.waitForSelector('[role="dialog"][aria-label="Portfolio terminal"]', { timeout: 3000 });
+  check("nav: command palette button opens terminal", true);
+  await page.keyboard.press("Escape");
+  await sleep(250);
+  check("terminal: Escape closes", !(await page.$('[role="dialog"][aria-label="Portfolio terminal"]')));
+
+  // theme toggle
+  const themeBefore = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+  await page.click('button[aria-label="Switch to light palette"]');
+  const themeAfter = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+  check("nav: theme toggle switches palette", themeBefore === "mocha" && themeAfter === "latte");
+  await page.click('button[aria-label="Switch to dark palette"]');
+  check(
+    "nav: theme toggle switches back",
+    (await page.evaluate(() => document.documentElement.getAttribute("data-theme"))) === "mocha",
+  );
+
+  // CV links
+  const cvLinks = await page.$$eval('a[href="/cv.pdf"]', (as) => as.length);
+  check("nav+hero+contact: CV links present", cvLinks >= 3, `${cvLinks} links`);
+
+  // --- Hero ---
+  const heroBtns = await page.$$eval("#home a.btn, #home button", (els) =>
+    els.map((e) => ({ text: (e.textContent ?? "").replace(/\s+/g, " ").trim(), href: e.getAttribute("href") })),
+  );
+  check("hero: start a project -> #contact", heroBtns.some((b) => /Start a project/.test(b.text) && b.href === "#contact"));
+  check("hero: GitHub + LinkedIn links", heroBtns.filter((b) => /GitHub|LinkedIn/.test(b.text)).length === 2);
+  check("hero: Copy email button present", Boolean(await page.$('button[aria-label="Copy email address"]')));
+
+  // copy email
+  await page.click('button[aria-label="Copy email address"]');
+  await sleep(300);
+  check("hero: copy email shows copied state", Boolean(await page.$('button[aria-label="Email copied"]')));
+  const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
+  check("hero: clipboard has email", clip === "oussamabbelgacem@gmail.com", clip);
+
+  // hero terminal opens
+  await page.click('button[aria-label="Open the interactive terminal"]');
+  await page.waitForSelector('[role="dialog"][aria-label="Portfolio terminal"]', { timeout: 3000 });
+  check("hero: terminal box opens terminal", true);
+  await page.click('button[aria-label="Close terminal"]');
+  await sleep(200);
+  check("terminal: close button works", !(await page.$('[role="dialog"][aria-label="Portfolio terminal"]')));
+
+  // --- Work ---
+  const filters = await page.$$eval('#work [role="tab"]', (els) => els.map((e) => e.textContent.trim()));
+  check("work: 6 category filter tabs", filters.length === 6, filters.join(", "));
+  await clickText(page, '#work [role="tab"]', "Mobile");
+  await sleep(300);
+  const cardsMobile = await page.$$eval("#work article", (els) => els.length);
+  check("work: Mobile filter narrows cards", cardsMobile >= 1 && cardsMobile < 7, `${cardsMobile} cards`);
+  await clickText(page, '#work [role="tab"]', "All");
+  await sleep(300);
+  const cardsAll = await page.$$eval("#work article", (els) => els.length);
+  check("work: All shows every project", cardsAll >= 8, `${cardsAll} cards`);
+  const caseLinks = await page.$$eval('#work a[href^="/work/"]', (els) => els.length);
+  check("work: cards link to case studies", caseLinks >= 8, `${caseLinks} links`);
+
+  // quest step 1 opens case study modal
+  await page.evaluate(() => document.getElementById("quest")?.scrollIntoView());
+  await sleep(400);
+  await clickText(page, "#quest button", "Open SmartDocs AI");
+  await page.waitForSelector('[role="dialog"][aria-label*="case study"]', { timeout: 3000 });
+  check("quest: Open SmartDocs AI opens case study modal", true);
+  await page.click('button[aria-label="Close case study"]');
+  await sleep(250);
+  check("work modal: close button works", !(await page.$('[role="dialog"][aria-label*="case study"]')));
+
+  // --- Atlas section ---
+  await page.evaluate(() => document.getElementById("atlas")?.scrollIntoView());
+  await sleep(300);
+  await page.click("#atlas-input");
+  await page.type("#atlas-input", "What is AutoHub's architecture?");
+  await page.click('#atlas button[aria-label="Send question"]');
+  await sleep(800);
+  const atlasReply = await page.evaluate(() => {
+    const sec = document.getElementById("atlas");
+    const text = sec?.innerText ?? "";
+    return {
+      answered: /AutoHub|Garage|Eureka/i.test(text),
+      listen: Boolean(sec?.querySelector('button[aria-label="Read this answer aloud"], button[aria-label="Stop reading this answer"]')),
+      sources: sec?.querySelectorAll('a[href^="/work/"], a[href^="/#"]').length ?? 0,
+    };
+  });
+  check("atlas: answer rendered", atlasReply.answered);
+  check("atlas: sources/citations rendered", atlasReply.sources > 0, `${atlasReply.sources}`);
+  check("atlas: Listen button rendered", atlasReply.listen);
+
+  // suggested question button
+  const suggestedClicked = await clickText(page, "#atlas button", "Which projects show RAG");
+  check("atlas: suggested question button works", suggestedClicked);
+  await sleep(700);
+
+  // --- Role match ---
+  await page.select("#role-select", "backend");
+  const chipClicked = await clickText(page, '#fit button[aria-pressed]', "Spring");
+  check("role match: skill chip toggles", chipClicked);
+  await page.type("#jd", "Looking for Spring Boot, Kafka, PostgreSQL microservices engineer");
+  await clickText(page, '#fit button', "Run match");
+  await sleep(400);
+  const fitScore = await page.$eval("#fit", (el) => {
+    const m = el.innerText.match(/\b(\d{2,3})\b\s*\n?.*(Strong|Good|Partial) match/s);
+    return m ? Number(m[1]) : null;
+  });
+  check("role match: score appears", fitScore !== null && fitScore >= 40 && fitScore <= 100, `${fitScore}`);
+
+  // --- Skills bars ---
+  const bars = await page.$$eval("#skills li [role='img'] > span", (els) =>
+    els.map((e) => ({
+      w: e.getBoundingClientRect().width,
+      bg: getComputedStyle(e).backgroundColor,
+    })),
+  );
+  check("skills: all bars have visible fill", bars.length >= 25 && bars.every((b) => b.w > 2 && b.bg !== "rgba(0, 0, 0, 0)"), `${bars.length} bars`);
+  const devopsBar = await page.$$eval("#skills li", (lis) => {
+    const li = lis.find((l) => /Docker|GitHub Actions/.test(l.textContent ?? ""));
+    const fill = li?.querySelector("[role='img'] > span");
+    return fill ? getComputedStyle(fill).backgroundColor : "";
+  });
+  check("skills: DevOps & QA bar coloured", /rgb\(/.test(devopsBar), devopsBar);
+
+  // --- Quest quiz ---
+  const qText = await page.$eval("#quest", (el) => el.innerText);
+  check("quest: shows Step 1/3 -> complete", /Step \d of 3|Challenge complete/.test(qText));
+  // answer all 3 quiz questions correctly using the answers from data (index 1, 2, 0)
+  const correctIdx = [1, 2, 0];
+  for (let i = 0; i < 3; i++) {
+    const qb = await page.$$("#quest .rounded-xl button.flex.items-center.gap-2");
+    // quiz option buttons: inside the card with "Question N of 3"
+    const clicked = await page.evaluate((idx) => {
+      const blocks = [...document.querySelectorAll("#quest div")].filter((d) =>
+        /Question \d of 3/.test(d.textContent ?? "") && d.querySelectorAll("button").length >= 3,
+      );
+      const block = blocks.sort((a, b) => a.textContent.length - b.textContent.length)[0];
+      if (!block) return false;
+      const opts = [...block.querySelectorAll("button")].filter((b) => /^[A-D]/.test(b.textContent.trim()) || b.textContent.trim().length > 5);
+      // option buttons start with A/B/C/D letter bubble, so pick by position among direct grid children
+      const grid = block.querySelector(".grid");
+      const buttons = grid ? [...grid.querySelectorAll("button")] : opts;
+      buttons[idx]?.click();
+      return Boolean(buttons[idx]);
+    }, correctIdx[i]);
+    check(`quest quiz Q${i + 1}: answer button works`, clicked);
+    await sleep(250);
+    if (i < 2) {
+      const nextOk = await clickText(page, "#quest button", "Next question");
+      check(`quest quiz Q${i + 1}: Next button works`, nextOk);
+      await sleep(250);
+    }
+  }
+  const quizDone = await page.$eval("#quest", (el) => el.innerText);
+  check("quest quiz: final 'That is all three' shown", /That is all three/.test(quizDone));
+
+  // quest restart
+  const restartOk = await clickText(page, "#quest button", "restart");
+  check("quest: restart button works", restartOk);
+  await sleep(300);
+
+  // --- Hiring brief ---
+  await clickText(page, "#brief button", "Save brief card");
+  await sleep(1400);
+  const pngFiles = fs.readdirSync(DOWNLOADS).filter((f) => f.endsWith(".png"));
+  check("brief: Save brief card downloads PNG", pngFiles.length >= 1, pngFiles.join(","));
+  await clickText(page, "#brief button", "Copy text brief");
+  await sleep(300);
+  const briefCopied = await page.$eval("#brief", (el) => /Copied to clipboard/.test(el.innerText));
+  check("brief: Copy text brief changes to Copied", briefCopied);
+  const briefClip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
+  check("brief: clipboard contains brief", briefClip.includes("Oussama Ben Belgacem"), briefClip.slice(0, 60));
+  const shareClicked = await clickText(page, "#brief button", "Share portfolio");
+  check("brief: Share portfolio button present + clickable", shareClicked);
+  await sleep(200);
+
+  // --- Contact ---
+  const contactLinks = await page.$$eval("#contact a[href]", (as) =>
+    as.map((a) => ({ href: a.getAttribute("href"), text: (a.textContent ?? "").replace(/\s+/g, " ").trim() })),
+  );
+  check("contact: WhatsApp button", contactLinks.some((l) => l.href?.startsWith("https://wa.me/") && /WhatsApp Oussama/.test(l.text)));
+  check("contact: Email button", contactLinks.some((l) => l.href?.startsWith("mailto:")));
+  check("contact: LinkedIn button", contactLinks.some((l) => l.href?.includes("linkedin.com")));
+  check("contact: tel link", contactLinks.some((l) => l.href?.startsWith("tel:")));
+  check("contact: GitHub link", contactLinks.some((l) => l.href?.includes("github.com")));
+  await page.evaluate(() => document.getElementById("contact")?.scrollIntoView());
+  await sleep(200);
+  // contact copy-email button
+  const copyEmailBtn = await page.evaluateHandle(() => {
+    const sec = document.getElementById("contact");
+    return [...sec.querySelectorAll("button")].find((b) => /gmail\.com|Email copied/.test(b.textContent ?? "")) ?? null;
+  });
+  if (copyEmailBtn.asElement()) {
+    await copyEmailBtn.asElement().click();
+    await sleep(250);
+    check("contact: copy email button works", await page.$eval("#contact", (el) => /Email copied/.test(el.innerText)));
+  } else check("contact: copy email button found", false);
+
+  // FAQ details toggle
+  const faqOpen = await page.evaluate(() => {
+    const d = document.querySelector("#faq details");
+    if (!d) return false;
+    d.querySelector("summary")?.click();
+    return d.open === true;
+  });
+  check("faq: details open on summary click", faqOpen);
+
+  // --- Terminal commands ---
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.keyboard.down("Control");
+  await page.keyboard.press("k");
+  await page.keyboard.up("Control");
+  await page.waitForSelector("#terminal-input", { timeout: 2000 });
+  check("terminal: Ctrl+K opens", true);
+  await page.type("#terminal-input", "help");
+  await page.keyboard.press("Enter");
+  await sleep(200);
+  await page.type("#terminal-input", "projects");
+  await page.keyboard.press("Enter");
+  await sleep(200);
+  const termText = await page.$eval('[aria-label="Portfolio terminal"]', (el) => el.innerText);
+  check("terminal: help + projects output", /whoami|projects|ask/i.test(termText) && /smartdocs-ai|autohub/i.test(termText));
+  await page.type("#terminal-input", "exit");
+  await page.keyboard.press("Enter");
+  await sleep(250);
+  check("terminal: exit command closes", !(await page.$('[aria-label="Portfolio terminal"]')));
+
+  // --- Floating chat ---
+  const launcher = await page.$('button[aria-label="Ask Virtual Oussama"]');
+  check("chat: launcher present", Boolean(launcher));
+  await launcher.click();
+  await page.waitForSelector("#floating-chat", { timeout: 3000 });
+  check("chat: opens panel", true);
+  const chatHeader = await page.$eval("#floating-chat", (el) => ({
+    avatar: Boolean(el.querySelector('img[src*="avatar"]')),
+    title: /Virtual Oussama/.test(el.innerText),
+    wa: Boolean(el.querySelector('a[href*="wa.me"]')),
+  }));
+  check("chat: avatar + Virtual Oussama header", chatHeader.avatar && chatHeader.title);
+  check("chat: WhatsApp send button", chatHeader.wa);
+  await page.type("#floating-chat-input", "Is Oussama available for freelance?");
+  await page.click('#floating-chat button[aria-label="Send question"]');
+  await sleep(900);
+  const chatAfter = await page.$eval("#floating-chat", (el) => ({
+    answered: /freelance|available|WhatsApp/i.test(el.innerText),
+    fallback: el.querySelector('a[href*="wa.me"]')?.getAttribute("href")?.includes("New%20chat") ?? false,
+  }));
+  check("chat: grounded answer", chatAfter.answered);
+  check("chat: WhatsApp transcript fallback appears", chatAfter.fallback);
+  await page.keyboard.press("Escape");
+  await sleep(200);
+  check("chat: Escape closes", !(await page.$("#floating-chat")));
+
+  // --- Footer ---
+  const footerLinks = await page.$$eval("footer a[href]", (as) => as.map((a) => a.getAttribute("href")));
+  check("footer: link set", ["mailto:", "wa.me", "github.com", "linkedin.com", "/cv.pdf", "#brief"].every((frag) => footerLinks.some((h) => h?.includes(frag))), footerLinks.join(","));
+
+  // --- All buttons named + links valid ---
+  const audit = await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll("button")];
+    const unnamed = buttons.filter((b) => {
+      const r = b.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return false;
+      const name = (b.getAttribute("aria-label") || b.textContent || b.title || "").trim();
+      return !name;
+    }).length;
+    const anchors = [...document.querySelectorAll("a[href]")];
+    const badHrefs = anchors
+      .map((a) => a.getAttribute("href"))
+      .filter((h) => h && h !== "#" && !/^(#|\/|https?:|mailto:|tel:)/.test(h));
+    return { visibleButtons: buttons.filter((b) => b.getBoundingClientRect().width > 0).length, unnamed, badHrefs };
+  });
+  check("a11y: every visible button has an accessible name", audit.unnamed === 0, `${audit.unnamed}/${audit.visibleButtons} unnamed`);
+  check("links: all hrefs are valid schemes", audit.badHrefs.length === 0, audit.badHrefs.join(","));
+
+  // Every same-page anchor target exists
+  const brokenAnchors = await page.evaluate(() => {
+    const ids = new Set([...document.querySelectorAll("[id]")].map((e) => e.id));
+    return [...document.querySelectorAll('a[href^="/#"]')]
+      .map((a) => a.getAttribute("href").slice(2))
+      .filter((id) => !ids.has(id));
+  });
+  check("links: all /#anchors resolve to an element", brokenAnchors.length === 0, [...new Set(brokenAnchors)].join(","));
+
+  // --- Case study page ---
+  await page.goto(`${BASE}/work/autohub`, { waitUntil: "networkidle0" });
+  check("case page: H1 is AutoHub", /AutoHub/.test(await page.$eval("h1", (e) => e.textContent)));
+  check("case page: Chat launcher present", Boolean(await page.$('button[aria-label="Ask Virtual Oussama"]')));
+  check("case page: Nav present", Boolean(await page.$(".nav-shell")));
+  await page.goto(`${BASE}/work/smartdocs-ai`, { waitUntil: "networkidle0" });
+  // next link
+  await clickText(page, "main a.card", "Next");
+  await page.waitForFunction(() => location.pathname !== "/work/smartdocs-ai", { timeout: 4000 });
+  check("case page: Next card navigates", (await page.evaluate(() => location.pathname)).startsWith("/work/"));
+  await page.goto(`${BASE}/work/autohub`, { waitUntil: "networkidle0" });
+  await clickText(page, "main a.btn", "All projects");
+  await page.waitForFunction(() => location.pathname === "/", { timeout: 4000 });
+  check("case page: All projects returns home", true);
+
+  // Mobile viewport nav on home? handled in mobile suite below.
+  check("desktop: no page errors", pageErrors.length === 0, pageErrors.join(" | ").slice(0, 300));
+  check("desktop: no console errors", consoleErrors.length === 0, consoleErrors.join(" | ").slice(0, 300));
+  await page.close();
+}
+
+async function mobileSuite(browser) {
+  console.log("Mobile 390x844");
+  const page = await newPage(browser, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await clearStorage(page);
+  await page.reload({ waitUntil: "networkidle0" });
+
+  // Intro fits + Enter
+  const introFit = await page.evaluate(() => {
+    const r = document.querySelector(".intro-root button")?.getBoundingClientRect();
+    return {
+      scrollW: document.documentElement.scrollWidth,
+      vw: window.innerWidth,
+      btnVisible: r ? r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight : false,
+    };
+  });
+  check("mobile intro: no horizontal overflow", introFit.scrollW <= introFit.vw + 1, `${introFit.scrollW}/${introFit.vw}`);
+  check("mobile intro: Enter button visible", introFit.btnVisible);
+  await clickText(page, "button", "Enter portfolio");
+  await page.waitForFunction(() => !document.querySelector(".intro-root"), { timeout: 5000 });
+  check("mobile intro: Enter button dismisses", true);
+
+  // Welcome popup
+  const welcome = await page.waitForSelector('[aria-label="Welcome from Virtual Oussama"]', { timeout: 6000 }).catch(() => null);
+  check("mobile welcome: popup appears", Boolean(welcome));
+  if (welcome) {
+    const fit = await page.evaluate(() => {
+      const r = document.querySelector('[aria-label="Welcome from Virtual Oussama"]').getBoundingClientRect();
+      return { left: r.left, right: r.right, bottom: r.bottom, vw: window.innerWidth, vh: window.innerHeight };
+    });
+    check("mobile welcome: fits viewport", fit.left >= 0 && fit.right <= fit.vw && fit.bottom <= fit.vh, JSON.stringify(fit));
+    // tap "Ask me anything" -> opens chat
+    await clickText(page, '[aria-label="Welcome from Virtual Oussama"] button', "Ask me anything");
+    await page.waitForSelector("#floating-chat", { timeout: 3000 });
+    check("mobile welcome: Ask me anything opens chat", true);
+    const chatFit = await page.evaluate(() => {
+      const r = document.getElementById("floating-chat").getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, vw: window.innerWidth, vh: window.innerHeight };
+    });
+    check("mobile chat: panel within viewport", chatFit.left >= 0 && chatFit.right <= chatFit.vw && chatFit.top >= 0 && chatFit.bottom <= chatFit.vh, JSON.stringify(chatFit));
+    await page.type("#floating-chat-input", "What is CastiRo7ek?");
+    await page.click('#floating-chat button[aria-label="Send question"]');
+    await sleep(900);
+    check("mobile chat: answers", await page.$eval("#floating-chat", (el) => /CastiRo7ek|casting/i.test(el.innerText)));
+    await page.click('#floating-chat button[aria-label="Close chat"]');
+    await sleep(200);
+    check("mobile chat: close button works", !(await page.$("#floating-chat")));
+  }
+
+  // Mobile menu
+  const menuBtn = await page.$('button[aria-label="Open menu"]');
+  check("mobile nav: menu button visible", Boolean(menuBtn));
+  await menuBtn.click();
+  await page.waitForSelector("#mobile-nav", { timeout: 2000 });
+  check("mobile nav: menu opens", true);
+  const menuInfo = await page.evaluate(() => {
+    const m = document.getElementById("mobile-nav");
+    const r = m.getBoundingClientRect();
+    return { links: m.querySelectorAll("a").length, fits: r.left >= 0 && r.right <= window.innerWidth, vw: window.innerWidth };
+  });
+  check("mobile nav: menu has links + fits viewport", menuInfo.links >= 8 && menuInfo.fits, JSON.stringify(menuInfo));
+  await clickText(page, "#mobile-nav a", "Skills");
+  await sleep(500);
+  check("mobile nav: link closes menu", !(await page.$("#mobile-nav")));
+  check("mobile nav: scrolled to skills", await page.evaluate(() => window.scrollY > 500));
+
+  // Hero terminal works on mobile
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await sleep(200);
+  await page.click('button[aria-label="Open the interactive terminal"]');
+  await page.waitForSelector('[role="dialog"][aria-label="Portfolio terminal"]', { timeout: 3000 });
+  check("mobile hero: terminal opens", true);
+  await page.keyboard.press("Escape");
+  await sleep(200);
+
+  // Role match + quest + contact primary buttons on mobile
+  await page.evaluate(() => document.getElementById("fit")?.scrollIntoView());
+  await sleep(300);
+  await clickText(page, "#fit button", "Run match");
+  await sleep(300);
+  check("mobile fit: Run match produces a score", /\b\d{2,3}\b/.test(await page.$eval("#fit", (el) => el.innerText)));
+
+  await page.evaluate(() => document.getElementById("contact")?.scrollIntoView());
+  await sleep(300);
+  const contactOk = await page.$eval("#contact", (el) => {
+    const wa = el.querySelector('a[href^="https://wa.me/"]');
+    return Boolean(wa && /WhatsApp Oussama/.test(wa.textContent));
+  });
+  check("mobile contact: WhatsApp button visible", contactOk);
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check("mobile: no horizontal overflow after full flow", overflow <= 1, `${overflow}px`);
+  check("mobile: no page errors", pageErrors.length === 0, pageErrors.join(" | ").slice(0, 300));
+  check("mobile: no console errors", consoleErrors.length === 0, consoleErrors.join(" | ").slice(0, 300));
+
+  await page.screenshot({ path: "/tmp/e2e-mobile-end.png" });
+  await page.close();
+}
+
+async function main() {
+  const browser = await puppeteer.launch({
+    executablePath: CHROME,
+    headless: true,
+    args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"],
+  });
+  try {
+    await desktopSuite(browser);
+    await mobileSuite(browser);
+  } finally {
+    await browser.close();
+  }
+  const failed = results.filter((r) => !r.ok);
+  console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
+  if (failed.length) {
+    console.log("FAILED:");
+    for (const f of failed) console.log(`  - ${f.name}${f.detail ? `: ${f.detail}` : ""}`);
+    process.exit(1);
+  }
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
