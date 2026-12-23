@@ -4,14 +4,13 @@ import { useEffect } from "react";
 
 /**
  * Scroll-driven card motion: ties each card's transform (enter offset, 3D tilt,
- * scale, parallax drift) and reveal opacity to its position in the viewport,
- * with a per-card stagger inside every [data-scroll-group]. Elements marked
+ * scale, parallax drift) and glow to its position in the viewport, with a
+ * per-card stagger inside every [data-scroll-group]. Elements marked
  * [data-scroll-card] animate on their own.
  *
- * Writes CSS custom properties only (individual `translate`/`rotate`/`scale` +
- * opacity in globals.css), so hover transforms still compose and the scroll
- * handler never reads layout. Fully skipped when the visitor prefers reduced
- * motion.
+ * Writes CSS custom properties only (individual translate/rotate/scale in
+ * globals.css). Setup is deferred until after first paint so it never adds to
+ * initial hydration cost. Fully skipped when the visitor prefers reduced motion.
  */
 
 type MotionItem = {
@@ -35,6 +34,7 @@ export function ScrollMotion() {
     let items: MotionItem[] = [];
     let raf = 0;
     let collectTimer = 0;
+    let startTimer = 0;
     let observer: MutationObserver | null = null;
     let resizeObserver: ResizeObserver | null = null;
     let active = false;
@@ -51,6 +51,7 @@ export function ScrollMotion() {
         old.style.removeProperty("--sm-tilt");
         old.style.removeProperty("--sm-scale");
         old.style.removeProperty("--sm-glow");
+        delete old.dataset.smDir;
       }
     };
 
@@ -97,29 +98,31 @@ export function ScrollMotion() {
         // Through-view drift: cards parallax slightly as they cross the viewport.
         const centerNorm = clamp(-1, 1, (top + it.height / 2 - vh / 2) / (vh * 0.85));
 
-        const y = (1 - sp) * 58 - centerNorm * 16;
-        const x = clamp(-1, 1, (it.el.dataset.smDir === "1" ? 1 : -1)) * ((1 - sp) * 14 + centerNorm * 5);
-        const tilt = (1 - sp) * -6.5;
-        const scale = 0.955 + sp * 0.045;
+        // Enter from slightly above and scale up; never slide down over the
+        // content below the card, so following buttons stay clickable.
+        const y = -(1 - sp) * 30 - centerNorm * 12;
+        const x = clamp(-1, 1, it.el.dataset.smDir === "1" ? 1 : -1) * ((1 - sp) * 8 + centerNorm * 4);
+        const tilt = (1 - sp) * -5;
+        const scale = 0.97 + sp * 0.03;
         const glow = sp;
 
-        if (Math.abs(y - it.lastY) > 0.25) {
+        if (!Number.isFinite(it.lastY) || Math.abs(y - it.lastY) > 0.25) {
           it.el.style.setProperty("--sm-y", `${y.toFixed(2)}px`);
           it.lastY = y;
         }
-        if (Math.abs(x - it.lastX) > 0.25) {
+        if (!Number.isFinite(it.lastX) || Math.abs(x - it.lastX) > 0.25) {
           it.el.style.setProperty("--sm-x", `${x.toFixed(2)}px`);
           it.lastX = x;
         }
-        if (Math.abs(tilt - it.lastTilt) > 0.05) {
+        if (!Number.isFinite(it.lastTilt) || Math.abs(tilt - it.lastTilt) > 0.05) {
           it.el.style.setProperty("--sm-tilt", `${tilt.toFixed(2)}deg`);
           it.lastTilt = tilt;
         }
-        if (Math.abs(scale - it.lastScale) > 0.001) {
+        if (!Number.isFinite(it.lastScale) || Math.abs(scale - it.lastScale) > 0.001) {
           it.el.style.setProperty("--sm-scale", scale.toFixed(3));
           it.lastScale = scale;
         }
-        if (Math.abs(glow - it.lastGlow) > 0.01) {
+        if (!Number.isFinite(it.lastGlow) || Math.abs(glow - it.lastGlow) > 0.01) {
           it.el.style.setProperty("--sm-glow", glow.toFixed(2));
           it.lastGlow = glow;
         }
@@ -169,7 +172,7 @@ export function ScrollMotion() {
       }
       items = next;
       measure();
-      update();
+      schedule();
     };
 
     const scheduleCollect = () => {
@@ -185,6 +188,8 @@ export function ScrollMotion() {
       resizeObserver = null;
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onResize);
+      window.clearTimeout(startTimer);
+      startTimer = 0;
       cancelAnimationFrame(raf);
       raf = 0;
       clearTimeout(collectTimer);
@@ -199,15 +204,14 @@ export function ScrollMotion() {
       schedule();
     };
 
-    const setup = () => {
-      if (active) return;
-      active = true;
+    const start = () => {
+      if (!active) return;
       collect();
       window.addEventListener("scroll", schedule, { passive: true });
       window.addEventListener("resize", onResize, { passive: true });
       observer = new MutationObserver((mutations) => {
         for (const m of mutations) {
-          // Ignore our own attribute/style writes; react to child list changes (filters, chat, modals).
+          // Ignore our own attribute/style writes; react to child list changes.
           if (m.type === "childList" && (m.addedNodes.length > 0 || m.removedNodes.length > 0)) {
             scheduleCollect();
             break;
@@ -229,6 +233,14 @@ export function ScrollMotion() {
           schedule();
         })
         .catch(() => {});
+      update();
+    };
+
+    const setup = () => {
+      if (active) return;
+      active = true;
+      // Defer setup until after first paint so hydration stays fast.
+      startTimer = window.setTimeout(start, 350);
     };
 
     const syncPreference = () => {
