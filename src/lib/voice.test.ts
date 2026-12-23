@@ -4,6 +4,7 @@ import {
   describeSpeechError,
   pickVoice,
   recognitionLanguage,
+  SPEECH_LOCALE,
   toSpokenText,
 } from "@/lib/voice";
 
@@ -37,6 +38,17 @@ describe("voice helpers", () => {
     ];
     expect(pickVoice(voices)?.name).toBe("Google US English");
     expect(pickVoice([])).toBeNull();
+  });
+
+  it("selects a French or Arabic voice when requested", () => {
+    const voices = [
+      { name: "Google US English", lang: "en-US", localService: false, default: false },
+      { name: "Google français", lang: "fr-FR", localService: false, default: false },
+      { name: "Microsoft Hoda", lang: "ar-TN", localService: true, default: false },
+    ];
+    expect(pickVoice(voices, "fr")?.name).toBe("Google français");
+    expect(pickVoice(voices, "ar")?.name).toBe("Microsoft Hoda");
+    expect(SPEECH_LOCALE).toEqual({ en: "en-US", fr: "fr-FR", ar: "ar-TN" });
   });
 
   it("maps browser language to recognition locale", () => {

@@ -133,13 +133,27 @@ export function chunkForSpeech(text: string, maxLength = 180): string[] {
 
 export type VoiceOption = Pick<SpeechSynthesisVoice, "name" | "lang" | "localService" | "default">;
 
-/** Picks the most natural English voice available, preferring local voices for offline reliability. */
-export function pickVoice<T extends VoiceOption>(voices: readonly T[]): T | null {
+export type SpeechLang = "en" | "fr" | "ar";
+
+/** Recognition and synthesis locale tags for the three interview languages. */
+export const SPEECH_LOCALE: Record<SpeechLang, string> = {
+  en: "en-US",
+  fr: "fr-FR",
+  ar: "ar-TN",
+};
+
+const PREFERRED_VOICES: Record<SpeechLang, RegExp[]> = {
+  en: [/google us english/i, /samantha/i, /aria/i, /jenny/i, /microsoft .* online/i, /daniel/i],
+  fr: [/google français/i, /microsoft .* denise/i, /amélie/i, /amelie/i, /thomas/i, /audrey/i],
+  ar: [/arabic|عربية/i, /microsoft .* hoda/i, /microsoft .* naayf/i, /majed/i],
+};
+
+/** Picks the most natural voice for a language, preferring local voices for offline reliability. */
+export function pickVoice<T extends VoiceOption>(voices: readonly T[], lang: SpeechLang = "en"): T | null {
   if (voices.length === 0) return null;
-  const english = voices.filter((v) => v.lang.toLowerCase().startsWith("en"));
-  const pool = english.length > 0 ? english : voices;
-  const preferred = [/google us english/i, /samantha/i, /aria/i, /jenny/i, /microsoft .* online/i, /daniel/i];
-  for (const rx of preferred) {
+  const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(lang));
+  const pool = matching.length > 0 ? matching : voices;
+  for (const rx of PREFERRED_VOICES[lang]) {
     const hit = pool.find((v) => rx.test(v.name));
     if (hit) return hit;
   }
@@ -147,23 +161,28 @@ export function pickVoice<T extends VoiceOption>(voices: readonly T[]): T | null
 }
 
 /** Speaks text using the Web Speech synthesis API. Returns a cancel function. */
-export function speakText(text: string, opts?: { rate?: number; pitch?: number }): () => void {
+export function speakText(
+  text: string,
+  opts?: { rate?: number; pitch?: number; lang?: SpeechLang; onEnd?: () => void },
+): () => void {
   if (!canSynthesizeSpeech()) return () => {};
   const synth = window.speechSynthesis;
   const chunks = chunkForSpeech(text);
   if (chunks.length === 0) return () => {};
 
+  const lang = opts?.lang ?? "en";
   synth.cancel();
   const voices = synth.getVoices();
-  const voice = pickVoice(voices);
+  const voice = pickVoice(voices, lang);
 
-  for (const chunk of chunks) {
+  chunks.forEach((chunk, index) => {
     const utterance = new SpeechSynthesisUtterance(chunk);
-    utterance.lang = voice?.lang ?? "en-US";
+    utterance.lang = voice?.lang ?? SPEECH_LOCALE[lang];
     if (voice) utterance.voice = voice;
     utterance.rate = opts?.rate ?? 1.02;
     utterance.pitch = opts?.pitch ?? 1;
+    if (index === chunks.length - 1 && opts?.onEnd) utterance.onend = () => opts.onEnd?.();
     synth.speak(utterance);
-  }
+  });
   return () => synth.cancel();
 }

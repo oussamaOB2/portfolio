@@ -122,7 +122,7 @@ export function Hero() {
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent("open-terminal"))}
                 className="group block w-full cursor-pointer px-4 py-4 text-left font-mono text-[12.5px] leading-relaxed transition-colors hover:bg-ct-surface0/25 focus-visible:bg-ct-surface0/25 sm:px-5 sm:text-[13px]"
-                aria-label="Open the interactive terminal"
+                title="Open the interactive terminal"
               >
                 <span className="block space-y-1.5">
                   {terminalLines.map((line, i) => (

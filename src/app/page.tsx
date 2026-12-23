@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { Intro3D } from "@/components/Intro3D";
 import { Nav } from "@/components/Nav";
 import { SceneMount } from "@/components/SceneMount";
+import { ScrollMotion } from "@/components/ScrollMotion";
 import { ScrollUI } from "@/components/ScrollUI";
 import { Hero } from "@/components/Hero";
 import { Experience } from "@/components/Experience";
@@ -31,6 +32,9 @@ const TerminalPalette = dynamic(() => import("@/components/TerminalPalette").the
   loading: () => null,
 });
 const FloatingChat = dynamic(() => import("@/components/FloatingChat").then((m) => m.FloatingChat), {
+  loading: () => null,
+});
+const InterviewMount = dynamic(() => import("@/components/InterviewMount").then((m) => m.InterviewMount), {
   loading: () => null,
 });
 import { Footer } from "@/components/Footer";
@@ -234,6 +238,7 @@ export default function Home() {
       <Intro3D />
       <JsonLd />
       <SceneMount />
+      <ScrollMotion />
       <ScrollUI />
       <Nav />
       <main id="main" className="relative z-10">
@@ -255,6 +260,7 @@ export default function Home() {
       </div>
       <TerminalPalette />
       <FloatingChat />
+      <InterviewMount />
     </>
   );
 }
@@ -262,7 +268,7 @@ export default function Home() {
 function About() {
   return (
     <section id="about" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-      <div className="card grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.3fr_0.7fr]">
+      <div className="card grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.3fr_0.7fr]" data-scroll-card>
         <div className="prose-copy max-w-2xl">
           <p className="section-label mb-2">In plain words</p>
           <h2 className="font-display text-2xl font-bold tracking-tight text-ct-text sm:text-3xl">

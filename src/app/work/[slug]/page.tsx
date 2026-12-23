@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,10 +7,15 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, Layers, Target } fro
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { CaseTracker } from "@/components/CaseTracker";
+import { ScrollMotion } from "@/components/ScrollMotion";
 import { FloatingChat } from "@/components/FloatingChat";
 import { GithubIcon } from "@/components/BrandIcons";
 import { projects, site } from "@/data/portfolio";
 import { LAST_UPDATED, LAST_UPDATED_LABEL, caseStudyDescription, caseStudyUrl } from "@/lib/seo";
+
+const InterviewMount = dynamic(() => import("@/components/InterviewMount").then((m) => m.InterviewMount), {
+  loading: () => null,
+});
 
 type CaseStudyProps = {
   params: Promise<{ slug: string }>;
@@ -191,7 +197,7 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
           </div>
         )}
 
-        <section id="answer" className="mt-10 grid gap-4 sm:grid-cols-2" aria-label="Problem and solution">
+        <section id="answer" className="mt-10 grid gap-4 sm:grid-cols-2" aria-label="Problem and solution" data-scroll-group>
           <div className="card p-5">
             <p className="mb-2 flex items-center gap-1.5 font-mono text-xs text-ct-red">
               <Target size={13} aria-hidden /> Problem
@@ -224,7 +230,7 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
           <h2 id="numbers-heading" className="font-display text-2xl font-bold tracking-tight">
             Key numbers
           </h2>
-          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" data-scroll-group>
             {project.metrics.map((metric) => (
               <div key={metric.label} className="card p-4">
                 <dd className="font-display text-2xl font-bold text-ct-blue">{metric.value}</dd>
@@ -251,7 +257,7 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
           <h2 id="more-heading" className="font-display text-2xl font-bold tracking-tight">
             More case studies
           </h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2" data-scroll-group>
             <Link href={`/work/${previous.slug}`} className="card card-hover p-4">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ct-subtext0">
                 <ArrowLeft size={12} aria-hidden /> Previous
@@ -274,10 +280,12 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
           </div>
         </section>
       </main>
+      <ScrollMotion />
       <div className="relative z-10">
         <Footer />
       </div>
       <FloatingChat />
+      <InterviewMount />
     </>
   );
 }

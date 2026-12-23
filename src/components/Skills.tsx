@@ -42,7 +42,7 @@ export function Skills() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-scroll-group>
         {skillGroups.map((g) => (
           <div key={g.title} className={`card border-t-2 p-5 ${toneBorder[g.tone]}`}
           >
@@ -72,7 +72,7 @@ export function Skills() {
       </div>
 
       <div id="education" className="mt-12 grid gap-4 lg:grid-cols-[1.4fr_0.6fr]">
-        <div className="card p-5 sm:p-6">
+        <div className="card p-5 sm:p-6" data-scroll-card>
           <p className="mb-4 flex items-center gap-2 font-display text-lg font-bold">
             <GraduationCap size={18} className="text-ct-mauve" aria-hidden /> Education
           </p>
@@ -91,7 +91,7 @@ export function Skills() {
           </ol>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4" data-scroll-group>
           <div className="card p-5">
             <p className="mb-3 flex items-center gap-2 font-display text-base font-bold">
               <Award size={16} className="text-ct-yellow" aria-hidden /> Certifications

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CornerDownLeft, ExternalLink, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-react";
+import { Check, CornerDownLeft, ExternalLink, Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import { WhatsappIcon } from "@/components/BrandIcons";
 import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/assistant";
 import { buildTranscript, relayChatToOwner, whatsappShareUrl } from "@/lib/relay";
@@ -381,6 +381,18 @@ export function FloatingChat() {
               </div>
             </div>
             <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  window.dispatchEvent(new CustomEvent("open-interview"));
+                }}
+                className="grid h-8 w-8 place-items-center rounded-lg border border-ct-mauve/40 text-ct-mauve transition-colors hover:bg-ct-mauve/10"
+                title="Interview with Virtual Oussama"
+                aria-label="Interview with Virtual Oussama"
+              >
+                <Sparkles size={14} aria-hidden />
+              </button>
               <a
                 href={whatsappShareUrl(buildTranscript(messages))}
                 target="_blank"

@@ -1,0 +1,249 @@
+"use client";
+
+import { useEffect } from "react";
+
+/**
+ * Scroll-driven card motion: ties each card's transform (enter offset, 3D tilt,
+ * scale, parallax drift) and reveal opacity to its position in the viewport,
+ * with a per-card stagger inside every [data-scroll-group]. Elements marked
+ * [data-scroll-card] animate on their own.
+ *
+ * Writes CSS custom properties only (individual `translate`/`rotate`/`scale` +
+ * opacity in globals.css), so hover transforms still compose and the scroll
+ * handler never reads layout. Fully skipped when the visitor prefers reduced
+ * motion.
+ */
+
+type MotionItem = {
+  el: HTMLElement;
+  delay: number;
+  top: number;
+  height: number;
+  live: boolean;
+  lastY: number;
+  lastX: number;
+  lastTilt: number;
+  lastScale: number;
+  lastGlow: number;
+};
+
+const clamp = (min: number, max: number, v: number) => (v < min ? min : v > max ? max : v);
+
+export function ScrollMotion() {
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let items: MotionItem[] = [];
+    let raf = 0;
+    let collectTimer = 0;
+    let observer: MutationObserver | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    let active = false;
+
+    const root = document.documentElement;
+
+    const resetOld = () => {
+      for (const old of Array.from(document.querySelectorAll<HTMLElement>("[data-sm-item]"))) {
+        old.removeAttribute("data-sm-item");
+        old.removeAttribute("data-sm-live");
+        old.style.removeProperty("--sm-ay");
+        old.style.removeProperty("--sm-x");
+        old.style.removeProperty("--sm-y");
+        old.style.removeProperty("--sm-tilt");
+        old.style.removeProperty("--sm-scale");
+        old.style.removeProperty("--sm-glow");
+      }
+    };
+
+    const measure = () => {
+      const sy = window.scrollY;
+      for (const it of items) {
+        const r = it.el.getBoundingClientRect();
+        it.top = r.top + sy;
+        it.height = r.height;
+      }
+    };
+
+    const update = () => {
+      raf = 0;
+      if (!active) return;
+      const vh = window.innerHeight;
+      const sy = window.scrollY;
+      const maxScroll = Math.max(1, root.scrollHeight - vh);
+      root.style.setProperty("--scroll-progress", clamp(0, 1, sy / maxScroll).toFixed(4));
+
+      for (const it of items) {
+        const top = it.top - sy;
+        // Skip far-away elements entirely; their transform stays off-screen.
+        const near = top < vh * 1.35 && top + it.height > -vh * 0.35;
+        if (!near) {
+          if (it.live) {
+            it.el.removeAttribute("data-sm-live");
+            it.live = false;
+          }
+          continue;
+        }
+        if (!it.live) {
+          it.el.setAttribute("data-sm-live", "1");
+          it.live = true;
+        }
+
+        // Entry progress: 0 when the card top enters at 92% of the viewport,
+        // 1 once it settles around 30% of the viewport.
+        const span = Math.max(220, vh * 0.62);
+        const raw = clamp(0, 1, (vh * 0.92 - top) / span);
+        const local = it.delay > 0 ? clamp(0, 1, (raw - it.delay) / (1 - it.delay)) : raw;
+        const sp = local * local * (3 - 2 * local); // smoothstep
+
+        // Through-view drift: cards parallax slightly as they cross the viewport.
+        const centerNorm = clamp(-1, 1, (top + it.height / 2 - vh / 2) / (vh * 0.85));
+
+        const y = (1 - sp) * 58 - centerNorm * 16;
+        const x = clamp(-1, 1, (it.el.dataset.smDir === "1" ? 1 : -1)) * ((1 - sp) * 14 + centerNorm * 5);
+        const tilt = (1 - sp) * -6.5;
+        const scale = 0.955 + sp * 0.045;
+        const glow = sp;
+
+        if (Math.abs(y - it.lastY) > 0.25) {
+          it.el.style.setProperty("--sm-y", `${y.toFixed(2)}px`);
+          it.lastY = y;
+        }
+        if (Math.abs(x - it.lastX) > 0.25) {
+          it.el.style.setProperty("--sm-x", `${x.toFixed(2)}px`);
+          it.lastX = x;
+        }
+        if (Math.abs(tilt - it.lastTilt) > 0.05) {
+          it.el.style.setProperty("--sm-tilt", `${tilt.toFixed(2)}deg`);
+          it.lastTilt = tilt;
+        }
+        if (Math.abs(scale - it.lastScale) > 0.001) {
+          it.el.style.setProperty("--sm-scale", scale.toFixed(3));
+          it.lastScale = scale;
+        }
+        if (Math.abs(glow - it.lastGlow) > 0.01) {
+          it.el.style.setProperty("--sm-glow", glow.toFixed(2));
+          it.lastGlow = glow;
+        }
+      }
+    };
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    const collect = () => {
+      collectTimer = 0;
+      if (!active) return;
+      resetOld();
+      const seen = new Set<HTMLElement>();
+      const next: MotionItem[] = [];
+
+      const add = (el: HTMLElement, index: number, count: number) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        const delay = count > 1 ? Math.min(index * 0.075, 0.4) : 0;
+        el.dataset.smItem = "";
+        el.dataset.smDir = index % 2 === 0 ? "1" : "-1";
+        el.style.setProperty("--sm-ay", index % 2 === 0 ? "0.45" : "-0.45");
+        next.push({
+          el,
+          delay,
+          top: 0,
+          height: 0,
+          live: false,
+          lastY: NaN,
+          lastX: NaN,
+          lastTilt: NaN,
+          lastScale: NaN,
+          lastGlow: NaN,
+        });
+      };
+
+      for (const group of Array.from(document.querySelectorAll<HTMLElement>("[data-scroll-group]"))) {
+        const kids = Array.from(group.children).filter(
+          (c): c is HTMLElement => c instanceof HTMLElement && !c.hasAttribute("data-scroll-skip"),
+        );
+        kids.forEach((el, i) => add(el, i, kids.length));
+      }
+      for (const card of Array.from(document.querySelectorAll<HTMLElement>("[data-scroll-card]"))) {
+        add(card, 0, 1);
+      }
+      items = next;
+      measure();
+      update();
+    };
+
+    const scheduleCollect = () => {
+      if (collectTimer) return;
+      collectTimer = window.setTimeout(collect, 120);
+    };
+
+    const teardown = () => {
+      active = false;
+      observer?.disconnect();
+      observer = null;
+      resizeObserver?.disconnect();
+      resizeObserver = null;
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(raf);
+      raf = 0;
+      clearTimeout(collectTimer);
+      collectTimer = 0;
+      resetOld();
+      items = [];
+      root.style.removeProperty("--scroll-progress");
+    };
+
+    const onResize = () => {
+      measure();
+      schedule();
+    };
+
+    const setup = () => {
+      if (active) return;
+      active = true;
+      collect();
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", onResize, { passive: true });
+      observer = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          // Ignore our own attribute/style writes; react to child list changes (filters, chat, modals).
+          if (m.type === "childList" && (m.addedNodes.length > 0 || m.removedNodes.length > 0)) {
+            scheduleCollect();
+            break;
+          }
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      if (typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver(() => {
+          measure();
+          schedule();
+        });
+        resizeObserver.observe(document.body);
+      }
+      document.fonts?.ready
+        .then(() => {
+          if (!active) return;
+          measure();
+          schedule();
+        })
+        .catch(() => {});
+    };
+
+    const syncPreference = () => {
+      if (media.matches) teardown();
+      else setup();
+    };
+
+    syncPreference();
+    media.addEventListener("change", syncPreference);
+
+    return () => {
+      media.removeEventListener("change", syncPreference);
+      teardown();
+    };
+  }, []);
+
+  return null;
+}

@@ -173,7 +173,7 @@ export function HiringBrief() {
 
   return (
     <section id="brief" className="mx-auto max-w-6xl px-4 pb-4 pt-6 sm:px-6">
-      <div className="card relative overflow-hidden p-5 sm:p-7">
+      <div className="card relative overflow-hidden p-5 sm:p-7" data-scroll-card>
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <p className="section-label mb-2">Take it with you</p>

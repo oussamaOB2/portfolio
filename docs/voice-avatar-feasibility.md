@@ -1,0 +1,63 @@
+# Interview with Virtual Oussama — feasibility evaluation
+
+Scope: voice cloning (VoiceStudio / open-source local), talking-avatar video generation, consent safeguards, and what is integrated in the portfolio today.
+
+## 1. VoiceStudio evaluation (local / on-device voice cloning)
+
+Sources: VoiceStudio local API docs (`voicestudio.sh/docs/local-api`, `docs/api-reference/audio`, `docs/api-reference/voices`, `docs/text-to-speech`), VoiceStudio README, engine-choice docs (checked December 2026).
+
+Findings:
+- VoiceStudio (`debpalash/VoiceStudio`) is an open-source desktop app that runs fully locally. It exposes an HTTP API on `http://localhost:3900` with no account or hosted service required.
+- Cloning: `POST /profiles` with `kind=clone` and a short reference recording (~3 s of clean audio is cited). Speech generation is OpenAI-compatible `POST /v1/audio/speech` (or `POST /generate`), returning `mp3|wav|opus|aac|flac|pcm`.
+- Multilingual: engine support varies; modern engines (e.g. VoxCPM2, Chatterbox Multilingual, XTTS-v2) cover English, French and Arabic. VoiceStudio lets you pick the engine per machine and reports supported capabilities via `GET /v1/audio/voices`.
+- Hardware: runs on CPU or GPU; heavier engines are faster with CUDA/Metal. The portfolio does not depend on this: it calls the local API only when configured and falls back to the browser SpeechSynthesis engine.
+- Licensing: core VoiceStudio is open source; individual TTS engines/weights carry their own licences (some are non-commercial — e.g. F5-TTS weights are CC-BY-NC). Check the licence of the exact engine chosen before commercial deployment.
+
+Integration built in this repo:
+- `src/app/api/tts/route.ts` proxies `POST /api/tts` to a VoiceStudio-compatible endpoint using `VOICESTUDIO_URL`, optional `VOICESTUDIO_API_KEY`, `VOICESTUDIO_PROFILE_ID`, `VOICESTUDIO_MODEL`. It enforces consent, text length, rate limiting and returns `503 {fallback: "browser"}` when unconfigured.
+- The component falls back to `window.speechSynthesis` so the interview always works without any local server.
+
+Environment variables to enable the cloned voice locally:
+```
+VOICESTUDIO_ENABLED=true
+VOICESTUDIO_URL=http://localhost:3900
+VOICESTUDIO_PROFILE_ID=<profile id from POST /profiles>
+# VOICESTUDIO_API_KEY=<optional bearer token>
+# VOICESTUDIO_MODEL=tts-1 or an engine id (omnivoice, voxcpm2, chatterbox, ...)
+```
+Setup steps: install VoiceStudio, create a clone profile from Oussama's consented reference recording for each language (or one multilingual profile), start the desktop app, then set the variables above for `npm run dev`. Production on Vercel keeps the browser voice fallback unless a self-hosted endpoint is publicly reachable.
+
+## 2. Talking-avatar / video-generation tools evaluation
+
+| Tool | Approach | Licence | Hardware | Fit for this portfolio |
+| --- | --- | --- | --- | --- |
+| MuseTalk | Real-time lip-sync by inpainting an existing video/photo with audio | MIT code and models (per repo disclaimer) | NVIDIA GPU (recommended) | Best open-source fit if a recorded video loop of Oussama exists; not CPU-real-time |
+| SadTalker | Photo + audio → talking head video | Open-source (check model weights) | GPU strongly recommended; CPU works slowly (~28 s on RTX 4090, ~113 s on CPU for an 11 s clip in public tests) | Good for pre-rendered intro clips; too slow for live conversation |
+| Wav2Lip | Lip-sync on existing video | Research/non-commercial restrictions vary | GPU | Older, lower visual quality; licence friction |
+| LivePortrait | Expression transfer from a driving video | Open-source with conditions | GPU | Needs a real performer video; not text-driven |
+| LatentSync 1.6 | Audio-driven lip-sync (ByteDance) | Apache 2.0 code; check weights | GPU | High quality, offline generation only |
+| Commercial APIs (HeyGen, D-ID, Synthesia) | Cloud avatar video | Paid, documents leave infra | None | Excluded: cost/privacy and not self-hosted |
+
+Conclusion: no free open-source avatar-video model runs acceptably live in a browser on CPU. Streaming generated video per answer would harm Core Web Vitals and is infeasible on Vercel serverless (timeouts, GPU unavailable).
+
+Chosen approach for this portfolio:
+1. **Live voice** — cloned TTS (local VoiceStudio when configured) + browser SpeechRecognition input + a lightweight animated avatar/waveform stage in `InterviewMode.tsx`.
+2. **Optional pre-rendered video** — if you record a short clip, generate a few short MuseTalk/SadTalker clips offline for a fixed intro; do not generate per answer.
+
+## 3. Consent and voice-cloning safeguards implemented
+
+- Explicit consent checkbox (`ob-voice-consent-v1`) required before the cloned voice path or `/api/tts` request is used; persisted per session and revocable.
+- Synthetic-voice disclosure always visible in the interview modal ("Synthetic voice · not a real recording").
+- Server route rejects requests without `consent: true` (`400 consent_required`).
+- No audio upload/storage: microphone audio is handled in the browser speech API; nothing is saved server-side; transcript relay to WhatsApp is opt-in via the existing button.
+- Rate limiting + text-size cap on the TTS proxy to prevent abuse.
+- Fallback to the browser voice when the local backend is absent, so no hidden external dependency.
+
+## 4. What is implemented in this repo
+
+- `src/lib/interview.ts` — multilingual (EN/FR/AR) grounded answers using the existing `answerQuestion`/`retrieve` engine, curated recruiter starters, project fact lines.
+- `src/lib/voice.ts` — language-aware voice selection and SpeechSynthesis locale (`en-US`, `fr-FR`, `ar-TN`).
+- `src/components/InterviewMode.tsx` — full-screen interview dialog: language switch, avatar stage with rings and waveform, consent panel, voice input, cloned-voice playback with browser fallback, sources on answers, WhatsApp transcript relay, restart.
+- `src/components/InterviewMount.tsx` + `button` in the Atlas section — opens the interview from the AI Twin section on the home page and case-study pages.
+- `src/app/api/tts/route.ts` — optional VoiceStudio-compatible proxy.
+- `src/app/globals.css` — avatar stage/waveform animations with reduced-motion support.

@@ -15,7 +15,7 @@ export function Experience() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr]">
-        <ol className="relative space-y-4 border-l border-ct-surface0 pl-5 sm:pl-6">
+        <ol className="relative space-y-4 border-l border-ct-surface0 pl-5 sm:pl-6" data-scroll-group>
           {experiences.map((e) => (
             <li key={e.company} className="relative">
               <span
@@ -78,7 +78,7 @@ export function Experience() {
         </ol>
 
         <div className="space-y-4">
-          <div id="services" className="card scroll-mt-24 p-5">
+          <div id="services" className="card scroll-mt-24 p-5" data-scroll-card>
             <p className="section-label mb-2">Services for clients</p>
             <ul className="space-y-3">
               {services.map((s) => (
@@ -91,7 +91,7 @@ export function Experience() {
             </ul>
           </div>
 
-          <div className="card p-5">
+          <div className="card p-5" data-scroll-card>
             <p className="section-label mb-2">How I work</p>
             <ol className="space-y-3">
               {process.map((p, i) => (

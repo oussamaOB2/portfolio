@@ -255,8 +255,20 @@ export function AtlasAI() {
           <p className="mt-3 text-ct-subtext1">
             Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page, runs client-side, and nothing you type leaves the browser.
           </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-interview"))}
+              className="btn btn-primary"
+            >
+              <Sparkles size={15} aria-hidden /> Interview with Virtual Oussama
+            </button>
+            <span className="inline-flex items-center rounded-full border border-ct-surface1 px-2.5 py-1 font-mono text-[10.5px] text-ct-subtext0">
+              EN · FR · AR voice clone · consent-gated
+            </span>
+          </div>
 
-          <div className="mt-5 space-y-2.5">
+          <div className="mt-5 space-y-2.5" data-scroll-group>
             {[
               ["BM25-style retrieval", "Ranked passages from projects, experience, skills and FAQ"],
               ["Grounded citations", "Every answer links back to the section it came from"],
@@ -287,7 +299,7 @@ export function AtlasAI() {
           </div>
         </div>
 
-        <div className="card reveal overflow-hidden">
+        <div className="card reveal overflow-hidden" data-scroll-card>
           <div className="flex items-center justify-between gap-2 border-b border-ct-surface0/70 bg-ct-mantle/60 px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="relative block h-8 w-8 shrink-0 overflow-hidden rounded-full border border-ct-mauve/50 bg-ct-mantle">
@@ -378,7 +390,7 @@ export function AtlasAI() {
                             ? "border-ct-mauve/50 bg-ct-mauve/15 text-ct-mauve"
                             : "border-ct-surface1 text-ct-subtext0 hover:border-ct-mauve hover:text-ct-mauve"
                         }`}
-                        aria-label={speakingId === m.id ? "Stop reading this answer" : "Read this answer aloud"}
+                        title={speakingId === m.id ? "Stop reading this answer" : "Read this answer aloud"}
                       >
                         {speakingId === m.id ? <VolumeX size={10} aria-hidden /> : <Volume2 size={10} aria-hidden />}
                         {speakingId === m.id ? "Stop" : "Listen"}

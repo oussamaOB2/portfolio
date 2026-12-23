@@ -246,7 +246,7 @@ async function desktopSuite(browser) {
   check("hero: clipboard has email", clip === "oussamabbelgacem@gmail.com", clip);
 
   // hero terminal opens
-  await page.click('button[aria-label="Open the interactive terminal"]');
+  await page.click('button[title="Open the interactive terminal"]');
   await page.waitForSelector('[role="dialog"][aria-label="Portfolio terminal"]', { timeout: 3000 });
   check("hero: terminal box opens terminal", true);
   await page.click('button[aria-label="Close terminal"]');
@@ -268,7 +268,7 @@ async function desktopSuite(browser) {
   check("work: cards link to case studies", caseLinks >= 8, `${caseLinks} links`);
 
   // quest step 1 opens case study modal
-  await page.evaluate(() => document.getElementById("quest")?.scrollIntoView());
+  await page.evaluate(() => document.getElementById("quest")?.scrollIntoView({ behavior: "instant", block: "center" }));
   await sleep(400);
   await clickText(page, "#quest button", "Open SmartDocs AI");
   await page.waitForSelector('[role="dialog"][aria-label*="case study"]', { timeout: 3000 });
@@ -287,7 +287,7 @@ async function desktopSuite(browser) {
   check("scroll lock: page scrolls after closing case study modal", (await page.evaluate(() => window.scrollY)) > yBefore);
 
   // --- Atlas section ---
-  await page.evaluate(() => document.getElementById("atlas")?.scrollIntoView());
+  await page.evaluate(() => document.getElementById("atlas")?.scrollIntoView({ behavior: "instant", block: "center" }));
   await sleep(300);
   await page.click("#atlas-input");
   await page.type("#atlas-input", "What is AutoHub's architecture?");
@@ -298,7 +298,7 @@ async function desktopSuite(browser) {
     const text = sec?.innerText ?? "";
     return {
       answered: /AutoHub|Garage|Eureka/i.test(text),
-      listen: Boolean(sec?.querySelector('button[aria-label="Read this answer aloud"], button[aria-label="Stop reading this answer"]')),
+      listen: Boolean(sec?.querySelector('button[title="Read this answer aloud"], button[title="Stop reading this answer"]')),
       sources: sec?.querySelectorAll('a[href^="/work/"], a[href^="/#"]').length ?? 0,
     };
   });
@@ -410,7 +410,7 @@ async function desktopSuite(browser) {
   check("contact: LinkedIn button", contactLinks.some((l) => l.href?.includes("linkedin.com")));
   check("contact: tel link", contactLinks.some((l) => l.href?.startsWith("tel:")));
   check("contact: GitHub link", contactLinks.some((l) => l.href?.includes("github.com")));
-  await page.evaluate(() => document.getElementById("contact")?.scrollIntoView());
+  await page.evaluate(() => document.getElementById("contact")?.scrollIntoView({ behavior: "instant", block: "center" }));
   await sleep(200);
   // contact copy-email button
   const copyEmailBtn = await page.evaluateHandle(() => {
@@ -620,20 +620,20 @@ async function mobileSuite(browser) {
   // Hero terminal works on mobile
   await page.evaluate(() => window.scrollTo(0, 0));
   await sleep(200);
-  await page.click('button[aria-label="Open the interactive terminal"]');
+  await page.click('button[title="Open the interactive terminal"]');
   await page.waitForSelector('[role="dialog"][aria-label="Portfolio terminal"]', { timeout: 3000 });
   check("mobile hero: terminal opens", true);
   await page.keyboard.press("Escape");
   await sleep(200);
 
   // Role match + quest + contact primary buttons on mobile
-  await page.evaluate(() => document.getElementById("fit")?.scrollIntoView());
+  await page.evaluate(() => document.getElementById("fit")?.scrollIntoView({ behavior: "instant", block: "center" }));
   await sleep(300);
   await clickText(page, "#fit button", "Run match");
   await sleep(300);
   check("mobile fit: Run match produces a score", /\b\d{2,3}\b/.test(await page.$eval("#fit", (el) => el.innerText)));
 
-  await page.evaluate(() => document.getElementById("contact")?.scrollIntoView());
+  await page.evaluate(() => document.getElementById("contact")?.scrollIntoView({ behavior: "instant", block: "center" }));
   await sleep(300);
   const contactOk = await page.$eval("#contact", (el) => {
     const wa = el.querySelector('a[href^="https://wa.me/"]');

@@ -55,6 +55,18 @@ export const site = {
   available: "Open to freelance & internship",
   languages: ["English", "French", "Arabic"],
   url: typeof process !== "undefined" && process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL : "https://oussamabelgacem.vercel.app",
+  roleFr: "Ingénieur logiciel · Full-Stack, DevOps & IA appliquée",
+  roleAr: "مهندس برمجيات · Full-Stack و DevOps والذكاء الاصطناعي التطبيقي",
+  headlineFr: "Je conçois des logiciels qui tiennent face aux vrais utilisateurs.",
+  headlineAr: "أبني برمجيات تصمد أمام المستخدمين الحقيقيين.",
+  subheadFr:
+    "Ingénieur full-stack et IA appliquée à Tunis. Je livre des produits web et mobiles, des backends en microservices et des pipelines RAG — et je configure des agents IA réellement utilisables en production : outils MCP, skills, garde-fous, evals et observabilité.",
+  subheadAr:
+    "مهندس Full-Stack وذكاء اصطناعي تطبيقي في تونس. أُسلِّم منتجات ويب وموبايل، وخلفيات Microservices، وخطوط RAG — وأُعِدّ وكلاء ذكاء اصطناعي يعملون فعليًا في الإنتاج: أدوات MCP، مهارات قابلة لإعادة الاستخدام، ضوابط أمان، تقييمات ومراقبة.",
+  availableFr: "Disponible pour freelance & stage",
+  availableAr: "متاح للعمل الحر والتدريب",
+  locationFr: "Tunis, Tunisie",
+  locationAr: "تونس العاصمة، تونس",
 } as const;
 
 export const stats = [
