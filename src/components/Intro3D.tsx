@@ -209,11 +209,11 @@ export function Intro3D() {
       )}
 
       <div className="pointer-events-none relative z-10 mx-auto max-w-xl px-6 text-center">
-        <div className="pointer-events-auto mb-5 inline-flex items-center gap-2 rounded-full border border-ct-mauve/40 bg-ct-mantle/80 px-3 py-1.5 font-mono text-[11px] text-ct-mauve">
+        <div className="pointer-events-auto mb-5 inline-flex items-center gap-2 rounded-full border border-ct-mauve/40 bg-ct-mantle/80 px-3 py-1.5 font-mono text-xs text-ct-mauve">
           <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-ct-green" aria-hidden />
           oussamabelgacem — interactive opening
         </div>
-        <p className="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+        <p className="type-display">
           Software that
           <br />
           <span className="text-ct-mauve">survives real users</span>
@@ -231,7 +231,7 @@ export function Intro3D() {
         >
           Enter portfolio <ArrowRight size={16} aria-hidden />
         </button>
-        <p className="mt-3 font-mono text-[11px] text-ct-subtext0">
+        <p className="mt-3 font-mono text-xs text-ct-subtext0">
           opens automatically in a moment · drag to spin · click or press Enter to skip
         </p>
         <span className="mx-auto mt-4 block h-0.5 w-40 overflow-hidden rounded-full bg-ct-surface0/70" aria-hidden>

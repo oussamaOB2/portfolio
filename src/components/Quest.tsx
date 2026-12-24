@@ -59,10 +59,10 @@ export function Quest() {
     <section id="quest" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="mb-8 max-w-2xl">
         <p className="section-label mb-2">Recruiter Quest</p>
-        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+        <h2 className="type-h2">
           A 2-minute challenge before you hire
         </h2>
-        <p className="mt-3 text-ct-subtext1">
+        <p className="type-lead mt-3">
           Three simple steps. No signup, nothing to install. Try the product, see the thinking, then grab the CV.
         </p>
       </div>
@@ -102,7 +102,7 @@ export function Quest() {
                 setQuizIndex(0);
                 setPicked(null);
               }}
-              className="inline-flex items-center gap-1 font-mono text-[11px] text-ct-subtext0 transition-colors hover:text-ct-red"
+              className="inline-flex items-center gap-1 font-mono text-xs text-ct-subtext0 transition-colors hover:text-ct-red"
             >
               <RotateCcw size={11} aria-hidden /> restart
             </button>
@@ -202,7 +202,7 @@ export function Quest() {
             <p className="flex items-center gap-2 font-display text-lg font-bold">
               <Sparkles size={17} className="text-ct-blue" aria-hidden /> Bonus: 3 quick questions
             </p>
-            <span className="font-mono text-[11px] text-ct-subtext0">
+            <span className="font-mono text-xs text-ct-subtext0">
               {Math.min(quizDone, quizQuestions.length)}/{quizQuestions.length} correct
             </span>
           </div>
@@ -211,7 +211,7 @@ export function Quest() {
           </p>
 
           <div className="mt-4 rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 p-4">
-            <p className="font-mono text-[11px] text-ct-mauve">
+            <p className="font-mono text-xs text-ct-mauve">
               Question {quizIndex + 1} of {quizQuestions.length}
             </p>
             <p className="mt-1.5 text-sm font-semibold text-ct-text">{currentQ.question}</p>
@@ -235,7 +235,7 @@ export function Quest() {
                     }}
                     className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors ${cls}`}
                   >
-                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-current font-mono text-[10px]">
+                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-current font-mono text-xs">
                       {answered && isCorrect ? <Check size={11} aria-hidden /> : String.fromCharCode(65 + i)}
                     </span>
                     <span className="flex-1">{opt}</span>
@@ -259,7 +259,7 @@ export function Quest() {
                     Next question <ArrowRight size={12} aria-hidden />
                   </button>
                 ) : (
-                  <p className="mt-2.5 font-mono text-[11px] text-ct-green">That is all three — nice work.</p>
+                  <p className="mt-2.5 font-mono text-xs text-ct-green">That is all three — nice work.</p>
                 )}
               </div>
             )}
@@ -271,7 +271,7 @@ export function Quest() {
             <p className="flex items-center gap-2 font-display text-lg font-bold">
               <Trophy size={17} className="text-ct-yellow" aria-hidden /> Your badges
             </p>
-            <span className="font-mono text-[11px] text-ct-subtext0">
+            <span className="font-mono text-xs text-ct-subtext0">
               {badges.length}/{BADGES.length}
             </span>
           </div>
@@ -295,7 +295,7 @@ export function Quest() {
                     <p className={`truncate text-xs font-semibold ${earned ? "text-ct-text" : "text-ct-subtext0"}`}>
                       {b.name}
                     </p>
-                    <p className="truncate text-[10px] text-ct-subtext0">{b.description}</p>
+                    <p className="truncate text-xs text-ct-subtext0">{b.description}</p>
                   </div>
                 </li>
               );

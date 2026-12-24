@@ -271,10 +271,10 @@ function About() {
       <div className="card grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.3fr_0.7fr]" data-scroll-card>
         <div className="prose-copy max-w-2xl">
           <p className="section-label mb-2">In plain words</p>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-ct-text sm:text-3xl">
+          <h2 className="type-h2-sm text-ct-text">
             Software engineer in Tunis, Tunisia — full-stack, microservices, AI agent management and applied AI
           </h2>
-          <p className="mt-3 text-ct-subtext1">
+          <p className="type-lead mt-3">
             <strong className="text-ct-text">Short answer:</strong> Mouhamed Oussama Ben Belgacem is a freelance software engineer and ESPRIT engineering student in Tunis, Tunisia. He builds full-stack web and mobile apps, Spring Boot and .NET microservices, applied AI and RAG document pipelines, configures AI agents (MCP tools, skills, AGENTS.md rules, guardrails, evals, observability) and writes automated QA suites — available for freelance projects and internships in Tunisia or remote.
           </p>
           <p className="mt-3">
@@ -286,7 +286,7 @@ function About() {
           <p>
             He works in English, French and Arabic, ships with Docker, GitHub Actions and Vercel, and is available for freelance projects and internship or junior engineering roles in Tunisia or remote. Every claim on this page links to a case study, and Virtual Oussama answers questions with citations from the same content.
           </p>
-          <p className="mt-4 font-mono text-[11px] text-ct-subtext0">
+          <p className="mt-5 font-mono text-xs text-ct-subtext0">
             Last updated <time dateTime={LAST_UPDATED}>December 19, 2026</time> · Based in Tunis, Tunisia · Available remote worldwide
           </p>
         </div>
@@ -300,8 +300,8 @@ function About() {
             ["Focus", "Web · Mobile · Microservices · AI · QA"],
           ].map(([k, v]) => (
             <div key={k} className="rounded-xl border border-ct-surface0/70 bg-ct-mantle/50 px-3 py-2.5">
-              <dt className="font-mono text-[10.5px] text-ct-subtext0">{k}</dt>
-              <dd className="mt-0.5 text-xs font-medium leading-snug text-ct-text">{v}</dd>
+              <dt className="type-meta">{k}</dt>
+              <dd className="mt-1 text-[13.5px] font-medium leading-snug text-ct-text">{v}</dd>
             </div>
           ))}
         </dl>

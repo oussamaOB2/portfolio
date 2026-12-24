@@ -310,8 +310,8 @@ export function FloatingChat() {
               <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-ct-mantle bg-ct-green" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold leading-tight text-ct-text">Hi, I&apos;m Virtual Oussama</p>
-              <p className="truncate font-mono text-[10px] text-ct-green">online · replies with sources</p>
+              <p className="truncate text-sm font-semibold leading-tight tracking-tight text-ct-text">Hi, I&apos;m Virtual Oussama</p>
+              <p className="truncate font-mono text-xs text-ct-green">online · replies with sources</p>
             </div>
             <button
               type="button"
@@ -322,7 +322,7 @@ export function FloatingChat() {
               <X size={14} aria-hidden />
             </button>
           </div>
-          <p className="mt-2 text-xs leading-snug text-ct-subtext1">
+          <p className="mt-2 text-xs leading-relaxed text-ct-subtext1">
             Ask me anything about Oussama — projects, stack, availability.
           </p>
           <div className="mt-2.5 flex items-center gap-1.5">
@@ -377,7 +377,7 @@ export function FloatingChat() {
               </span>
               <div>
                 <p className="text-sm font-semibold leading-tight">Virtual Oussama</p>
-                <p className="font-mono text-[10px] text-ct-subtext0">AI twin · grounded · online</p>
+                <p className="font-mono text-xs text-ct-subtext0">AI twin · grounded · online</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
@@ -445,7 +445,7 @@ export function FloatingChat() {
               <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[88%] ${m.role === "user" ? "text-right" : ""}`}>
                   <div
-                    className={`rounded-xl px-3 py-2 text-[13px] leading-relaxed ${
+                    className={`rounded-xl px-3 py-2 text-sm leading-relaxed ${
                       m.role === "user"
                         ? "bg-ct-blue/15 text-ct-text"
                         : "border border-ct-surface0/70 bg-ct-mantle/70 text-ct-subtext1"
@@ -460,7 +460,7 @@ export function FloatingChat() {
                           key={s.id}
                           href={s.anchor}
                           onClick={() => setOpen(false)}
-                          className="inline-flex items-center gap-1 rounded-full border border-ct-surface1 px-2 py-0.5 font-mono text-[9.5px] text-ct-subtext0 hover:border-ct-blue hover:text-ct-blue"
+                          className="inline-flex items-center gap-1 rounded-full border border-ct-surface1 px-2 py-0.5 font-mono text-xs text-ct-subtext0 hover:border-ct-blue hover:text-ct-blue"
                         >
                           {s.title} <ExternalLink size={8} aria-hidden />
                         </Link>
@@ -492,7 +492,7 @@ export function FloatingChat() {
                     key={q}
                     type="button"
                     onClick={() => send(q)}
-                    className="rounded-full border border-ct-surface1 bg-ct-mantle/50 px-2.5 py-1 text-left font-mono text-[10px] text-ct-subtext1 transition-colors hover:border-ct-blue hover:text-ct-blue"
+                    className="rounded-full border border-ct-surface1 bg-ct-mantle/50 px-2.5 py-1 text-left font-mono text-xs text-ct-subtext1 transition-colors hover:border-ct-blue hover:text-ct-blue"
                   >
                     {q}
                   </button>
@@ -502,12 +502,12 @@ export function FloatingChat() {
           </div>
 
           {relayState === "sent" && (
-            <p role="status" className="flex items-center gap-1.5 border-t border-ct-surface0/70 px-3.5 py-1.5 font-mono text-[10.5px] text-ct-green">
+            <p role="status" className="flex items-center gap-1.5 border-t border-ct-surface0/70 px-3.5 py-1.5 font-mono text-xs text-ct-green">
               <Check size={11} aria-hidden /> Chat forwarded to Oussama on WhatsApp
             </p>
           )}
           {relayState === "sending" && (
-            <p role="status" className="border-t border-ct-surface0/70 px-3.5 py-1.5 font-mono text-[10.5px] text-ct-subtext0">
+            <p role="status" className="border-t border-ct-surface0/70 px-3.5 py-1.5 font-mono text-xs text-ct-subtext0">
               Forwarding chat to Oussama…
             </p>
           )}
@@ -520,13 +520,13 @@ export function FloatingChat() {
                 award("contact", 25, "Reached out");
                 markContacted();
               }}
-              className="flex items-center justify-center gap-1.5 border-t border-ct-surface0/70 bg-ct-green/10 px-3.5 py-2 font-mono text-[11px] font-medium text-ct-green transition-colors hover:bg-ct-green/20"
+              className="flex items-center justify-center gap-1.5 border-t border-ct-surface0/70 bg-ct-green/10 px-3.5 py-2 font-mono text-xs font-medium text-ct-green transition-colors hover:bg-ct-green/20"
             >
               <Send size={11} aria-hidden /> Send this chat to Oussama on WhatsApp
             </a>
           )}
           {(voiceNote || listening) && (
-            <p role="status" className="border-t border-ct-surface0/70 px-3.5 py-1.5 font-mono text-[10.5px] text-ct-peach">
+            <p role="status" className="border-t border-ct-surface0/70 px-3.5 py-1.5 font-mono text-xs text-ct-peach">
               {listening ? "Listening… speak your question" : voiceNote}
             </p>
           )}
@@ -547,7 +547,7 @@ export function FloatingChat() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={listening ? "Listening…" : "Ask Virtual Oussama…"}
-              className="min-w-0 flex-1 rounded-lg border border-ct-surface1 bg-ct-base px-2.5 py-2 text-[13px] text-ct-text placeholder:text-ct-subtext0 focus:border-ct-mauve focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg border border-ct-surface1 bg-ct-base px-2.5 py-2 text-sm text-ct-text placeholder:text-ct-subtext0 focus:border-ct-mauve focus:outline-none"
             />
             <button
               type="button"

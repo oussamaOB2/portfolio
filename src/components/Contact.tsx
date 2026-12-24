@@ -39,7 +39,7 @@ export function Contact() {
         <div className="relative grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <p className="section-label mb-2">Contact</p>
-            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            <h2 className="type-h2">
               Have a product to build or a role to fill?
             </h2>
             <p className="mt-3 max-w-lg text-ct-subtext1">
@@ -121,9 +121,9 @@ export function Contact() {
               <span className="h-2.5 w-2.5 rounded-full bg-ct-red" aria-hidden />
               <span className="h-2.5 w-2.5 rounded-full bg-ct-yellow" aria-hidden />
               <span className="h-2.5 w-2.5 rounded-full bg-ct-green" aria-hidden />
-              <span className="ml-2 font-mono text-[11px] text-ct-subtext0">contact.json</span>
+              <span className="ml-2 font-mono text-xs text-ct-subtext0">contact.json</span>
             </div>
-            <pre className="overflow-x-auto font-mono text-[12px] leading-relaxed text-ct-subtext1">{`{
+            <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-ct-subtext1">{`{
   "name": "${site.name}",
   "role": "${site.role}",
   "location": "${site.location}",
@@ -134,7 +134,7 @@ export function Contact() {
   "languages": ${JSON.stringify(site.languages)},
   "services": ${JSON.stringify(services.map((s) => s.title))}
 }`}</pre>
-            <div className="mt-4 flex items-center justify-between rounded-lg border border-ct-green/25 bg-ct-green/10 px-3 py-2 font-mono text-[11px] text-ct-green">
+            <div className="mt-4 flex items-center justify-between rounded-lg border border-ct-green/25 bg-ct-green/10 px-3 py-2 font-mono text-xs text-ct-green">
               <span>{state.contacted ? "✓ contact tracked — +25 XP earned" : "tip: reaching out unlocks the Connected badge"}</span>
               <ArrowUpRight size={12} aria-hidden />
             </div>
@@ -152,7 +152,7 @@ function Faq() {
     <div id="faq" className="mt-16">
       <div className="mb-6 max-w-2xl">
         <p className="section-label mb-2">FAQ</p>
-        <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+        <h2 className="type-h2-sm">
           Questions recruiters and clients ask
         </h2>
       </div>
@@ -162,14 +162,14 @@ function Faq() {
             key={f.q}
             className="reveal group rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 px-4 py-3.5 open:border-ct-mauve/40"
           >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-ct-text marker:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold leading-snug text-ct-text marker:hidden">
               {f.q}
               <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-ct-surface1 font-mono text-xs text-ct-subtext0 transition-colors group-open:border-ct-mauve group-open:text-ct-mauve" aria-hidden>
                 <span className="group-open:hidden">+</span>
                 <span className="hidden group-open:inline">−</span>
               </span>
             </summary>
-            <p className="mt-2.5 text-sm leading-relaxed text-ct-subtext1">{f.a}</p>
+            <p className="type-body mt-2.5 text-sm">{f.a}</p>
           </details>
         ))}
       </div>

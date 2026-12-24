@@ -249,10 +249,10 @@ export function AtlasAI() {
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
         <div>
           <p className="section-label mb-2">AI twin · Virtual Oussama</p>
-          <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+          <h2 className="type-h2">
             An AI twin that answers for me
           </h2>
-          <p className="mt-3 text-ct-subtext1">
+          <p className="type-lead mt-3">
             Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page, runs client-side, and nothing you type leaves the browser.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -263,7 +263,7 @@ export function AtlasAI() {
             >
               <Sparkles size={15} aria-hidden /> Interview with Virtual Oussama
             </button>
-            <span className="inline-flex items-center rounded-full border border-ct-surface1 px-2.5 py-1 font-mono text-[10.5px] text-ct-subtext0">
+            <span className="inline-flex items-center rounded-full border border-ct-surface1 px-2.5 py-1 font-mono text-xs text-ct-subtext0">
               EN · FR · AR voice clone · consent-gated
             </span>
           </div>
@@ -291,7 +291,7 @@ export function AtlasAI() {
                 key={q}
                 type="button"
                 onClick={() => send(q)}
-                className="rounded-full border border-ct-surface1 bg-ct-mantle/50 px-3 py-1.5 text-left font-mono text-[11px] text-ct-subtext1 transition-colors hover:border-ct-blue hover:text-ct-blue"
+                className="rounded-full border border-ct-surface1 bg-ct-mantle/50 px-3 py-1.5 text-left font-mono text-xs text-ct-subtext1 transition-colors hover:border-ct-blue hover:text-ct-blue"
               >
                 {q}
               </button>
@@ -308,7 +308,7 @@ export function AtlasAI() {
               </span>
               <div>
                 <p className="text-sm font-semibold leading-tight">Virtual Oussama</p>
-                <p className="font-mono text-[10px] text-ct-subtext0">AI twin · grounded · no network</p>
+                <p className="font-mono text-xs text-ct-subtext0">AI twin · grounded · no network</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
@@ -320,7 +320,7 @@ export function AtlasAI() {
                   award("contact", 25, "Reached out");
                   markContacted();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-ct-green/40 px-2 py-1 font-mono text-[10px] text-ct-green transition-colors hover:bg-ct-green/10"
+                className="inline-flex items-center gap-1.5 rounded-full border border-ct-green/40 px-2 py-1 font-mono text-xs text-ct-green transition-colors hover:bg-ct-green/10"
                 title="Send this chat to Oussama on WhatsApp"
               >
                 <WhatsappIcon width={12} height={12} aria-hidden /> Send
@@ -330,7 +330,7 @@ export function AtlasAI() {
                   type="button"
                   onClick={toggleReadAloud}
                   aria-pressed={readAloud}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 font-mono text-[10px] transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 font-mono text-xs transition-colors ${
                     readAloud
                       ? "border-ct-mauve/50 bg-ct-mauve/15 text-ct-mauve"
                       : "border-ct-surface1 text-ct-subtext0 hover:border-ct-mauve hover:text-ct-mauve"
@@ -341,7 +341,7 @@ export function AtlasAI() {
                   Read aloud
                 </button>
               )}
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-ct-green/30 bg-ct-green/10 px-2 py-0.5 font-mono text-[10px] text-ct-green">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ct-green/30 bg-ct-green/10 px-2 py-0.5 font-mono text-xs text-ct-green">
                 <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-ct-green" aria-hidden /> online
               </span>
             </div>
@@ -385,7 +385,7 @@ export function AtlasAI() {
                             speakReply(m.text, m.id);
                           }
                         }}
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs transition-colors ${
                           speakingId === m.id
                             ? "border-ct-mauve/50 bg-ct-mauve/15 text-ct-mauve"
                             : "border-ct-surface1 text-ct-subtext0 hover:border-ct-mauve hover:text-ct-mauve"
@@ -402,7 +402,7 @@ export function AtlasAI() {
                           <Link
                             key={s.id}
                             href={s.anchor}
-                            className="inline-flex items-center gap-1 rounded-full border border-ct-surface1 px-2 py-0.5 font-mono text-[10px] text-ct-subtext0 transition-colors hover:border-ct-blue hover:text-ct-blue"
+                            className="inline-flex items-center gap-1 rounded-full border border-ct-surface1 px-2 py-0.5 font-mono text-xs text-ct-subtext0 transition-colors hover:border-ct-blue hover:text-ct-blue"
                           >
                             {s.title} <ExternalLink size={9} aria-hidden />
                           </Link>
@@ -434,12 +434,12 @@ export function AtlasAI() {
           </div>
 
           {relayState === "sent" && (
-            <p role="status" className="flex items-center gap-1.5 border-t border-ct-surface0/70 px-4 py-2 font-mono text-[11px] text-ct-green">
+            <p role="status" className="flex items-center gap-1.5 border-t border-ct-surface0/70 px-4 py-2 font-mono text-xs text-ct-green">
               <Check size={12} aria-hidden /> Chat forwarded to Oussama on WhatsApp
             </p>
           )}
           {relayState === "sending" && (
-            <p role="status" className="border-t border-ct-surface0/70 px-4 py-2 font-mono text-[11px] text-ct-subtext0">
+            <p role="status" className="border-t border-ct-surface0/70 px-4 py-2 font-mono text-xs text-ct-subtext0">
               Forwarding chat to Oussama…
             </p>
           )}
@@ -452,7 +452,7 @@ export function AtlasAI() {
                 award("contact", 25, "Reached out");
                 markContacted();
               }}
-              className="flex items-center justify-center gap-1.5 border-t border-ct-surface0/70 bg-ct-green/10 px-4 py-2 font-mono text-[11px] font-medium text-ct-green transition-colors hover:bg-ct-green/20"
+              className="flex items-center justify-center gap-1.5 border-t border-ct-surface0/70 bg-ct-green/10 px-4 py-2 font-mono text-xs font-medium text-ct-green transition-colors hover:bg-ct-green/20"
             >
               <Send size={12} aria-hidden /> Send this chat to Oussama on WhatsApp
             </a>
@@ -460,7 +460,7 @@ export function AtlasAI() {
           {(listeningHint || listening) && (
             <p
               role="status"
-              className={`border-t border-ct-surface0/70 px-4 py-2 font-mono text-[11px] ${
+              className={`border-t border-ct-surface0/70 px-4 py-2 font-mono text-xs ${
                 voiceStatus === "denied" || voiceNote ? "text-ct-peach" : "text-ct-mauve"
               }`}
             >

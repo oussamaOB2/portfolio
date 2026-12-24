@@ -26,6 +26,27 @@
   --ct-sapphire: #74c7ec;
   --ct-blue: #89b4fa;
   --ct-lavender: #b4befe;
+
+  /* Type system: one fluid scale, 1.25 ratio on display sizes, 12px floor for metadata */
+  --fs-display: clamp(2.375rem, 1.35rem + 4vw, 4rem);
+  --fs-h2: clamp(1.85rem, 1.35rem + 1.7vw, 2.6rem);
+  --fs-h2-sm: clamp(1.6rem, 1.3rem + 1.1vw, 2.1rem);
+  --fs-h3: 1.25rem;
+  --fs-h4: 1.125rem;
+  --fs-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --fs-body: 1rem;
+  --fs-sm: 0.9375rem;
+  --fs-xs: 0.8125rem;
+  --fs-meta: 0.75rem;
+  --lh-display: 1.02;
+  --lh-heading: 1.12;
+  --lh-lead: 1.6;
+  --lh-body: 1.72;
+  --lh-tight: 1.4;
+  --track-display: -0.032em;
+  --track-heading: -0.022em;
+  --track-label: 0.02em;
+
   --grid-line: rgba(137, 180, 250, 0.055);
   --glow-a: rgba(203, 166, 247, 0.18);
   --glow-b: rgba(137, 180, 250, 0.14);
@@ -93,6 +114,30 @@
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
+/* Re-map Tailwind's text tokens onto the portfolio scale so text-xs/sm/lg stay consistent */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.55;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.6;
+  --text-base: 1rem;
+  --text-base--line-height: 1.7;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.55;
+  --text-xl: 1.3125rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.16;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 1.1;
+  --text-5xl: 3.25rem;
+  --text-5xl--line-height: 1.05;
+  --text-6xl: 4.125rem;
+  --text-6xl--line-height: 1.02;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;
@@ -103,8 +148,58 @@ body {
   background: var(--ct-base);
   color: var(--ct-text);
   font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Canonical type roles used across sections */
+.type-display {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: 700;
+  line-height: var(--lh-display);
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
+}
+.type-h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: var(--lh-heading);
+  letter-spacing: var(--track-heading);
+  text-wrap: balance;
+}
+.type-h2-sm {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2-sm);
+  font-weight: 700;
+  line-height: var(--lh-heading);
+  letter-spacing: var(--track-heading);
+  text-wrap: balance;
+}
+.type-lead {
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  color: var(--ct-subtext1);
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+.type-body {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ct-subtext1);
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+.type-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+  letter-spacing: 0.005em;
+  color: var(--ct-subtext0);
 }
 
 ::selection {
@@ -153,10 +248,10 @@ body {
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--ct-surface2) 65%, transparent);
   background: color-mix(in srgb, var(--ct-surface0) 45%, transparent);
-  padding: 0.2rem 0.6rem;
+  padding: 0.24rem 0.65rem;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  line-height: 1.4;
+  font-size: 0.78125rem;
+  line-height: 1.45;
   color: var(--ct-subtext1);
   white-space: nowrap;
 }
@@ -167,10 +262,11 @@ body {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 0.7rem;
-  padding: 0.72rem 1.15rem;
+  padding: 0.78rem 1.2rem;
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.9375rem;
   line-height: 1;
+  letter-spacing: -0.005em;
   transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   border: 1px solid transparent;
 }
@@ -238,14 +334,19 @@ body {
 
 .section-label {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: var(--track-label);
   color: var(--ct-blue);
 }
 
-.prose-copy p {
+.prose-copy p:not(.section-label) {
   color: var(--ct-subtext1);
-  line-height: 1.75;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  letter-spacing: -0.003em;
+  text-wrap: pretty;
 }
 
 .quest-toast {

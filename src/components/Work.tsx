@@ -61,10 +61,10 @@ export function Work() {
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
           <p className="section-label mb-2">Selected work</p>
-          <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+          <h2 className="type-h2">
             Products, platforms & case studies
           </h2>
-          <p className="mt-3 text-ct-subtext1">
+          <p className="type-lead mt-3">
             Real systems delivered for startups, clients and coursework — with the problem, the architecture and the numbers behind each one.
           </p>
         </div>
@@ -127,7 +127,7 @@ export function Work() {
                       className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   )}
-                  <span className={`absolute left-3 top-3 rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${categoryColor[p.category]}`}>
+                  <span className={`absolute left-3 top-3 rounded-full border px-2.5 py-0.5 font-mono text-xs ${categoryColor[p.category]}`}>
                     {p.category}
                   </span>
                 </Link>
@@ -135,12 +135,12 @@ export function Work() {
 
               <div className="flex flex-1 flex-col p-5">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="font-display text-xl font-bold text-ct-text">
+                  <h3 className="font-display text-xl font-bold leading-snug tracking-tight text-ct-text">
                     <Link href={`/work/${p.slug}`} prefetch={false} className="hover:text-ct-mauve">
                       {p.title}
                     </Link>
                   </h3>
-                  <span className="font-mono text-[11px] text-ct-subtext0">{p.year}</span>
+                  <span className="font-mono text-xs text-ct-subtext0">{p.year}</span>
                 </div>
                 <p className="text-sm font-medium text-ct-mauve">{p.tagline}</p>
                 <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ct-subtext1">{p.summary}</p>
@@ -197,8 +197,8 @@ export function Work() {
             >
               <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-ct-surface0/70 bg-ct-base/95 px-5 py-4">
                 <div>
-                  <p className="font-mono text-[11px] text-ct-subtext0">{active.role}</p>
-                  <h3 className="font-display text-xl font-bold">{active.title}</h3>
+                  <p className="font-mono text-xs text-ct-subtext0">{active.role}</p>
+                  <h3 className="font-display text-2xl font-bold leading-tight tracking-tight">{active.title}</h3>
                 </div>
                 <button
                   type="button"

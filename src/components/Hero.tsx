@@ -39,7 +39,7 @@ export function Hero() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div>
           <div
-            className="hero-rise mb-6 inline-flex items-center gap-2 rounded-full border border-ct-green/30 bg-ct-green/10 px-3 py-1.5 font-mono text-xs text-ct-green"
+            className="hero-rise mb-6 inline-flex items-center gap-2 rounded-full border border-ct-green/30 bg-ct-green/10 px-3 py-1.5 font-mono text-xs font-medium text-ct-green"
             style={{ animationDelay: "0ms" }}
           >
             <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-ct-green" aria-hidden />
@@ -47,7 +47,7 @@ export function Hero() {
           </div>
 
           <h1
-            className="hero-rise font-display text-4xl font-bold leading-[1.05] tracking-tight text-ct-text sm:text-5xl lg:text-6xl"
+            className="type-display hero-rise text-ct-text"
             style={{ animationDelay: "60ms" }}
           >
             I build software that{" "}
@@ -66,7 +66,7 @@ export function Hero() {
           </h1>
 
           <p
-            className="hero-rise mt-6 max-w-xl text-base leading-relaxed text-ct-subtext1 sm:text-lg"
+            className="type-lead hero-rise mt-6 max-w-xl"
             style={{ animationDelay: "120ms" }}
           >
             {site.subhead}
@@ -102,8 +102,8 @@ export function Hero() {
           <dl className="mt-9 grid max-w-lg grid-cols-2 gap-3 sm:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label} className="rounded-xl border border-ct-surface0/70 bg-ct-mantle/50 px-3 py-2.5">
-                <dt className="font-mono text-[11px] text-ct-subtext0 order-2">{s.label}</dt>
-                <dd className="font-display text-2xl font-bold text-ct-text">{s.value}</dd>
+                <dt className="type-meta order-2">{s.label}</dt>
+                <dd className="font-display text-2xl font-bold tracking-tight text-ct-text">{s.value}</dd>
               </div>
             ))}
           </dl>
@@ -116,12 +116,12 @@ export function Hero() {
                 <span className="h-2.5 w-2.5 rounded-full bg-ct-red" aria-hidden />
                 <span className="h-2.5 w-2.5 rounded-full bg-ct-yellow" aria-hidden />
                 <span className="h-2.5 w-2.5 rounded-full bg-ct-green" aria-hidden />
-                <span className="ml-2 font-mono text-[11px] text-ct-subtext0">~/oussamabelgacem</span>
+                <span className="ml-2 font-mono text-xs text-ct-subtext0">~/oussamabelgacem</span>
               </div>
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent("open-terminal"))}
-                className="group block w-full cursor-pointer px-4 py-4 text-left font-mono text-[12.5px] leading-relaxed transition-colors hover:bg-ct-surface0/25 focus-visible:bg-ct-surface0/25 sm:px-5 sm:text-[13px]"
+                className="group block w-full cursor-pointer px-4 py-4 text-left font-mono text-sm leading-relaxed transition-colors hover:bg-ct-surface0/25 focus-visible:bg-ct-surface0/25 sm:px-5 sm:text-sm"
                 title="Open the interactive terminal"
               >
                 <span className="block space-y-1.5">
@@ -140,7 +140,7 @@ export function Hero() {
                     <span className="caret" aria-hidden />
                   </span>
                 </span>
-                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-ct-surface1/80 px-2.5 py-1 text-[10px] text-ct-subtext0 transition-colors group-hover:border-ct-green group-hover:text-ct-green">
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-ct-surface1/80 px-2.5 py-1 text-xs text-ct-subtext0 transition-colors group-hover:border-ct-green group-hover:text-ct-green">
                   click to open the interactive terminal
                 </span>
               </button>
@@ -154,7 +154,7 @@ export function Hero() {
                 />
                 <div className="min-w-0">
                   <p className="truncate font-display text-sm font-semibold text-ct-text">{site.name}</p>
-                  <p className="truncate font-mono text-[11px] text-ct-subtext0">{site.email}</p>
+                  <p className="truncate font-mono text-xs text-ct-subtext0">{site.email}</p>
                 </div>
                 <button
                   type="button"
@@ -169,7 +169,7 @@ export function Hero() {
             </div>
           </Tilt>
 
-          <div className="mt-3 flex items-center justify-between rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 px-4 py-2.5 font-mono text-[11px] text-ct-subtext0">
+          <div className="mt-3 flex items-center justify-between rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 px-4 py-2.5 font-mono text-xs text-ct-subtext0">
             <span>tip: click the terminal or press ⌘K / Ctrl+K</span>
             <span className="text-ct-teal">cursor: open</span>
           </div>

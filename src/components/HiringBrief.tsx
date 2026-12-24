@@ -177,13 +177,13 @@ export function HiringBrief() {
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <p className="section-label mb-2">Take it with you</p>
-            <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            <h2 className="type-h2-sm">
               A one-page hiring brief in your inbox or notes
             </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-ct-subtext1">
+            <p className="type-body mt-2 max-w-xl text-sm">
               Save a ready-to-forward summary card or copy the plain-text brief. It includes the shipped projects, the stack and the fastest way to reach Oussama — so the context survives after you close this tab.
             </p>
-            <p className="mt-3 font-mono text-[11px] text-ct-subtext0">
+            <p className="mt-3 font-mono text-xs text-ct-subtext0">
               {state.xp > 0
                 ? `Your visit: ${level.current.name} · ${state.xp} XP · ${Math.min(state.seen.filter((s) => s.startsWith("project:")).length, projects.length)} case studies opened`
                 : "Tip: run the Recruiter Quest above first — the brief gets better with context."}
@@ -202,7 +202,7 @@ export function HiringBrief() {
             </button>
           </div>
         </div>
-        <div className="mt-5 flex items-center gap-2 rounded-lg border border-ct-blue/25 bg-ct-blue/5 px-3 py-2 font-mono text-[11px] text-ct-subtext1">
+        <div className="mt-5 flex items-center gap-2 rounded-lg border border-ct-blue/25 bg-ct-blue/5 px-3 py-2 font-mono text-xs text-ct-subtext1">
           <Sparkles size={13} className="shrink-0 text-ct-blue" aria-hidden />
           The brief is generated locally in your browser as a 1200×630 PNG — no upload, no tracking, no signup.
         </div>

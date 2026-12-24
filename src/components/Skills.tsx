@@ -34,10 +34,10 @@ export function Skills() {
     <section id="skills" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="mb-8 max-w-2xl">
         <p className="section-label mb-2">Skills & education</p>
-        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+        <h2 className="type-h2">
           A stack chosen for shipping
         </h2>
-        <p className="mt-3 text-ct-subtext1">
+        <p className="type-lead mt-3">
           Six areas, each anchored in delivered projects — from full-stack and DevOps to AI agent management, MCP configuration and evals. Levels reflect real project usage, not tutorials.
         </p>
       </div>
@@ -46,12 +46,12 @@ export function Skills() {
         {skillGroups.map((g) => (
           <div key={g.title} className={`card border-t-2 p-5 ${toneBorder[g.tone]}`}
           >
-            <h3 className={`font-display text-base font-bold ${toneText[g.tone]}`}>{g.title}</h3>
+            <h3 className={`font-display text-lg font-bold leading-snug tracking-tight ${toneText[g.tone]}`}>{g.title}</h3>
             <ul className="mt-3.5 space-y-2.5">
               {g.items.map((item) => (
                 <li key={item.name}>
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-sm text-ct-text">{item.name}</span>
+                    <span className="text-[15px] leading-snug text-ct-text">{item.name}</span>
                     <span
                       className="relative block h-1.5 w-14 overflow-hidden rounded-full bg-ct-surface1"
                       role="img"
@@ -63,7 +63,7 @@ export function Skills() {
                       />
                     </span>
                   </div>
-                  {item.note && <p className="mt-0.5 font-mono text-[10.5px] text-ct-subtext0">{item.note}</p>}
+                  {item.note && <p className="mt-0.5 font-mono text-xs leading-snug text-ct-subtext0">{item.note}</p>}
                 </li>
               ))}
             </ul>
@@ -81,10 +81,10 @@ export function Skills() {
               <li key={ed.degree} className="border-b border-ct-surface0/60 pb-4 last:border-0 last:pb-0">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold text-ct-text">{ed.degree}</p>
-                  <span className="font-mono text-[11px] text-ct-subtext0">{ed.period}</span>
+                  <span className="font-mono text-xs text-ct-subtext0">{ed.period}</span>
                 </div>
                 <p className="mt-0.5 text-sm text-ct-mauve">{ed.school}</p>
-                <p className="mt-1 font-mono text-[11px] text-ct-subtext0">{ed.place}</p>
+                <p className="mt-1 font-mono text-xs text-ct-subtext0">{ed.place}</p>
                 {ed.note && <p className="mt-1.5 text-xs leading-relaxed text-ct-subtext0">{ed.note}</p>}
               </li>
             ))}
@@ -117,7 +117,7 @@ export function Skills() {
               {spokenLanguages.map((l) => (
                 <li key={l.name} className="flex items-center justify-between gap-2 text-sm">
                   <span className="text-ct-text">{l.name}</span>
-                  <span className="font-mono text-[11px] text-ct-subtext0">{l.level}</span>
+                  <span className="font-mono text-xs text-ct-subtext0">{l.level}</span>
                 </li>
               ))}
             </ul>

@@ -55,7 +55,7 @@ export function ScrollUI() {
               className="group flex items-center gap-2"
             >
               <span
-                className={`rounded-md border px-2 py-0.5 font-mono text-[10px] transition-all ${
+                className={`rounded-md border px-2 py-0.5 font-mono text-xs transition-all ${
                   isActive
                     ? "border-ct-mauve/40 bg-ct-mantle/90 text-ct-mauve opacity-100"
                     : "border-transparent text-ct-subtext0 opacity-0 group-hover:border-ct-surface1 group-hover:bg-ct-mantle/90 group-hover:opacity-100"

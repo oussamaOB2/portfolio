@@ -5,14 +5,14 @@ export function Footer() {
   const year = 2026;
   return (
     <footer className="border-t border-ct-surface0/70 bg-ct-mantle/30">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-ct-subtext0 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-9 text-xs leading-relaxed text-ct-subtext0 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:text-[13px]">
         <p>
           © {year} {site.name}. Built with Next.js, Tailwind CSS, Three.js and configured AI agents (MCP, skills, evals) · deployed on{" "}
           <a href="https://vercel.com" target="_blank" rel="noreferrer" className="link-underline">
             Vercel
           </a>
         </p>
-        <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
+        <div className="flex flex-wrap items-center gap-4 font-mono text-xs">
           <a href={`mailto:${site.email}`} className="hover:text-ct-mauve">
             email
           </a>

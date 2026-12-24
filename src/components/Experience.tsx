@@ -6,10 +6,10 @@ export function Experience() {
     <section id="experience" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="mb-8 max-w-2xl">
         <p className="section-label mb-2">Experience</p>
-        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+        <h2 className="type-h2">
           Work that reached production
         </h2>
-        <p className="mt-3 text-ct-subtext1">
+        <p className="type-lead mt-3">
           Freelance delivery, startup internships and a QA automation role — each with a clear scope, a stack and outcomes.
         </p>
       </div>
@@ -25,23 +25,23 @@ export function Experience() {
               <article className="card card-hover p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-display text-lg font-bold text-ct-text">{e.role}</h3>
-                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ct-mauve">
+                    <h3 className="font-display text-xl font-bold leading-snug tracking-tight text-ct-text">{e.role}</h3>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-ct-mauve">
                       <Briefcase size={13} aria-hidden /> {e.company}
                       <span className="text-ct-subtext0">·</span>
                       <span className="font-mono text-xs text-ct-subtext0">{e.type}</span>
                     </p>
                   </div>
-                  <span className="rounded-full border border-ct-surface1 px-2.5 py-0.5 font-mono text-[11px] text-ct-subtext0">
+                  <span className="rounded-full border border-ct-surface1 px-2.5 py-0.5 font-mono text-xs text-ct-subtext0">
                     {e.period}
                   </span>
                 </div>
 
-                <p className="mt-2 flex items-center gap-1.5 font-mono text-[11px] text-ct-subtext0">
+                <p className="mt-2 flex items-center gap-1.5 font-mono text-xs text-ct-subtext0">
                   <MapPin size={11} aria-hidden /> {e.location}
                 </p>
 
-                <p className="mt-3 text-sm leading-relaxed text-ct-subtext1">{e.blurb}</p>
+                <p className="type-body mt-3">{e.blurb}</p>
 
                 {e.highlights.length > 0 && (
                   <ul className="mt-3 space-y-1.5">
@@ -83,9 +83,9 @@ export function Experience() {
             <ul className="space-y-3">
               {services.map((s) => (
                 <li key={s.title} className="border-b border-ct-surface0/60 pb-3 last:border-0 last:pb-0">
-                  <p className="text-sm font-semibold text-ct-text">{s.title}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-ct-subtext0">{s.detail}</p>
-                  <p className="mt-1 font-mono text-[10.5px] text-ct-green">→ {s.deliverable}</p>
+                  <p className="text-[15px] font-semibold leading-snug text-ct-text">{s.title}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-ct-subtext1">{s.detail}</p>
+                  <p className="mt-1 font-mono text-xs text-ct-green">→ {s.deliverable}</p>
                 </li>
               ))}
             </ul>
@@ -96,12 +96,12 @@ export function Experience() {
             <ol className="space-y-3">
               {process.map((p, i) => (
                 <li key={p.step} className="flex gap-3">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-ct-surface1 bg-ct-mantle font-mono text-[11px] text-ct-mauve">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-ct-surface1 bg-ct-mantle font-mono text-xs text-ct-mauve">
                     {i + 1}
                   </span>
                   <div>
                     <p className="text-sm font-semibold text-ct-text">{p.step}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-ct-subtext0">{p.detail}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-ct-subtext1">{p.detail}</p>
                   </div>
                 </li>
               ))}

@@ -106,14 +106,14 @@ export function Nav() {
             OB
           </span>
           <span className="hidden flex-col leading-none md:flex">
-            <span className="text-[13.5px] font-bold text-ct-text">Oussama Belgacem</span>
-            <span className="mt-1 font-mono text-[10px] font-medium text-ct-overlay0">
+            <span className="text-sm font-bold leading-tight tracking-tight text-ct-text">Oussama Belgacem</span>
+            <span className="mt-0.5 font-mono text-xs font-medium text-ct-subtext0">
               software engineer · tunis
             </span>
           </span>
         </Link>
 
-        <ul className="hidden items-center gap-0.5 rounded-full border border-ct-surface0/60 bg-ct-crust/50 p-1 text-[12.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:flex xl:gap-1 xl:text-[13px]">
+        <ul className="hidden items-center gap-0.5 rounded-full border border-ct-surface0/60 bg-ct-crust/50 p-1 text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:flex xl:gap-1 xl:text-sm">
           {links.map((l) => {
             const isActive = active === l.id;
             return (
@@ -151,7 +151,7 @@ export function Nav() {
 
           <Link
             href="/#quest"
-            className="nav-xp hidden items-center gap-2 rounded-xl px-2.5 py-2 font-mono text-[11px] font-medium text-ct-yellow md:flex"
+            className="nav-xp hidden items-center gap-2 rounded-xl px-2.5 py-2 font-mono text-xs font-medium text-ct-yellow md:flex"
             aria-label={`Recruiter level ${level.current.name} ${state.xp} XP`}
           >
             <span aria-hidden>{level.current.icon}</span>
@@ -172,7 +172,7 @@ export function Nav() {
             href="/cv.pdf"
             download
             onClick={() => award("cv", 15, "Downloaded the CV")}
-            className="btn-primary-glow hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-[13px] font-semibold sm:inline-flex"
+            className="btn-primary-glow hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold sm:inline-flex"
           >
             CV <Download size={14} aria-hidden />
           </a>

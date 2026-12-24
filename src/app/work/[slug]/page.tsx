@@ -133,7 +133,7 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
       <CaseTracker slug={project.slug} />
       <Nav />
       <main id="main" className="relative z-10 mx-auto max-w-4xl px-4 pb-20 pt-28 sm:px-6">
-        <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 font-mono text-[11px] text-ct-subtext0">
+        <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-ct-subtext0">
           <Link href="/" className="hover:text-ct-mauve">
             Home
           </Link>
@@ -147,22 +147,22 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
 
         <header>
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-ct-mauve/40 bg-ct-mauve/10 px-2.5 py-0.5 font-mono text-[11px] text-ct-mauve">
+            <span className="rounded-full border border-ct-mauve/40 bg-ct-mauve/10 px-2.5 py-0.5 font-mono text-xs text-ct-mauve">
               {project.category}
             </span>
-            <span className="rounded-full border border-ct-surface1 px-2.5 py-0.5 font-mono text-[11px] text-ct-subtext0">
+            <span className="rounded-full border border-ct-surface1 px-2.5 py-0.5 font-mono text-xs text-ct-subtext0">
               {project.status}
             </span>
-            <span className="font-mono text-[11px] text-ct-subtext0">{project.year}</span>
-            <span className="font-mono text-[11px] text-ct-subtext0">·</span>
-            <span className="font-mono text-[11px] text-ct-subtext0">{project.role}</span>
+            <span className="font-mono text-xs text-ct-subtext0">{project.year}</span>
+            <span className="font-mono text-xs text-ct-subtext0">·</span>
+            <span className="font-mono text-xs text-ct-subtext0">{project.role}</span>
           </div>
 
-          <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">{project.title}</h1>
-          <p className="mt-3 text-lg font-medium text-ct-mauve">{project.tagline}</p>
-          <p className="case-summary mt-4 max-w-3xl text-base leading-relaxed text-ct-subtext1">{project.summary}</p>
+          <h1 className="type-h2">{project.title}</h1>
+          <p className="mt-3 font-display text-xl font-semibold leading-snug text-ct-mauve">{project.tagline}</p>
+          <p className="case-summary type-lead mt-4 max-w-3xl text-ct-subtext1">{project.summary}</p>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] text-ct-subtext0">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ct-subtext0">
             <time dateTime={LAST_UPDATED}>Updated {LAST_UPDATED_LABEL}</time>
             <span>By Oussama Ben Belgacem · Tunis, Tunisia</span>
           </div>
@@ -259,14 +259,14 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
           </h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2" data-scroll-group>
             <Link href={`/work/${previous.slug}`} className="card card-hover p-4">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ct-subtext0">
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ct-subtext0">
                 <ArrowLeft size={12} aria-hidden /> Previous
               </span>
               <p className="mt-1 font-display text-lg font-bold text-ct-text">{previous.title}</p>
               <p className="mt-1 text-sm text-ct-subtext1">{previous.tagline}</p>
             </Link>
             <Link href={`/work/${next.slug}`} className="card card-hover p-4 text-right">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ct-subtext0">
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ct-subtext0">
                 Next <ArrowRight size={12} aria-hidden />
               </span>
               <p className="mt-1 font-display text-lg font-bold text-ct-text">{next.title}</p>

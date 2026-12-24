@@ -698,7 +698,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
             </span>
             <div className="min-w-0">
               <h2 className="truncate font-display text-base font-bold text-ct-text">{copy.title}</h2>
-              <p className="truncate font-mono text-[10.5px] text-ct-subtext0">{copy.subtitle}</p>
+              <p className="truncate font-mono text-xs text-ct-subtext0">{copy.subtitle}</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
@@ -719,7 +719,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
             <button
               type="button"
               onClick={restart}
-              className="rounded-lg border border-ct-surface1 px-2.5 py-1.5 font-mono text-[10.5px] text-ct-subtext1 transition-colors hover:border-ct-mauve hover:text-ct-mauve"
+              className="rounded-lg border border-ct-surface1 px-2.5 py-1.5 font-mono text-xs text-ct-subtext1 transition-colors hover:border-ct-mauve hover:text-ct-mauve"
             >
               {copy.restart}
             </button>
@@ -746,7 +746,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                     type="button"
                     onClick={() => changeLanguage(code)}
                     aria-pressed={lang === code}
-                    className={`rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                    className={`rounded-full border px-2.5 py-1 font-mono text-xs transition-colors ${
                       lang === code
                         ? "border-ct-mauve bg-ct-mauve/15 text-ct-mauve"
                         : "border-ct-surface1 text-ct-subtext0 hover:border-ct-surface2 hover:text-ct-text"
@@ -782,26 +782,26 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                   <span key={i} className="interview-bar block w-1 rounded-full bg-gradient-to-t from-ct-blue via-ct-mauve to-ct-pink" style={{ height: `${22 + ((i * 17) % 62)}%`, animationDelay: `${(i % 7) * 70}ms` }} />
                 ))}
               </div>
-              <p role="status" className="mt-1.5 text-center font-mono text-[11px] text-ct-subtext1">
+              <p role="status" className="mt-1.5 text-center font-mono text-xs text-ct-subtext1">
                 {statusText}
               </p>
             </div>
 
             <div className="mt-3 space-y-1.5 rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 p-3">
-              <p className="flex items-center gap-1.5 font-mono text-[10.5px] text-ct-blue">
+              <p className="flex items-center gap-1.5 font-mono text-xs text-ct-blue">
                 <Sparkles size={12} aria-hidden /> {engineText}
               </p>
               {engine === "browser" && (
-                <p className="text-[11px] leading-snug text-ct-subtext0">{copy.fallbackNote}</p>
+                <p className="text-xs leading-snug text-ct-subtext0">{copy.fallbackNote}</p>
               )}
-              <p className="text-[11px] leading-snug text-ct-subtext0">{copy.syntheticNote}</p>
+              <p className="text-xs leading-snug text-ct-subtext0">{copy.syntheticNote}</p>
             </div>
 
             <div className="mt-3 rounded-xl border border-ct-green/30 bg-ct-green/5 p-3">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-ct-green">
                 <ShieldCheck size={13} aria-hidden /> {copy.consentTitle}
               </p>
-              <p className="mt-1 text-[11px] leading-snug text-ct-subtext0">{copy.consentBody}</p>
+              <p className="mt-1 text-xs leading-snug text-ct-subtext0">{copy.consentBody}</p>
               <label className="mt-2 flex cursor-pointer items-start gap-2 text-xs text-ct-subtext1">
                 <input
                   type="checkbox"
@@ -812,12 +812,12 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                 <span>{copy.consentLabel}</span>
               </label>
               {!consent && (
-                <p role="status" className="mt-2 font-mono text-[10.5px] text-ct-yellow">
+                <p role="status" className="mt-2 font-mono text-xs text-ct-yellow">
                   {copy.noConsentWarning}
                 </p>
               )}
             </div>
-            <p className="mt-2 font-mono text-[10px] leading-snug text-ct-subtext0">{copy.privacyNote}</p>
+            <p className="mt-2 font-mono text-xs leading-snug text-ct-subtext0">{copy.privacyNote}</p>
           </div>
 
           {/* Right: transcript */}
@@ -827,7 +827,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                 <div key={m.id} className={`flex gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                   <div className={`max-w-[88%] ${m.role === "user" ? "text-right" : ""}`}>
                     <div
-                      className={`rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                      className={`rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
                         m.role === "user"
                           ? "bg-ct-blue/15 text-ct-text"
                           : "border border-ct-surface0/70 bg-ct-mantle/70 text-ct-subtext1"
@@ -842,7 +842,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                             key={s.id}
                             href={s.anchor}
                             onClick={onClose}
-                            className="inline-flex items-center gap-1 rounded-full border border-ct-surface1 px-2 py-0.5 font-mono text-[9.5px] text-ct-subtext0 hover:border-ct-blue hover:text-ct-blue"
+                            className="inline-flex items-center gap-1 rounded-full border border-ct-surface1 px-2 py-0.5 font-mono text-xs text-ct-subtext0 hover:border-ct-blue hover:text-ct-blue"
                           >
                             {s.title} <ExternalLink size={8} aria-hidden />
                           </Link>
@@ -866,7 +866,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
             </div>
 
             <div className="border-t border-ct-surface0/70 px-4 py-2.5">
-              <p className="mb-1.5 font-mono text-[10px] text-ct-overlay0">{copy.starterLabel}</p>
+              <p className="mb-1.5 font-mono text-xs text-ct-overlay0">{copy.starterLabel}</p>
               <div className="flex flex-wrap gap-1.5">
                 {interviewStarters[lang].map((q) => (
                   <button
@@ -874,7 +874,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                     type="button"
                     onClick={() => send(q.question)}
                     disabled={busy}
-                    className="rounded-full border border-ct-surface1 bg-ct-mantle/50 px-2.5 py-1 text-left font-mono text-[10px] text-ct-subtext1 transition-colors hover:border-ct-blue hover:text-ct-blue disabled:opacity-50"
+                    className="rounded-full border border-ct-surface1 bg-ct-mantle/50 px-2.5 py-1 text-left font-mono text-xs text-ct-subtext1 transition-colors hover:border-ct-blue hover:text-ct-blue disabled:opacity-50"
                   >
                     {q.question}
                   </button>
@@ -883,7 +883,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
             </div>
 
             {relayState === "sent" && (
-              <p role="status" className="flex items-center gap-1.5 border-t border-ct-surface0/70 px-4 py-1.5 font-mono text-[10.5px] text-ct-green">
+              <p role="status" className="flex items-center gap-1.5 border-t border-ct-surface0/70 px-4 py-1.5 font-mono text-xs text-ct-green">
                 <Check size={11} aria-hidden /> {copy.whatsapp}
               </p>
             )}
@@ -896,13 +896,13 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                   award("contact", 25, "Reached out");
                   markContacted();
                 }}
-                className="flex items-center justify-center gap-1.5 border-t border-ct-surface0/70 bg-ct-green/10 px-4 py-2 font-mono text-[11px] font-medium text-ct-green transition-colors hover:bg-ct-green/20"
+                className="flex items-center justify-center gap-1.5 border-t border-ct-surface0/70 bg-ct-green/10 px-4 py-2 font-mono text-xs font-medium text-ct-green transition-colors hover:bg-ct-green/20"
               >
                 <WhatsappIcon width={12} height={12} aria-hidden /> {copy.whatsapp}
               </a>
             )}
             {voiceNote && (
-              <p role="status" className="border-t border-ct-surface0/70 px-4 py-1.5 font-mono text-[10.5px] text-ct-peach">
+              <p role="status" className="border-t border-ct-surface0/70 px-4 py-1.5 font-mono text-xs text-ct-peach">
                 {voiceNote}
               </p>
             )}
@@ -923,7 +923,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={listening ? copy.listening : copy.placeholder}
-                className="min-w-0 flex-1 rounded-lg border border-ct-surface1 bg-ct-base px-3 py-2.5 text-[13px] text-ct-text placeholder:text-ct-subtext0 focus:border-ct-mauve focus:outline-none"
+                className="min-w-0 flex-1 rounded-lg border border-ct-surface1 bg-ct-base px-3 py-2.5 text-sm text-ct-text placeholder:text-ct-subtext0 focus:border-ct-mauve focus:outline-none"
               />
               <button
                 type="button"
@@ -948,7 +948,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                 <CornerDownLeft size={16} aria-hidden />
               </button>
             </form>
-            <div className="flex items-center justify-between gap-2 border-t border-ct-surface0/70 px-4 py-1.5 font-mono text-[10px] text-ct-overlay0">
+            <div className="flex items-center justify-between gap-2 border-t border-ct-surface0/70 px-4 py-1.5 font-mono text-xs text-ct-overlay0">
               <span>{site.available}</span>
               <a href={site.whatsapp} target="_blank" rel="noreferrer" className="hover:text-ct-green">
                 WhatsApp

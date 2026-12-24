@@ -35,7 +35,7 @@ export function RoleMatch() {
           <p className="section-label mb-1">AI role-fit matcher</p>
           <h3 className="font-display text-xl font-bold">How well does Oussama fit your role?</h3>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-ct-blue/30 bg-ct-blue/10 px-2.5 py-1 font-mono text-[11px] text-ct-blue">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-ct-blue/30 bg-ct-blue/10 px-2.5 py-1 font-mono text-xs text-ct-blue">
           <Gauge size={12} aria-hidden /> on-device scoring
         </span>
       </div>
@@ -78,7 +78,7 @@ export function RoleMatch() {
                   setSelected((prev) => (on ? prev.filter((x) => x !== c) : [...prev, c]));
                   setRan(false);
                 }}
-                className={`rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                className={`rounded-full border px-2.5 py-1 font-mono text-xs transition-colors ${
                   on
                     ? "border-ct-mauve bg-ct-mauve/20 text-ct-mauve"
                     : "border-ct-surface1 text-ct-subtext0 hover:border-ct-surface2"
@@ -140,10 +140,10 @@ export function RoleMatch() {
 
           {result.matched.length > 0 && (
             <div className="mt-3">
-              <p className="mb-1.5 font-mono text-[11px] text-ct-subtext0">Matched requirements</p>
+              <p className="mb-1.5 font-mono text-xs text-ct-subtext0">Matched requirements</p>
               <div className="flex flex-wrap gap-1.5">
                 {result.matched.map((m) => (
-                  <span key={m} className="inline-flex items-center gap-1 rounded-full border border-ct-green/30 bg-ct-green/10 px-2 py-0.5 font-mono text-[11px] text-ct-green">
+                  <span key={m} className="inline-flex items-center gap-1 rounded-full border border-ct-green/30 bg-ct-green/10 px-2 py-0.5 font-mono text-xs text-ct-green">
                     <CheckCircle2 size={10} aria-hidden /> {m}
                   </span>
                 ))}
@@ -153,7 +153,7 @@ export function RoleMatch() {
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-1.5 font-mono text-[11px] text-ct-subtext0">Evidence from the portfolio</p>
+              <p className="mb-1.5 font-mono text-xs text-ct-subtext0">Evidence from the portfolio</p>
               <ul className="space-y-1.5">
                 {result.evidence.map((e) => (
                   <li key={e} className="flex gap-2 text-xs leading-relaxed text-ct-subtext1">
@@ -164,7 +164,7 @@ export function RoleMatch() {
             </div>
             <div className="space-y-3">
               <div>
-                <p className="mb-1.5 font-mono text-[11px] text-ct-subtext0">Questions worth asking in an interview</p>
+                <p className="mb-1.5 font-mono text-xs text-ct-subtext0">Questions worth asking in an interview</p>
                 <ul className="space-y-1.5">
                   {result.questions.map((q) => (
                     <li key={q} className="flex gap-2 text-xs leading-relaxed text-ct-subtext1">
@@ -174,7 +174,7 @@ export function RoleMatch() {
                 </ul>
               </div>
               <div>
-                <p className="mb-1.5 font-mono text-[11px] text-ct-subtext0">Honest gaps to probe</p>
+                <p className="mb-1.5 font-mono text-xs text-ct-subtext0">Honest gaps to probe</p>
                 <ul className="space-y-1.5">
                   {result.gaps.map((g) => (
                     <li key={g} className="flex gap-2 text-xs leading-relaxed text-ct-subtext0">

@@ -231,7 +231,7 @@ export function TerminalPalette() {
                 </button>
               </div>
 
-              <div ref={scrollRef} className="h-[300px] space-y-1.5 overflow-y-auto px-4 py-3 font-mono text-[12.5px] leading-relaxed sm:h-[340px]">
+              <div ref={scrollRef} className="h-[300px] space-y-1.5 overflow-y-auto px-4 py-3 font-mono text-sm leading-relaxed sm:h-[340px]">
                 {lines.map((l, i) => (
                   <pre
                     key={i}
@@ -264,7 +264,7 @@ export function TerminalPalette() {
                   autoComplete="off"
                   spellCheck={false}
                   placeholder="type a command…"
-                  className="min-w-0 flex-1 bg-transparent font-mono text-[12.5px] text-ct-text placeholder:text-ct-subtext0 focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-sm text-ct-text placeholder:text-ct-subtext0 focus:outline-none"
                 />
               </form>
             </div>
