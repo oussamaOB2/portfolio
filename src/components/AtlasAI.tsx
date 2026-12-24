@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check, CornerDownLeft, ExternalLink, Mic, MicOff, Send, Sparkles, User, Volume2, VolumeX } from "lucide-react";
 import { WhatsappIcon } from "@/components/BrandIcons";
-import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/assistant";
+import { answerQuestion, followUpSuggestions, suggestedQuestions, type AssistantAnswer, type AssistantIntent } from "@/lib/assistant";
+import { askOnline, type AskTurn } from "@/lib/ask";
 import { buildTranscript, relayChatToOwner, whatsappShareUrl } from "@/lib/relay";
 import { useQuest } from "@/components/QuestProvider";
 import { canSynthesizeSpeech, speakText } from "@/lib/voice";
@@ -17,12 +18,15 @@ type Message = {
   text: string;
   sources?: AssistantAnswer["sources"];
   fit?: AssistantAnswer["fit"];
+  intent?: AssistantIntent;
+  followUps?: string[];
 };
 
 const initial: Message = {
   id: 0,
   role: "assistant",
-  text: "Hi, I'm Virtual Oussama — Oussama's AI twin. I answer from Oussama's published portfolio with citations, and fall back to a local engine if the network is unavailable. Ask me about projects, stack, experience, services or availability.",
+  text: "Hey — I'm Virtual Oussama, Oussama's AI twin. I answer from the published portfolio with citations, in English, French, Arabic or Spanish. Ask me about projects, stack, experience, services or availability.",
+  intent: "greeting",
 };
 
 export function AtlasAI() {
@@ -35,6 +39,7 @@ export function AtlasAI() {
   const [relayState, setRelayState] = useState<"idle" | "sending" | "sent" | "fallback">("idle");
 
   const idRef = useRef(1);
+  const messagesRef = useRef<Message[]>([initial]);
   const inputRef = useRef<HTMLInputElement>(null);
   const sendRef = useRef<(raw: string, viaVoice?: boolean) => void>(() => {});
   const stopSpeechRef = useRef<(() => void) | null>(null);
@@ -65,6 +70,10 @@ export function AtlasAI() {
   useEffect(() => {
     readAloudRef.current = readAloud;
   }, [readAloud]);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const stopSpeaking = useCallback(() => {
     stopSpeechRef.current?.();
@@ -119,8 +128,11 @@ export function AtlasAI() {
       stopSpeaking();
       award("ai", 15, viaVoice ? "Asked Virtual Oussama by voice" : "Asked Virtual Oussama");
 
+      const history: AskTurn[] = messagesRef.current
+        .filter((m) => m.text.trim().length > 0)
+        .map((m) => ({ role: m.role, text: m.text }));
       window.setTimeout(() => {
-        const result = answerQuestion(q);
+        const result = answerQuestion(q, { history });
         const botId = idRef.current++;
         const botMessage: Message = {
           id: botId,
@@ -128,6 +140,8 @@ export function AtlasAI() {
           text: result.text,
           sources: result.sources,
           fit: result.fit,
+          intent: result.intent,
+          followUps: followUpSuggestions(result.intent),
         };
         setMessages((prev) => {
           const next = [...prev, botMessage];
@@ -148,6 +162,19 @@ export function AtlasAI() {
         });
         setBusy(false);
         if (readAloudRef.current) speakReplyRef.current(result.text, botId);
+        if (result.intent !== "greeting" && result.intent !== "thanks" && result.intent !== "help") {
+          void askOnline("en", q, history).then((online) => {
+            if (!online) return;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === botId
+                  ? { ...m, text: online.answer, followUps: online.followUps.length > 0 ? online.followUps : m.followUps }
+                  : m,
+              ),
+            );
+            if (readAloudRef.current) speakReplyRef.current(online.answer, botId);
+          });
+        }
       }, 320);
     },
     [busy, stopSpeaking, award, relayState, markContacted],
@@ -164,6 +191,14 @@ export function AtlasAI() {
       return next;
     });
   };
+
+  const lastMessage = messages[messages.length - 1];
+  const chips =
+    lastMessage?.role === "assistant" && lastMessage.followUps && lastMessage.followUps.length > 0
+      ? lastMessage.followUps
+      : messages.length === 1
+        ? suggestedQuestions.slice(0, 4)
+        : [];
 
   const listeningHint = voice.listening
     ? "Listening… speak your question"
@@ -340,6 +375,20 @@ export function AtlasAI() {
                 </div>
               </div>
             ))}
+            {!busy && chips.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {chips.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => send(q)}
+                    className="rounded-full border border-ct-surface1 bg-ct-mantle/50 px-2.5 py-1 text-left font-mono text-xs text-ct-subtext1 transition-colors hover:border-ct-blue hover:text-ct-blue"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
             {busy && (
               <div className="flex gap-2.5">
                 <span className="mt-0.5 block h-7 w-7 overflow-hidden rounded-full border border-ct-mauve/40 bg-ct-mantle" aria-hidden>

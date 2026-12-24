@@ -2,12 +2,15 @@ import { NextResponse } from "next/server";
 import { isLocale } from "@/lib/i18n";
 import {
   buildGroundedPrompt,
+  cleanHistory,
   cleanQuestion,
   configuredLlmProvider,
   sanitizeLlmAnswer,
+  smallTalkOutcome,
   type GeminiResponse,
   type OpenAiChatResponse,
 } from "@/lib/llm";
+import { detectIntent, detectLanguage, followUpSuggestions } from "@/lib/assistant";
 
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX = 30;
@@ -98,15 +101,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ enhanced: false, engine: "local", error: "invalid_json" }, { status: 400 });
   }
 
-  const body = payload as { question?: unknown; locale?: unknown } | null;
-  const raw = typeof body?.question === "string" ? body.question : "";
+  if (!payload || typeof payload !== "object") {
+    return NextResponse.json({ enhanced: false, engine: "local", error: "invalid_json" }, { status: 400 });
+  }
+  const raw = "question" in payload && typeof payload.question === "string" ? payload.question : "";
   const question = cleanQuestion(raw);
   if (question.length < 2) {
     return NextResponse.json({ enhanced: false, engine: "local", error: "empty_question" }, { status: 400 });
   }
-  const locale = typeof body?.locale === "string" && isLocale(body.locale) ? body.locale : "en";
+  const locale = "locale" in payload && typeof payload.locale === "string" && isLocale(payload.locale) ? payload.locale : "en";
+  const history = cleanHistory("history" in payload ? payload.history : undefined);
+  const replyLanguage = detectLanguage(question);
 
-  const prompt = buildGroundedPrompt(locale, question);
+  // Deterministic conversational handling for greetings, thanks and help —
+  // instant, language-matched, and without an unprompted contact dump.
+  const smallTalk = smallTalkOutcome(question);
+  if (smallTalk) return NextResponse.json(smallTalk);
+
+  const prompt = buildGroundedPrompt(locale, question, { history, replyLanguage });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 7000);
 
@@ -123,7 +135,13 @@ export async function POST(request: Request) {
       answer = await askPollinations(prompt.system, prompt.user, controller.signal);
     }
     if (!answer) return NextResponse.json({ enhanced: false, engine: "local" });
-    return NextResponse.json({ enhanced: true, engine, answer });
+    const intent = replyLanguage === "en" || replyLanguage === "es" ? detectIntent(question) : "general";
+    return NextResponse.json({
+      enhanced: true,
+      engine,
+      answer,
+      followUps: followUpSuggestions(intent, replyLanguage),
+    });
   } catch {
     return NextResponse.json({ enhanced: false, engine: "local" });
   } finally {

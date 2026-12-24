@@ -25,11 +25,30 @@ export type CitedSource = {
   snippet: string;
 };
 
+export type AssistantIntent =
+  | "profile"
+  | "project"
+  | "experience"
+  | "skill"
+  | "service"
+  | "contact"
+  | "fit"
+  | "greeting"
+  | "thanks"
+  | "help"
+  | "general";
+
 export type AssistantAnswer = {
   text: string;
   sources: CitedSource[];
-  intent: "profile" | "project" | "experience" | "skill" | "service" | "contact" | "fit" | "general";
+  intent: AssistantIntent;
   fit?: { role: string; score: number; matched: string[]; evidence: string[]; questions: string[]; gaps: string[] };
+};
+
+export type DetectedLang = "en" | "fr" | "ar" | "es";
+
+export type AssistantContext = {
+  history?: { role: string; text: string }[];
 };
 
 const STOPWORDS = new Set(
@@ -257,7 +276,150 @@ function expandTokens(query: string): string[] {
   return base.concat(extra);
 }
 
+function looseText(query: string): string {
+  return query
+    .trim()
+    .toLowerCase()
+    .replace(/[!¡?¿.,;:()[\]"'«»]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const GREETING_RX =
+  /^(hi|hello|hey|hiya|yo|sup|hola|buenas|buenos dias|buenos días|good morning|good afternoon|good evening|bonjour|salut|bonsoir|coucou|مرحبا|مرحبًا|أهلا|أهلاً|اهلا|سلام|السلام عليكم|صباح الخير|مساء الخير)( (there|oussama|virtual oussama|how are you|comment allez[- ]vous|comment ca va|comment ça va|como estas|cómo estás|كيف حالك))?$/;
+
+const THANKS_RX =
+  /^(thanks|thank you|thx|ty|merci|merci beaucoup|شكرا|شكرًا|gracias|muchas gracias)( a lot| so much| beaucoup)?$/;
+
+const HELP_RX =
+  /^(help|what can you do|what do you do|what can i ask|how can you help|que peux[- ]tu faire|qu'est[- ]ce que tu peux faire|comment peux[- ]tu aider|ماذا يمكنك أن تفعل|ماذا يمكنك ان تفعل|بماذا يمكنك المساعدة|qué puedes hacer|que puedes hacer|cómo puedes ayudar|como puedes ayudar|en qué puedes ayudar|en que puedes ayudar)$/;
+
+const FR_MARKERS =
+  /\b(bonjour|salut|bonsoir|coucou|merci|je|vous|votre|vos|quel|quelle|quels|quelles|peux|pouvez|raconte|présente|presente|qu'est|est-ce|pourquoi|comment|compétences|projets|expérience|stage|avec|pour|sur|les|des|une|suis|avez|travaille|construit|sont|disponible|dans|aux|du|cette|ce|qui)\b/g;
+
+const ES_MARKERS =
+  /\b(hola|gracias|buenos|buenas|qué|quién|cómo|cuál|cuánto|puedes|eres|habla|háblame|cuéntame|proyectos|habilidades|experiencia|disponible|sobre|por favor|dime|muéstrame|interesado|trabajo|trabaja|construido|saludos|conoce|haces|tienes|busco|contratar|contacto|su|sus|del|al|los|las|una|para|con|por|tal)\b/g;
+
+/** Heuristic language detection for the visitor's message: EN / FR / AR / ES. */
+export function detectLanguage(text: string): DetectedLang {
+  const s = text.toLowerCase();
+  if (/[\u0600-\u06ff]/.test(s)) return "ar";
+  const fr = (s.match(FR_MARKERS) ?? []).length;
+  const es = (s.match(ES_MARKERS) ?? []).length;
+  if (fr === 0 && es === 0) return "en";
+  if (fr > es) return "fr";
+  if (es > fr) return "es";
+  if (/\b(hola|gracias|qué|cuál|puedes|cuéntame|háblame|proyectos|habilidades)\b/.test(s)) return "es";
+  if (/\b(bonjour|merci|compétences|projets|pourriez|peux|qu'est|est-ce|présente)\b/.test(s)) return "fr";
+  return "en";
+}
+
+const GREETING_LINE: Record<DetectedLang, string> = {
+  en: "Hey — I'm Virtual Oussama, Oussama's AI twin. I can walk you through his projects, stack, experience, services or availability. What would you like to know?",
+  fr: "Bonjour — je suis Virtual Oussama, le jumeau IA d'Oussama. Je peux vous parler de ses projets, sa stack, son expérience, ses services ou sa disponibilité. Que voulez-vous savoir ?",
+  ar: "مرحبًا — أنا Virtual Oussama، التوأم الذكي لأسامة. يمكنني الحديث عن مشاريعه وتقنياته وخبرته وخدماته وتوفره. ما الذي تودّ معرفته؟",
+  es: "¡Hola! Soy Virtual Oussama, el gemelo de IA de Oussama. Puedo contarte sobre sus proyectos, su stack, su experiencia, sus servicios o su disponibilidad. ¿Qué te gustaría saber?",
+};
+
+const THANKS_LINE: Record<DetectedLang, string> = {
+  en: "You're welcome! Anything else you'd like to know about Oussama — projects, stack, experience or availability?",
+  fr: "Avec plaisir ! Autre chose sur Oussama — projets, stack, expérience ou disponibilité ?",
+  ar: "على الرحب والسعة! هل تود معرفة شيء آخر عن أسامة — المشاريع أو التقنيات أو الخبرة أو التوفر؟",
+  es: "¡De nada! ¿Quieres saber algo más sobre Oussama — proyectos, stack, experiencia o disponibilidad?",
+};
+
+const HELP_LINE: Record<DetectedLang, string> = {
+  en: "I'm the grounded AI twin for Oussama's portfolio. Ask me about his projects (SmartDocs AI, CastiRo7ek, AutoHub), his stack, experience, services, fit for a role, or how to get in touch. Every answer cites the portfolio section it came from.",
+  fr: "Je suis le jumeau IA du portfolio d'Oussama. Posez-moi des questions sur ses projets (SmartDocs AI, CastiRo7ek, AutoHub), sa stack, son expérience, ses services, son adéquation à un poste ou les moyens de le contacter. Chaque réponse cite sa source.",
+  ar: "أنا التوأم الذكي لمعرض أسامة. اسألني عن مشاريعه (SmartDocs AI وCastiRo7ek وAutoHub)، وتقنياته، وخبرته، وخدماته، وملاءمته لوظيفة، أو كيفية التواصل معه. كل إجابة تشير إلى مصدرها.",
+  es: "Soy el gemelo de IA del portfolio de Oussama. Pregúntame por sus proyectos (SmartDocs AI, CastiRo7ek, AutoHub), su stack, su experiencia, sus servicios, su encaje en un puesto o cómo contactarlo. Cada respuesta cita su sección.",
+};
+
+const NO_MATCH_LINE: Record<DetectedLang, string> = {
+  en: "I don't have a matching fact in Oussama's portfolio for that. Try asking about SmartDocs AI, CastiRo7ek, AutoHub, skills, experience, services or availability — or email oussamabbelgacem@gmail.com directly.",
+  fr: "Je n'ai pas de fait correspondant dans le portfolio d'Oussama pour cela. Essayez SmartDocs AI, CastiRo7ek, AutoHub, ses compétences, son expérience, ses services ou sa disponibilité — ou écrivez à oussamabbelgacem@gmail.com.",
+  ar: "ليست لدي معلومة مطابقة في معرض أسامة لذلك. جرّب السؤال عن SmartDocs AI أو CastiRo7ek أو AutoHub أو المهارات أو الخبرة أو الخدمات أو التوفر — أو راسل oussamabbelgacem@gmail.com مباشرة.",
+  es: "No tengo ese detalle en el portfolio de Oussama. Puedo hablarte de SmartDocs AI, CastiRo7ek, AutoHub, su stack, experiencia, servicios o disponibilidad — o puedes escribirle a oussamabbelgacem@gmail.com.",
+};
+
+/**
+ * Resolves short or pronoun-based follow-ups ("tell me more", "and the Garage?")
+ * against the visitor's previous question so retrieval stays on topic.
+ */
+export function contextualizeQuery(
+  query: string,
+  history: { role: string; text: string }[] = [],
+): string {
+  const q = query.trim();
+  if (!q || history.length === 0) return q;
+  const words = q.split(/\s+/).filter(Boolean);
+  const isFollowUp =
+    /\b(it|its|that|this|those|them|there|more|details?|explain|why|how so|what about|and the|and its|also|más|mas|detalles|explica|por qué|pourquoi|plus|détails|et le|et la|explique)\b/i.test(q) ||
+    words.length <= 3;
+  if (!isFollowUp) return q;
+  for (let i = history.length - 1; i >= 0; i--) {
+    const turn = history[i];
+    if (turn.role === "user" && turn.text.trim().length > 2) {
+      return `${turn.text.trim()} ${q}`;
+    }
+  }
+  return q;
+}
+
+const FOLLOW_UPS: Record<DetectedLang, Partial<Record<AssistantIntent, string[]>>> = {
+  en: {
+    project: ["What stack did he use?", "Is Oussama available for a similar project?", "What else has he shipped?"],
+    experience: ["Which project is his strongest?", "Is he available for a summer internship?", "What stack does he use daily?"],
+    skill: ["Show me a project using it", "How does he configure AI agents?", "Is he available for freelance?"],
+    contact: ["What services does he offer?", "Show me his strongest projects"],
+    fit: ["What are the gaps?", "Is he available for a summer internship?"],
+    service: ["Has he shipped something similar?", "Is Oussama available for freelance?"],
+    profile: ["Which projects show RAG and document AI?", "Walk me through his experience"],
+    greeting: ["Tell me about Oussama in 30 seconds", "Which projects show RAG and document AI?", "Is Oussama available for freelance?"],
+  },
+  fr: {
+    project: ["Quelle stack a-t-il utilisée ?", "Est-il disponible pour un projet similaire ?", "Qu'a-t-il livré d'autre ?"],
+    experience: ["Quel est son projet le plus fort ?", "Est-il disponible pour un stage d'été ?"],
+    skill: ["Montre-moi un projet qui l'utilise", "Comment configure-t-il les agents IA ?"],
+    contact: ["Quels services propose-t-il ?", "Montre-moi ses meilleurs projets"],
+    fit: ["Quelles sont ses lacunes ?", "Est-il disponible pour un stage d'été ?"],
+    service: ["A-t-il livré un projet similaire ?", "Est-il disponible en freelance ?"],
+    profile: ["Quels projets montrent du RAG ?", "Résume son expérience"],
+    greeting: ["Présente Oussama en 30 secondes", "Quels projets montrent du RAG ?", "Est-il disponible en freelance ?"],
+  },
+  ar: {
+    project: ["ما التقنيات التي استخدمها؟", "هل هو متاح لمشروع مشابه؟", "ما الذي سلّمه أيضًا؟"],
+    experience: ["ما أقوى مشاريعه؟", "هل هو متاح لتدريب صيفي؟"],
+    skill: ["أرني مشروعًا يستخدمها", "كيف يُعدّ وكلاء الذكاء الاصطناعي؟"],
+    contact: ["ما الخدمات التي يقدمها؟", "أرني أقوى مشاريعه"],
+    fit: ["ما نقاط الضعف؟", "هل هو متاح لتدريب صيفي؟"],
+    service: ["هل سلّم مشروعًا مشابهًا؟", "هل هو متاح للعمل الحر؟"],
+    profile: ["ما المشاريع التي تُظهر RAG؟", "لخّص خبرته"],
+    greeting: ["عرّفني بأسامة في 30 ثانية", "ما المشاريع التي تُظهر RAG؟", "هل هو متاح للعمل الحر؟"],
+  },
+  es: {
+    project: ["¿Qué stack usó?", "¿Está disponible para un proyecto similar?", "¿Qué más ha entregado?"],
+    experience: ["¿Cuál es su proyecto más fuerte?", "¿Está disponible para unas prácticas de verano?"],
+    skill: ["Muéstrame un proyecto que lo use", "¿Cómo configura agentes de IA?"],
+    contact: ["¿Qué servicios ofrece?", "Muéstrame sus mejores proyectos"],
+    fit: ["¿Cuáles son sus carencias?", "¿Está disponible para unas prácticas de verano?"],
+    service: ["¿Ha entregado algo similar?", "¿Está disponible como freelance?"],
+    profile: ["¿Qué proyectos muestran RAG?", "Resume su experiencia"],
+    greeting: ["¿Quién es Oussama en 30 segundos?", "¿Qué proyectos muestran RAG?", "¿Está disponible como freelance?"],
+  },
+};
+
+/** Contextual follow-up chips for the last assistant answer. */
+export function followUpSuggestions(intent: AssistantIntent, lang: DetectedLang = "en"): string[] {
+  const table = FOLLOW_UPS[lang] ?? FOLLOW_UPS.en;
+  return table[intent] ?? table.greeting ?? [];
+}
+
 export function detectIntent(query: string): AssistantAnswer["intent"] {
+  const loose = looseText(query);
+  if (GREETING_RX.test(loose)) return "greeting";
+  if (THANKS_RX.test(loose)) return "thanks";
+  if (HELP_RX.test(loose)) return "help";
   const q = normalize(query);
   if (/\b(hire|contact|email|reach|call|available|freelance|internship|job|recruit|opportunit|whatsapp)\b/.test(q)) return "contact";
   if (/\b(fit|match|role|profile for|good for|suitable|candidate|stack for|compare|score)\b/.test(q)) return "fit";
@@ -296,9 +458,14 @@ export function scoreRole(roleId: string, extraText = ""): AssistantAnswer["fit"
   };
 }
 
-export function answerQuestion(query: string): AssistantAnswer {
+export function answerQuestion(query: string, context?: AssistantContext): AssistantAnswer {
   const intent = detectIntent(query);
+  const detected = detectLanguage(query);
+  if (intent === "greeting") return { intent, text: GREETING_LINE[detected], sources: [] };
+  if (intent === "thanks") return { intent, text: THANKS_LINE[detected], sources: [] };
+  if (intent === "help") return { intent, text: HELP_LINE[detected], sources: [] };
   const q = normalize(query);
+  const searchQuery = contextualizeQuery(query, context?.history);
 
   if (intent === "fit") {
     // Pick role by keywords
@@ -330,7 +497,7 @@ export function answerQuestion(query: string): AssistantAnswer {
     };
   }
 
-  const expanded = expandTokens(query);
+  const expanded = expandTokens(searchQuery);
   const docs = buildIndex();
   const idfMap = idf!;
   const unique = Array.from(new Set(expanded));
@@ -358,7 +525,7 @@ export function answerQuestion(query: string): AssistantAnswer {
   if (sources.length === 0) {
     return {
       intent: "general",
-      text: "I don't have a matching fact in Oussama's portfolio for that. Try asking about SmartDocs AI, CastiRo7ek, AutoHub, skills, experience, services or availability — or email oussamabbelgacem@gmail.com directly.",
+      text: NO_MATCH_LINE[detected],
       sources: [],
     };
   }

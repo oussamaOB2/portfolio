@@ -1,4 +1,11 @@
-import { answerQuestion, retrieve, type AssistantAnswer, type CitedSource } from "@/lib/assistant";
+import {
+  answerQuestion,
+  contextualizeQuery,
+  retrieve,
+  type AssistantAnswer,
+  type AssistantContext,
+  type CitedSource,
+} from "@/lib/assistant";
 import { getDict, t } from "@/data/i18n";
 import type { Locale } from "@/lib/i18n";
 import { projects } from "@/data/portfolio";
@@ -221,19 +228,20 @@ const AVAILABILITY_LINE: Record<Locale, string> = {
  * Interviews the grounded AI twin in English, French or Arabic and returns an
  * answer built from the same portfolio corpus, with citations preserved.
  */
-export function buildInterviewAnswer(lang: Locale, query: string): AssistantAnswer {
+export function buildInterviewAnswer(lang: Locale, query: string, context?: AssistantContext): AssistantAnswer {
   const trimmed = query.trim();
   if (!trimmed) {
     const d = getDict(lang);
     return { intent: "general", text: t(d, "aiNoMatch"), sources: [] };
   }
 
-  const englishQuery = toRetrievalQuery(lang, trimmed);
+  const enriched = contextualizeQuery(trimmed, context?.history);
+  const englishQuery = toRetrievalQuery(lang, enriched);
   const base = answerQuestion(englishQuery);
   if (lang === "en") return base;
 
   const dict = getDict(lang);
-  const projectSlug = matchProject(`${trimmed} ${englishQuery}`, base);
+  const projectSlug = matchProject(`${enriched} ${englishQuery}`, base);
 
   if (projectSlug && PROJECT_LINES[projectSlug]) {
     return {
@@ -243,7 +251,7 @@ export function buildInterviewAnswer(lang: Locale, query: string): AssistantAnsw
     };
   }
 
-  const norm = normalize(`${trimmed} ${englishQuery}`);
+  const norm = normalize(`${enriched} ${englishQuery}`);
 
   if (base.intent === "contact" || /\b(contact|hire|available|freelance|internship|whatsapp|email|summer|stage|été|صيف|تدريب)\b/.test(norm)) {
     const tailored = AVAILABILITY_LINE[lang];

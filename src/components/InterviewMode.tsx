@@ -8,7 +8,8 @@ import { WhatsappIcon } from "@/components/BrandIcons";
 import { Avatar3D } from "@/components/Avatar3D";
 import { buildInterviewAnswer, interviewStarters, spokenAnswer } from "@/lib/interview";
 import { createSpeechEnvelope, rmsLevel, type SpeechEnvelope } from "@/lib/lipsync";
-import { askOnline } from "@/lib/ask";
+import { askOnline, type AskTurn } from "@/lib/ask";
+import { followUpSuggestions, type AssistantIntent } from "@/lib/assistant";
 import { buildTranscript, relayChatToOwner, whatsappShareUrl } from "@/lib/relay";
 import { useQuest } from "@/components/QuestProvider";
 import { site } from "@/data/portfolio";
@@ -24,6 +25,8 @@ type Message = {
   role: "user" | "assistant";
   text: string;
   sources?: { id: string; title: string; anchor: string }[];
+  intent?: AssistantIntent;
+  followUps?: string[];
 };
 
 type VoiceEngine = "checking" | "voicestudio" | "browser" | "none";
@@ -252,6 +255,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
   const [llmEngine, setLlmEngine] = useState<"checking" | "gemini" | "pollinations" | "local">("checking");
 
   const idRef = useRef(1);
+  const messagesRef = useRef<Message[]>([]);
   const sendRef = useRef<(raw: string, viaVoice?: boolean) => void>(() => {});
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -291,6 +295,9 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
   useEffect(() => {
     langRef.current = lang;
   }, [lang]);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
   useEffect(() => {
     consentRef.current = consent;
   }, [consent]);
@@ -511,11 +518,21 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
       stopAudio();
       award("ai", 15, viaVoice ? "Asked Virtual Oussama by voice" : "Asked Virtual Oussama");
 
+      const history: AskTurn[] = messagesRef.current
+        .filter((m) => m.text.trim().length > 0)
+        .map((m) => ({ role: m.role, text: m.text }));
       window.setTimeout(() => {
         const locale = langRef.current;
-        const result = buildInterviewAnswer(locale, q);
+        const result = buildInterviewAnswer(locale, q, { history });
         const botId = idRef.current++;
-        const botMessage: Message = { id: botId, role: "assistant", text: result.text, sources: result.sources };
+        const botMessage: Message = {
+          id: botId,
+          role: "assistant",
+          text: result.text,
+          sources: result.sources,
+          intent: result.intent,
+          followUps: followUpSuggestions(result.intent, locale === "ar" ? "ar" : locale),
+        };
         setMessages((prev) => {
           const next = [...prev, botMessage];
           if (relayState === "idle") {
@@ -539,13 +556,19 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
         // answer is already on screen and spoken; if the online reply arrives
         // in time, swap the text and restart speech once. Any failure is silent.
         const askedAt = performance.now();
-        void askOnline(locale, q).then((online) => {
+        void askOnline(locale, q, history).then((online) => {
           if (!online) {
             setLlmEngine("local");
             return;
           }
           setLlmEngine(online.engine);
-          setMessages((prev) => prev.map((m) => (m.id === botId ? { ...m, text: online.answer } : m)));
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === botId
+                ? { ...m, text: online.answer, followUps: online.followUps.length > 0 ? online.followUps : m.followUps }
+                : m,
+            ),
+          );
           // Only re-speak if the swap happened early enough that the interviewer
           // did not hear most of the local text.
           if (performance.now() - askedAt < 1500) {
@@ -604,6 +627,15 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
         : speakingId !== null
           ? copy.speaking
           : copy.idle;
+
+  const lastInterviewMessage = messages[messages.length - 1];
+  const dynamicStarters =
+    messages.length > 1 &&
+    lastInterviewMessage?.role === "assistant" &&
+    lastInterviewMessage.followUps &&
+    lastInterviewMessage.followUps.length > 0
+      ? lastInterviewMessage.followUps
+      : null;
 
   const engineText =
     engine === "checking"
@@ -811,17 +843,29 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
             <div className="border-t border-ct-surface0/70 px-4 py-2.5">
               <p className="mb-1.5 font-mono text-xs text-ct-overlay0">{copy.starterLabel}</p>
               <div className="flex flex-wrap gap-1.5">
-                {interviewStarters[lang].map((q) => (
-                  <button
-                    key={q.id}
-                    type="button"
-                    onClick={() => send(q.question)}
-                    disabled={busy}
-                    className="rounded-full border border-ct-surface1 bg-ct-mantle/50 px-2.5 py-1 text-left font-mono text-xs text-ct-subtext1 transition-colors hover:border-ct-blue hover:text-ct-blue disabled:opacity-50"
-                  >
-                    {q.question}
-                  </button>
-                ))}
+                {dynamicStarters
+                  ? dynamicStarters.map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        onClick={() => send(q)}
+                        disabled={busy}
+                        className="rounded-full border border-ct-mauve/40 bg-ct-mauve/10 px-2.5 py-1 text-left font-mono text-xs text-ct-mauve transition-colors hover:border-ct-mauve disabled:opacity-50"
+                      >
+                        {q}
+                      </button>
+                    ))
+                  : interviewStarters[lang].map((q) => (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() => send(q.question)}
+                        disabled={busy}
+                        className="rounded-full border border-ct-surface1 bg-ct-mantle/50 px-2.5 py-1 text-left font-mono text-xs text-ct-subtext1 transition-colors hover:border-ct-blue hover:text-ct-blue disabled:opacity-50"
+                      >
+                        {q.question}
+                      </button>
+                    ))}
               </div>
             </div>
 

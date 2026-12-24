@@ -566,6 +566,19 @@ async function desktopSuite(browser) {
   }));
   check("chat: grounded answer", chatAfter.answered);
   check("chat: WhatsApp transcript fallback appears", chatAfter.fallback);
+  const chatFollow = await page.$eval("#floating-chat", (el) => {
+    const buttons = [...el.querySelectorAll("button")].map((b) => (b.textContent ?? "").trim());
+    return buttons.some((t) => /Quelle stack|What stack did he use|Is Oussama available|Qu'a-t-il livré|What else has he shipped|What services does he offer|Show me his strongest projects|Tell me about Oussama in 30 seconds/i.test(t));
+  });
+  check("chat: contextual follow-up chips after an answer", chatFollow);
+  await page.type("#floating-chat-input", "merci beaucoup");
+  await page.click('#floating-chat button[aria-label="Send question"]');
+  await sleep(700);
+  const chatThanks = await page.$eval("#floating-chat", (el) => ({
+    thanks: /Avec plaisir|You're welcome|De nada/i.test(el.innerText),
+    noDump: !/wa\.me\/21655435015/.test(el.innerText.split("merci beaucoup").pop() ?? ""),
+  }));
+  check("chat: thanks handled conversationally without contact dump", chatThanks.thanks && chatThanks.noDump, JSON.stringify(chatThanks));
   await page.keyboard.press("Escape");
   await sleep(200);
   check("chat: Escape closes", !(await page.$("#floating-chat")));

@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check, CornerDownLeft, ExternalLink, Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import { WhatsappIcon } from "@/components/BrandIcons";
-import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/assistant";
+import { answerQuestion, followUpSuggestions, suggestedQuestions, type AssistantAnswer, type AssistantIntent } from "@/lib/assistant";
+import { askOnline, type AskTurn } from "@/lib/ask";
 import { buildTranscript, relayChatToOwner, whatsappShareUrl } from "@/lib/relay";
 import { useQuest } from "@/components/QuestProvider";
 import { site } from "@/data/portfolio";
@@ -17,12 +18,15 @@ type Message = {
   role: "user" | "assistant";
   text: string;
   sources?: AssistantAnswer["sources"];
+  intent?: AssistantIntent;
+  followUps?: string[];
 };
 
 const initial: Message = {
   id: 0,
   role: "assistant",
-  text: "Hi, I'm Virtual Oussama — Oussama's AI twin. I know his projects, stack, experience, services and availability. Ask me anything, or go straight to WhatsApp.",
+  text: "Hey — I'm Virtual Oussama, Oussama's AI twin. Ask me about his projects, stack, experience, services or availability — I answer in English, French, Arabic or Spanish, with sources.",
+  intent: "greeting",
 };
 
 export function FloatingChat() {
@@ -36,6 +40,7 @@ export function FloatingChat() {
   const [welcomeOpen, setWelcomeOpen] = useState(false);
 
   const idRef = useRef(1);
+  const messagesRef = useRef<Message[]>([initial]);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const sendRef = useRef<(raw: string, viaVoice?: boolean) => void>(() => {});
@@ -67,6 +72,10 @@ export function FloatingChat() {
   useEffect(() => {
     readAloudRef.current = readAloud;
   }, [readAloud]);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   useEffect(() => {
     if (open) {
@@ -177,10 +186,21 @@ export function FloatingChat() {
       setBusy(true);
       stopSpeaking();
       award("ai", 15, viaVoice ? "Asked Virtual Oussama by voice" : "Asked Virtual Oussama");
+      const history: AskTurn[] = messagesRef.current
+        .filter((m) => m.text.trim().length > 0)
+        .map((m) => ({ role: m.role, text: m.text }));
       window.setTimeout(() => {
-        const result = answerQuestion(q);
+        const result = answerQuestion(q, { history });
         const botId = idRef.current++;
-        const botMessage: Message = { id: botId, role: "assistant", text: result.text, sources: result.sources };
+        const localFollowUps = followUpSuggestions(result.intent);
+        const botMessage: Message = {
+          id: botId,
+          role: "assistant",
+          text: result.text,
+          sources: result.sources,
+          intent: result.intent,
+          followUps: localFollowUps,
+        };
         setMessages((prev) => {
           const next = [...prev, botMessage];
           if (relayState === "idle") {
@@ -200,6 +220,20 @@ export function FloatingChat() {
         });
         setBusy(false);
         if (readAloudRef.current) speakRef.current(result.text);
+        // Grounded LLM phrasing with conversation context; silent fallback to the local answer.
+        if (result.intent !== "greeting" && result.intent !== "thanks" && result.intent !== "help") {
+          void askOnline("en", q, history).then((online) => {
+            if (!online) return;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === botId
+                  ? { ...m, text: online.answer, followUps: online.followUps.length > 0 ? online.followUps : m.followUps }
+                  : m,
+              ),
+            );
+            if (readAloudRef.current) speakRef.current(online.answer);
+          });
+        }
       }, 320);
     },
     [busy, stopSpeaking, award, relayState, markContacted],
@@ -208,6 +242,14 @@ export function FloatingChat() {
   useEffect(() => {
     sendRef.current = send;
   }, [send]);
+
+  const lastMessage = messages[messages.length - 1];
+  const chips =
+    lastMessage?.role === "assistant" && lastMessage.followUps && lastMessage.followUps.length > 0
+      ? lastMessage.followUps
+      : messages.length === 1
+        ? suggestedQuestions.slice(0, 4)
+        : [];
 
   return (
     <>
@@ -432,9 +474,9 @@ export function FloatingChat() {
                 </div>
               </div>
             )}
-            {messages.length === 1 && (
+            {!busy && chips.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
-                {suggestedQuestions.slice(0, 4).map((q) => (
+                {chips.map((q) => (
                   <button
                     key={q}
                     type="button"
