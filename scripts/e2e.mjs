@@ -235,6 +235,7 @@ async function desktopSuite(browser) {
     els.map((e) => ({ text: (e.textContent ?? "").replace(/\s+/g, " ").trim(), href: e.getAttribute("href") })),
   );
   check("hero: start a project -> #contact", heroBtns.some((b) => /Start a project/.test(b.text) && b.href === "#contact"));
+  check("hero: Start interviewing with Oussama CTA", heroBtns.some((b) => /Start interviewing with Oussama/.test(b.text)));
   check("hero: GitHub + LinkedIn links", heroBtns.filter((b) => /GitHub|LinkedIn/.test(b.text)).length === 2);
   check("hero: Copy email button present", Boolean(await page.$('button[aria-label="Copy email address"]')));
 
@@ -289,7 +290,7 @@ async function desktopSuite(browser) {
   // --- Interview with Virtual Oussama (3D avatar, lip-sync, pointer look, consent) ---
   await page.evaluate(() => document.getElementById("atlas")?.scrollIntoView({ behavior: "instant", block: "center" }));
   await sleep(250);
-  await clickText(page, "#atlas button", "Interview with Virtual Oussama");
+  await clickText(page, "#atlas button", "Start interviewing with Oussama");
   await page.waitForSelector('[data-interview="open"]', { timeout: 4000 });
   await page.waitForFunction(() => document.querySelector('[data-interview="open"] [data-avatar="ready"]'), { timeout: 15000 });
   await sleep(500);

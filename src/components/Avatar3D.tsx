@@ -40,11 +40,13 @@ const PALETTES: Record<"mocha" | "latte", Palette> = {
   latte: { mauve: 0x8839ef, blue: 0x1e66f5, teal: 0x179299, pink: 0xea76cb },
 };
 
-/** Landmarks in UV space of /avatar-live.webp (measured from the 512px cutout via YuNet). */
+/** Landmarks in UV space of /avatar-live.webp (measured from the 512px cutout: lip redness + mouth cavity). */
 const FACE = {
-  mouthU: 0.492,
-  mouthV: 0.602,
-  jawHinge: 0.555,
+  mouthU: 0.476,
+  mouthV: 0.6,
+  jawHinge: 0.588,
+  lipTop: 0.556,
+  lipBottom: 0.616,
   eyeLU: 0.383,
   eyeLV: 0.373,
   eyeRU: 0.580,
@@ -65,17 +67,24 @@ const VERTEX_SHADER = /* glsl */ `
     float v = 0.5 - p.y / ${PLANE_SIZE.toFixed(2)};
     float u = p.x / ${PLANE_SIZE.toFixed(2)} + 0.5;
 
-    // Jaw drop: below the lower-lip hinge, push down and slightly inward toward the chin centre.
-    float jaw = smoothstep(${FACE.jawHinge.toFixed(3)}, ${(FACE.jawHinge + 0.11).toFixed(3)}, v);
-    float jawWeight = jaw * (0.55 + 0.45 * smoothstep(0.6, 1.0, v));
-    p.y -= uOpen * 0.16 * jawWeight;
+    // Jaw drop: below the lower-lip hinge, push down toward the chin centre.
+    float jaw = smoothstep(${FACE.jawHinge.toFixed(3)}, ${(FACE.jawHinge + 0.115).toFixed(3)}, v);
+    float jawWeight = jaw * (0.5 + 0.5 * smoothstep(0.62, 1.0, v));
+    p.y -= uOpen * 0.21 * jawWeight;
     // Chin skin stretches: widen the jaw slightly while open to avoid a pinched look.
-    p.x *= 1.0 + uOpen * 0.018 * jawWeight;
+    p.x *= 1.0 + uOpen * 0.022 * jawWeight;
 
-    // Mouth opening: pull the centre of the lower lip down a touch more than the sides.
-    float du = (u - ${FACE.mouthU.toFixed(3)}) / 0.095;
-    float mouthMask = exp(-du * du * 1.8) * smoothstep(${FACE.mouthV.toFixed(3)} - 0.01, ${FACE.mouthV.toFixed(3)} + 0.045, v) * (1.0 - smoothstep(0.66, 0.76, v));
-    p.y -= uOpen * 0.075 * mouthMask;
+    // Lip separation: lower lip and chin drop below the mouth corner line; sides move less than the centre.
+    float du = (u - ${FACE.mouthU.toFixed(3)}) / 0.085;
+    float across = exp(-du * du * 2.1) * (1.0 - smoothstep(0.085, 0.125, abs(u - ${FACE.mouthU.toFixed(3)})));
+    float lowerLip = smoothstep(${FACE.lipBottom.toFixed(3)} - 0.012, ${FACE.lipBottom.toFixed(3)} + 0.022, v) * (1.0 - smoothstep(0.69, 0.76, v));
+    p.y -= uOpen * 0.095 * across * lowerLip;
+    // Upper lip lifts a little so the opening is centred on the measured mouth line.
+    float upperLip = smoothstep(${FACE.lipTop.toFixed(3)}, ${FACE.lipTop.toFixed(3)} + 0.03, v) * (1.0 - smoothstep(${FACE.mouthV.toFixed(3)} - 0.01, ${FACE.mouthV.toFixed(3)} + 0.015, v));
+    p.y += uOpen * 0.022 * across * upperLip;
+    // Slight smile-corner pull while speaking.
+    float corner = smoothstep(0.055, 0.105, abs(u - ${FACE.mouthU.toFixed(3)})) * exp(-pow((v - ${FACE.mouthV.toFixed(3)}) / 0.032, 2.0));
+    p.x += sign(u - ${FACE.mouthU.toFixed(3)}) * uOpen * 0.012 * corner;
 
     // Blink: squeeze eyelids around each eye centre vertically.
     float lidL = exp(-pow((u - ${FACE.eyeLU.toFixed(3)}) / 0.055, 2.0) - pow((v - ${FACE.eyeLV.toFixed(3)}) / 0.042, 2.0));
@@ -226,8 +235,8 @@ export function Avatar3D({ mode, getAmplitude, className, label = "Virtual Oussa
     const mouthTex = new THREE.CanvasTexture(mouthCanvas);
     mouthTex.colorSpace = THREE.SRGBColorSpace;
     const mouthMat = new THREE.MeshBasicMaterial({ map: mouthTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
-    const mouthMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.17), mouthMat);
-    mouthMesh.position.set((FACE.mouthU - 0.5) * PLANE_SIZE, (0.5 - FACE.mouthV) * PLANE_SIZE - 0.06, 0.065);
+    const mouthMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.17), mouthMat);
+    mouthMesh.position.set((FACE.mouthU - 0.5) * PLANE_SIZE, (0.5 - FACE.mouthV) * PLANE_SIZE - 0.012, 0.065);
     mouthMesh.visible = false;
     portraitGroup.add(mouthMesh);
 
@@ -459,13 +468,13 @@ export function Avatar3D({ mode, getAmplitude, className, label = "Virtual Oussa
       }
       portraitGroup.position.z = m === "listening" ? 0.04 : 0;
 
-      // Mouth cavity overlay opens when speaking covers the closed lips smoothly.
-      mouthMesh.visible = mouth > 0.05;
+      // Mouth cavity overlay opens between the lips when speaking; it grows downward with the jaw.
+      mouthMesh.visible = mouth > 0.04;
       if (mouthMesh.visible) {
-        const scaleY = 0.22 + mouth * 0.86;
-        mouthMesh.scale.set(1 - mouth * 0.12, scaleY, 1);
-        mouthMesh.position.y = (0.5 - FACE.mouthV) * PLANE_SIZE - 0.055 - mouth * 0.03 * scaleY;
-        mouthMat.opacity = Math.min(0.96, mouth * 2.4);
+        const scaleY = 0.12 + mouth * 0.95;
+        mouthMesh.scale.set(0.55 + mouth * 0.45, scaleY, 1);
+        mouthMesh.position.y = (0.5 - FACE.mouthV) * PLANE_SIZE - 0.018 - mouth * 0.055 * scaleY;
+        mouthMat.opacity = Math.min(0.97, mouth * 2.6);
       }
 
       // Halo rings orbit and pulse; crystals drift closer while listening.

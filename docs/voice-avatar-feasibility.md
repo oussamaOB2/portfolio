@@ -104,3 +104,32 @@ audio-reactive lip-sync when the cloned voice is enabled. If a recorded video
 clip of Oussama is ever supplied, MuseTalk (MIT) is the drop-in option for
 pre-rendered intro clips; it is not needed for the live interview.
 
+
+
+## 6. Free-LLM phrasing for the interview twin (implemented)
+
+The interview avatar keeps the deterministic local twin as its source of truth and
+adds an optional free-LLM phrasing layer:
+
+- `src/lib/llm.ts` — builds a strictly grounded prompt from the verified local
+  answer plus BM25 citations (never sends raw unvalidated facts as truth),
+  sanitizes model output (strips markdown/URLs, caps length) and cleans input.
+- `src/app/api/ask/route.ts` — server route with per-IP rate limiting (30/min),
+  question length cap (500 chars) and a 7 s abort timeout. Provider order:
+  1. **Google Gemini** (`GEMINI_API_KEY`, default `gemini-flash-lite-latest`,
+     free tier via Google AI Studio) — ~1–5 s for EN/FR/AR.
+  2. **Pollinations text API** (`openai-fast`) as keyless fallback.
+  3. **Local twin** (`enhanced: false`) on any failure/timeout — the client
+     silently keeps the deterministic answer.
+- `src/lib/ask.ts` — client helper; the local answer is shown and spoken
+  immediately, then swapped in place if the enhanced grounded answer arrives
+  within 1.5 s, so slower networks never block the conversation.
+- `src/components/InterviewMode.tsx` — displays which LLM engine produced the
+  last answer; privacy copy explains that only the question text is sent to the
+  free LLM and microphone audio never leaves the device.
+- Configuration (`.env.local` / Vercel): `GEMINI_API_KEY`, optional
+  `GEMINI_MODEL` (default `gemini-flash-lite-latest`), `POLLINATIONS_MODEL`
+  (default `openai-fast`), `LLM_PROVIDER=gemini|pollinations|off`,
+  `LLM_FALLBACK=0` to disable Pollinations fallback.
+- Tests: `src/lib/llm.test.ts` covers input cleaning, output sanitization and
+  EN/FR/AR grounded prompt construction.

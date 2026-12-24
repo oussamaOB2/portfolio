@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Check, Copy, Download, Mail, MapPin } from "lucide-react";
+import { Check, Copy, Download, Mail, MapPin, Sparkles } from "lucide-react";
 import { site, stats } from "@/data/portfolio";
 import { useQuest } from "@/components/QuestProvider";
 import { Tilt } from "@/components/Tilt";
@@ -73,7 +73,17 @@ export function Hero() {
           </p>
 
           <div className="hero-rise mt-7 flex flex-wrap items-center gap-3" style={{ animationDelay: "180ms" }}>
-            <a href="#contact" className="btn btn-primary" onClick={() => award("section:contact", 10, "Explored a section", true)}>
+            <button
+              type="button"
+              onClick={() => {
+                award("ai", 15, "Started an interview with Virtual Oussama");
+                window.dispatchEvent(new CustomEvent("open-interview"));
+              }}
+              className="btn btn-primary"
+            >
+              <Sparkles size={16} aria-hidden /> Start interviewing with Oussama
+            </button>
+            <a href="#contact" className="btn btn-ghost" onClick={() => award("section:contact", 10, "Explored a section", true)}>
               <Mail size={16} aria-hidden /> Start a project
             </a>
             <a href="/cv.pdf" download onClick={() => award("cv", 15, "Downloaded the CV")} className="btn btn-ghost">

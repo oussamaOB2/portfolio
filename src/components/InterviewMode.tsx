@@ -8,6 +8,7 @@ import { WhatsappIcon } from "@/components/BrandIcons";
 import { Avatar3D } from "@/components/Avatar3D";
 import { buildInterviewAnswer, interviewStarters, spokenAnswer } from "@/lib/interview";
 import { createSpeechEnvelope, rmsLevel, type SpeechEnvelope } from "@/lib/lipsync";
+import { askOnline } from "@/lib/ask";
 import { buildTranscript, relayChatToOwner, whatsappShareUrl } from "@/lib/relay";
 import { useQuest } from "@/components/QuestProvider";
 import { site } from "@/data/portfolio";
@@ -99,7 +100,7 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     soundOn: "Voice is on",
     soundOff: "Voice is muted",
     noConsentWarning: "Tick the consent box to enable the cloned voice. Answers will stay in text until then.",
-    privacyNote: "No recordings saved · no signup · nothing leaves your browser except optional local voice synthesis.",
+    privacyNote: "No recordings saved · no signup. Your question text is sent to a free LLM only to rephrase the grounded answer; microphone audio never leaves the device.",
     whatsapp: "Send transcript to Oussama on WhatsApp",
     restart: "Restart interview",
   },
@@ -135,7 +136,7 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     soundOn: "Voix activée",
     soundOff: "Voix coupée",
     noConsentWarning: "Cochez la case de consentement pour activer la voix clonée. Les réponses restent en texte en attendant.",
-    privacyNote: "Aucun enregistrement conservé · sans inscription · rien ne quitte votre navigateur sauf la synthèse vocale locale optionnelle.",
+    privacyNote: "Aucun enregistrement conservé · sans inscription. Le texte de votre question est envoyé à un LLM gratuit uniquement pour reformuler la réponse sourcée ; l'audio du micro ne quitte jamais l'appareil.",
     whatsapp: "Envoyer la transcription à Oussama sur WhatsApp",
     restart: "Recommencer l'entretien",
   },
@@ -171,7 +172,7 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     soundOn: "الصوت مفعّل",
     soundOff: "الصوت مكتوم",
     noConsentWarning: "فعّل مربع الموافقة لتمكين الصوت المستنسخ. تبقى الإجابات نصية حتى ذلك الحين.",
-    privacyNote: "لا تُحفظ التسجيلات · بدون تسجيل · لا شيء يغادر متصفحك عدا توليد الصوت المحلي الاختياري.",
+    privacyNote: "لا تُحفظ التسجيلات · بدون تسجيل. يُرسَل نص سؤالك فقط إلى نموذج ذكاء اصطناعي مجاني لإعادة صياغة الإجابة الموثّقة؛ أما صوت الميكروفون فلا يغادر جهازك أبدًا.",
     whatsapp: "أرسل النص إلى أسامة على واتساب",
     restart: "إعادة المقابلة",
   },
@@ -239,6 +240,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
   const [engine, setEngine] = useState<VoiceEngine>("checking");
   const [recognitionSupported, setRecognitionSupported] = useState(false);
   const [relayState, setRelayState] = useState<"idle" | "sending" | "sent" | "fallback">("idle");
+  const [llmEngine, setLlmEngine] = useState<"checking" | "gemini" | "pollinations" | "local">("checking");
 
   const idRef = useRef(1);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -529,6 +531,23 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
         });
         setBusy(false);
         void speak(result.text, botId);
+        // Optional free-LLM rephrasing of the same grounded facts. The local
+        // answer is already on screen and spoken; if the online reply arrives
+        // in time, swap the text and restart speech once. Any failure is silent.
+        const askedAt = performance.now();
+        void askOnline(locale, q).then((online) => {
+          if (!online) {
+            setLlmEngine("local");
+            return;
+          }
+          setLlmEngine(online.engine);
+          setMessages((prev) => prev.map((m) => (m.id === botId ? { ...m, text: online.answer } : m)));
+          // Only re-speak if the swap happened early enough that the interviewer
+          // did not hear most of the local text.
+          if (performance.now() - askedAt < 1500) {
+            void speak(online.answer, botId);
+          }
+        });
       }, 300);
     },
     [busy, stopAudio, award, relayState, markContacted, speak],
@@ -795,6 +814,13 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                 <p className="text-xs leading-snug text-ct-subtext0">{copy.fallbackNote}</p>
               )}
               <p className="text-xs leading-snug text-ct-subtext0">{copy.syntheticNote}</p>
+              <p className="font-mono text-xs leading-snug text-ct-subtext0" data-llm-engine={llmEngine}>
+                {llmEngine === "local"
+                  ? "LLM: local grounded twin"
+                  : llmEngine === "checking"
+                    ? "LLM: local grounded twin + free-LLM phrasing"
+                    : `LLM: grounded answer phrased by ${llmEngine}`}
+              </p>
             </div>
 
             <div className="mt-3 rounded-xl border border-ct-green/30 bg-ct-green/5 p-3">

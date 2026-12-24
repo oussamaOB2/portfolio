@@ -29,7 +29,7 @@ type Message = {
 const initial: Message = {
   id: 0,
   role: "assistant",
-  text: "Hi, I'm Virtual Oussama — Oussama's AI twin. I run entirely in your browser, no API key or network calls. Ask me about projects, stack, experience, services or availability, and I'll cite the section I used.",
+  text: "Hi, I'm Virtual Oussama — Oussama's AI twin. I answer from Oussama's published portfolio with citations, and fall back to a local engine if the network is unavailable. Ask me about projects, stack, experience, services or availability.",
 };
 
 type VoiceStatus = "idle" | "starting" | "listening" | "denied";
@@ -261,7 +261,7 @@ export function AtlasAI() {
               onClick={() => window.dispatchEvent(new CustomEvent("open-interview"))}
               className="btn btn-primary"
             >
-              <Sparkles size={15} aria-hidden /> Interview with Virtual Oussama
+              <Sparkles size={15} aria-hidden /> Start interviewing with Oussama
             </button>
             <span className="inline-flex items-center rounded-full border border-ct-surface1 px-2.5 py-1 font-mono text-xs text-ct-subtext0">
               EN · FR · AR voice clone · consent-gated
@@ -272,8 +272,8 @@ export function AtlasAI() {
             {[
               ["BM25-style retrieval", "Ranked passages from projects, experience, skills and FAQ"],
               ["Grounded citations", "Every answer links back to the section it came from"],
-              ["Voice in & out", "Ask by microphone and hear answers spoken with the browser's voice engine"],
-              ["Zero network calls", "Works offline once the page is loaded — voice uses your device's speech APIs"],
+              ["Voice in & out", "Ask by microphone and hear answers spoken aloud — grounded facts, optional free-LLM phrasing"],
+              ["Grounded by design", "A local BM25 twin answers first; an optional free LLM only rephrases verified portfolio facts, with instant fallback"],
             ].map(([t, d]) => (
               <div key={t} className="flex gap-3 rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 p-3">
                 <Sparkles size={16} className="mt-0.5 shrink-0 text-ct-yellow" aria-hidden />
@@ -308,7 +308,7 @@ export function AtlasAI() {
               </span>
               <div>
                 <p className="text-sm font-semibold leading-tight">Virtual Oussama</p>
-                <p className="font-mono text-xs text-ct-subtext0">AI twin · grounded · no network</p>
+                <p className="font-mono text-xs text-ct-subtext0">AI twin · grounded · free LLM optional</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
