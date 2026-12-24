@@ -133,3 +133,36 @@ adds an optional free-LLM phrasing layer:
   `LLM_FALLBACK=0` to disable Pollinations fallback.
 - Tests: `src/lib/llm.test.ts` covers input cleaning, output sanitization and
   EN/FR/AR grounded prompt construction.
+
+## 7. Network-independent voice input (implemented)
+
+The browser Web Speech API (`SpeechRecognition`) is a cloud service in Chrome
+and returns the `network` error offline — previously the mic simply stopped.
+Voice input is now recorder-first:
+
+- `src/lib/useVoiceInput.ts` — shared hook used by `InterviewMode`, `AtlasAI`
+  and `FloatingChat`. Records with `MediaRecorder` + `getUserMedia`, shows the
+  live mic RMS to the avatar, auto-stops ~1.2 s after speech ends (9 s if
+  nobody speaks, 25 s hard cap), then transcribes.
+- `src/app/api/transcribe/route.ts` — `POST /api/transcribe` sends the clip as
+  `inline_data` to Gemini (`GEMINI_TRANSCRIBE_MODEL` or `GEMINI_MODEL`,
+  default `gemini-flash-lite-latest`) with a verbatim-transcription prompt in
+  the selected interview language. Rate-limited (20/min per IP), 8 MB cap,
+  MIME allow-list, 15 s timeout. Returns `503 {reason:"unconfigured"}` when no
+  key is set so the hook falls back to browser `SpeechRecognition`.
+- No audio is written to disk or stored; the clip is sent in memory only and
+  the transcript is used for the single answer.
+- Permission, no-mic, silence and upstream failures surface in the UI voice
+  note; typing always remains available.
+
+## 8. Recruiter-conversion framing (implemented)
+
+- Interview greeting (EN/FR/AR) leads with shipped outcomes (SmartDocs AI,
+  CastiRo7ek live in 6 weeks, Spring Cloud microservices, cited RAG) and names
+  the next action.
+- Persistent CTA row under the transcript: **WhatsApp Oussama now** (prefilled
+  with the interview transcript), **CV** download, and an availability line
+  ("Open to summer internships & freelance · Tunis or remote").
+- Availability/contact answers are direct ("Yes — open now…") in EN/FR/AR; the
+  free-LLM rules ask the twin to close fit/availability answers with a short
+  WhatsApp/email call to action while staying grounded.

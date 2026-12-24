@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CornerDownLeft, ExternalLink, Mic, MicOff, ShieldCheck, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { Check, CornerDownLeft, Download, ExternalLink, Mic, MicOff, ShieldCheck, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import { WhatsappIcon } from "@/components/BrandIcons";
 import { Avatar3D } from "@/components/Avatar3D";
 import { buildInterviewAnswer, interviewStarters, spokenAnswer } from "@/lib/interview";
@@ -14,14 +14,10 @@ import { useQuest } from "@/components/QuestProvider";
 import { site } from "@/data/portfolio";
 import { isLocale, LOCALE_LABEL, type Locale } from "@/lib/i18n";
 import {
-  canRecognizeSpeech,
   canSynthesizeSpeech,
-  describeSpeechError,
-  getSpeechRecognition,
-  SPEECH_LOCALE,
   speakText,
-  type SpeechRecognitionLike,
 } from "@/lib/voice";
+import { useVoiceInput } from "@/lib/useVoiceInput";
 
 type Message = {
   id: number;
@@ -53,6 +49,7 @@ export type InterviewCopy = {
   micStopAria: string;
   sendAria: string;
   listening: string;
+  transcribing: string;
   thinking: string;
   speaking: string;
   idle: string;
@@ -65,6 +62,9 @@ export type InterviewCopy = {
   privacyNote: string;
   whatsapp: string;
   restart: string;
+  hireCta: string;
+  hireNote: string;
+  cvCta: string;
 };
 
 export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
@@ -90,12 +90,13 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     micStopAria: "Stop voice input",
     sendAria: "Send question",
     listening: "Listening… speak your question",
+    transcribing: "Transcribing your question…",
     thinking: "Virtual Oussama is preparing an answer…",
     speaking: "Speaking…",
     idle: "Ready for your question",
     close: "Close interview",
     initial:
-      "Welcome to the interview. I'm Virtual Oussama — Oussama's grounded AI twin. Pick a language, ask about projects, experience, AI agents or availability, and I'll answer with sources.",
+      "Hi, I'm Virtual Oussama — Oussama's AI twin, speaking for him. He ships production software and configures AI agents that run reliably: SmartDocs AI, CastiRo7ek (live, shipped freelance in 6 weeks), a Spring Cloud microservice platform and cited RAG pipelines. Ask me about fit for your role, or tap WhatsApp under my video to reach him today — he is open to internships and freelance work right now.",
     readAloud: "Hear answers",
     soundOn: "Voice is on",
     soundOff: "Voice is muted",
@@ -103,6 +104,9 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     privacyNote: "No recordings saved · no signup. Your question text is sent to a free LLM only to rephrase the grounded answer; microphone audio never leaves the device.",
     whatsapp: "Send transcript to Oussama on WhatsApp",
     restart: "Restart interview",
+    hireCta: "WhatsApp Oussama now",
+    hireNote: "Open to summer internships & freelance · Tunis or remote · replies fastest on WhatsApp",
+    cvCta: "Download CV (PDF)",
   },
   fr: {
     open: "Démarrer l'entretien",
@@ -126,12 +130,13 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     micStopAria: "Arrêter l'entrée vocale",
     sendAria: "Envoyer la question",
     listening: "J'écoute… posez votre question",
+    transcribing: "Transcription de votre question…",
     thinking: "Virtual Oussama prépare une réponse…",
     speaking: "Parle…",
     idle: "Prêt pour votre question",
     close: "Fermer l'entretien",
     initial:
-      "Bienvenue dans l'entretien. Je suis Virtual Oussama — le jumeau IA ancré d'Oussama. Choisissez une langue, posez des questions sur les projets, l'expérience, les agents IA ou la disponibilité, et je répondrai avec des sources.",
+      "Bienvenue dans l'entretien. Je suis Virtual Oussama — le jumeau IA qui parle pour Oussama. Il livre des logiciels en production et configure des agents IA fiables : SmartDocs AI, CastiRo7ek (en ligne, livré en freelance en 6 semaines), une plateforme microservices Spring Cloud et des pipelines RAG cités. Posez-moi vos questions sur son adéquation au poste, ou cliquez sur WhatsApp sous ma vidéo pour le joindre aujourd'hui — il est ouvert aux stages et au freelance dès maintenant.",
     readAloud: "Écouter les réponses",
     soundOn: "Voix activée",
     soundOff: "Voix coupée",
@@ -139,6 +144,9 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     privacyNote: "Aucun enregistrement conservé · sans inscription. Le texte de votre question est envoyé à un LLM gratuit uniquement pour reformuler la réponse sourcée ; l'audio du micro ne quitte jamais l'appareil.",
     whatsapp: "Envoyer la transcription à Oussama sur WhatsApp",
     restart: "Recommencer l'entretien",
+    hireCta: "WhatsApp Oussama maintenant",
+    hireNote: "Ouvert aux stages d'été et au freelance · Tunis ou à distance · le plus rapide sur WhatsApp",
+    cvCta: "Télécharger le CV (PDF)",
   },
   ar: {
     open: "ابدأ مقابلة تجريبية",
@@ -162,12 +170,13 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     micStopAria: "إيقاف الإدخال الصوتي",
     sendAria: "إرسال السؤال",
     listening: "أستمع… تحدّث بسؤالك",
+    transcribing: "جارٍ نسخ سؤالك…",
     thinking: "Virtual Oussama يجهّز الإجابة…",
     speaking: "يتحدث…",
     idle: "جاهز لسؤالك",
     close: "إغلاق المقابلة",
     initial:
-      "مرحبًا بك في المقابلة. أنا Virtual Oussama — التوأم الذكي الموثّق لأسامة. اختر اللغة واسأل عن المشاريع أو الخبرة أو وكلاء الذكاء الاصطناعي أو التوفر، وسأجيب مع المصادر.",
+      "مرحبًا، أنا Virtual Oussama — التوأم الذكي الذي يتحدث نيابة عن أسامة. يسلّم برمجيات تعمل في الإنتاج ويُعدّ وكلاء ذكاء اصطناعي موثوقين: SmartDocs AI، وCastiRo7ek (مباشر، سُلّم كعمل حر في 6 أسابيع)، ومنصة Microservices بـ Spring Cloud، وخطوط RAG مع استشهادات. اسألني عن مدى ملاءمته لوظيفتكم، أو اضغط واتساب أسفل الفيديو للوصول إليه اليوم — هو متاح للتدريب والعمل الحر الآن.",
     readAloud: "سماع الإجابات",
     soundOn: "الصوت مفعّل",
     soundOff: "الصوت مكتوم",
@@ -175,6 +184,9 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     privacyNote: "لا تُحفظ التسجيلات · بدون تسجيل. يُرسَل نص سؤالك فقط إلى نموذج ذكاء اصطناعي مجاني لإعادة صياغة الإجابة الموثّقة؛ أما صوت الميكروفون فلا يغادر جهازك أبدًا.",
     whatsapp: "أرسل النص إلى أسامة على واتساب",
     restart: "إعادة المقابلة",
+    hireCta: "راسل أسامة على واتساب الآن",
+    hireNote: "متاح للتدريب الصيفي والعمل الحر · تونس أو عن بُعد · الأسرع عبر واتساب",
+    cvCta: "تحميل السيرة الذاتية (PDF)",
   },
 };
 
@@ -232,20 +244,17 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
   const [messages, setMessages] = useState<Message[]>(() => [{ id: 0, role: "assistant", text: INTERVIEW_COPY.en.initial }]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [voiceNote, setVoiceNote] = useState("");
   const [speakingId, setSpeakingId] = useState<number | null>(null);
   const [readAloud, setReadAloud] = useState(true);
   const [consent, setConsent] = useState(false);
   const [engine, setEngine] = useState<VoiceEngine>("checking");
-  const [recognitionSupported, setRecognitionSupported] = useState(false);
   const [relayState, setRelayState] = useState<"idle" | "sending" | "sent" | "fallback">("idle");
   const [llmEngine, setLlmEngine] = useState<"checking" | "gemini" | "pollinations" | "local">("checking");
 
   const idRef = useRef(1);
+  const sendRef = useRef<(raw: string, viaVoice?: boolean) => void>(() => {});
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const stopSpeechRef = useRef<(() => void) | null>(null);
@@ -253,14 +262,28 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
   const envelopeRef = useRef<SpeechEnvelope | null>(null);
   const speechStartRef = useRef(0);
   const speechActiveRef = useRef(false);
-  const micRef = useRef<{ context: AudioContext; analyser: AnalyserNode; data: Uint8Array; stream: MediaStream } | null>(null);
-  const listeningRef = useRef(false);
   const [avatarReady, setAvatarReady] = useState(false);
   const readAloudRef = useRef(true);
   const langRef = useRef<Locale>(lang);
   const consentRef = useRef(false);
   const engineRef = useRef<VoiceEngine>("checking");
   const { award, markContacted } = useQuest();
+  const voice = useVoiceInput({
+    language: lang,
+    messages: {
+      listening: copy.listening,
+      transcribing: copy.transcribing,
+      unsupported: "Voice input is not supported in this browser. You can type your question.",
+      permission: "Microphone permission is blocked. Allow the microphone in your browser settings and try again.",
+      noMic: "No microphone was found on this device.",
+      noSpeech: "I did not catch anything. Tap the microphone and try again.",
+      failed: "I could not transcribe that. Tap the microphone and try again, or type your question.",
+    },
+    onTranscript: (text) => {
+      sendRef.current(text, true);
+    },
+    disabled: busy,
+  });
 
   useEffect(() => {
     readAloudRef.current = readAloud;
@@ -276,17 +299,20 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
   }, [engine]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setRecognitionSupported(canRecognizeSpeech());
-    if (typeof document !== "undefined") {
-      const attr = document.documentElement.lang;
-      if (isLocale(attr)) setLang(attr);
-    }
-    try {
-      setConsent(sessionStorage.getItem(CONSENT_KEY) === "1");
-    } catch {
-      // storage blocked
-    }
+    // Deferred so the initial paint is not blocked by a cascading render. If the
+    // page's <html lang> is FR/AR, the interview opens in that locale.
+    const timer = window.setTimeout(() => {
+      if (typeof document !== "undefined") {
+        const attr = document.documentElement.lang;
+        if (isLocale(attr) && attr !== langRef.current) setLang(attr);
+      }
+      try {
+        setConsent(sessionStorage.getItem(CONSENT_KEY) === "1");
+      } catch {
+        // storage blocked
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Probe the optional local VoiceStudio backend once per open.
@@ -334,8 +360,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = previousBody;
       document.documentElement.style.overflow = previousHtml;
-      recognitionRef.current?.abort();
-      recognitionRef.current = null;
+      voice.stop();
       stopSpeechRef.current?.();
       stopSpeechRef.current = null;
       audioRef.current?.pause();
@@ -343,16 +368,12 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
       analyserRef.current = null;
       speechActiveRef.current = false;
       envelopeRef.current = null;
-      listeningRef.current = false;
-      micRef.current?.stream.getTracks().forEach((track) => track.stop());
-      micRef.current?.analyser.disconnect();
-      void micRef.current?.context.close().catch(() => {});
-      micRef.current = null;
       if (objectUrlRef.current) {
         URL.revokeObjectURL(objectUrlRef.current);
         objectUrlRef.current = null;
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, onClose]);
 
   const stopAudio = useCallback(() => {
@@ -376,15 +397,6 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
     setSpeakingId(null);
   }, []);
 
-  const stopMicAnalyser = useCallback(() => {
-    const mic = micRef.current;
-    micRef.current = null;
-    if (!mic) return;
-    mic.stream.getTracks().forEach((track) => track.stop());
-    mic.analyser.disconnect();
-    void mic.context.close().catch(() => {});
-  }, []);
-
   /** Amplitude 0..1 for the 3D avatar: speaking audio first, then the interviewer's live mic. */
   const getAmplitude = useCallback((): number => {
     if (speechActiveRef.current) {
@@ -397,15 +409,8 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
       return env ? env.sample(performance.now() - speechStartRef.current) : 0;
     }
     // While the interviewer talks, the avatar's rings and mouth micro-move with their voice level.
-    if (listeningRef.current) {
-      const mic = micRef.current;
-      if (mic) {
-        mic.analyser.getByteTimeDomainData(mic.data as Uint8Array<ArrayBuffer>);
-        return rmsLevel(mic.data, true) * 0.45;
-      }
-    }
-    return 0;
-  }, []);
+    return voice.getLevel() * 0.45;
+  }, [voice]);
 
   const speak = useCallback(
     async (text: string, id: number) => {
@@ -503,7 +508,6 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
       setMessages((prev) => [...prev, { id: userId, role: "user", text: q }]);
       setInput("");
       setBusy(true);
-      setVoiceNote("");
       stopAudio();
       award("ai", 15, viaVoice ? "Asked Virtual Oussama by voice" : "Asked Virtual Oussama");
 
@@ -553,107 +557,18 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
     [busy, stopAudio, award, relayState, markContacted, speak],
   );
 
-  const stopListening = useCallback(() => {
-    recognitionRef.current?.stop();
-    recognitionRef.current = null;
-    listeningRef.current = false;
-    stopMicAnalyser();
-    setListening(false);
-  }, [stopMicAnalyser]);
+  useEffect(() => {
+    sendRef.current = send;
+  }, [send]);
 
-  const toggleListening = useCallback(() => {
-    if (listening) {
-      stopListening();
-      return;
-    }
-    const Recognition = getSpeechRecognition();
-    if (!Recognition) {
-      setVoiceNote(INTERVIEW_COPY[langRef.current].micAria + " — Chrome, Edge or Safari required.");
-      return;
-    }
-    stopAudio();
-    setVoiceNote("");
-    try {
-      const recognition = new Recognition();
-      recognition.lang = SPEECH_LOCALE[langRef.current];
-      recognition.continuous = false;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      recognition.onstart = () => {
-        listeningRef.current = true;
-        setListening(true);
-      };
-      // Optional live mic level for avatar reactivity; failure is non-fatal.
-      if (navigator.mediaDevices?.getUserMedia) {
-        void navigator.mediaDevices
-          .getUserMedia({ audio: true })
-          .then((stream) => {
-            if (!listeningRef.current) {
-              stream.getTracks().forEach((t) => t.stop());
-              return;
-            }
-            const Ctor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-            if (!Ctor) {
-              stream.getTracks().forEach((t) => t.stop());
-              return;
-            }
-            try {
-              const context = new Ctor();
-              const source = context.createMediaStreamSource(stream);
-              const analyser = context.createAnalyser();
-              analyser.fftSize = 128;
-              analyser.smoothingTimeConstant = 0.7;
-              source.connect(analyser);
-              micRef.current = { context, analyser, data: new Uint8Array(analyser.fftSize), stream };
-            } catch {
-              stream.getTracks().forEach((t) => t.stop());
-            }
-          })
-          .catch(() => {});
-      }
-      recognition.onresult = (event) => {
-        let interim = "";
-        let finalText = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const r = event.results[i];
-          const text = r[0]?.transcript ?? "";
-          if (r.isFinal) finalText += text;
-          else interim += text;
-        }
-        if (interim) setInput(interim);
-        if (finalText.trim()) {
-          setListening(false);
-          send(finalText.trim(), true);
-        }
-      };
-      recognition.onerror = (event) => {
-        listeningRef.current = false;
-        stopMicAnalyser();
-        setListening(false);
-        recognitionRef.current = null;
-        const msg = describeSpeechError(event.error);
-        if (msg) setVoiceNote(msg);
-      };
-      recognition.onend = () => {
-        recognitionRef.current = null;
-        listeningRef.current = false;
-        stopMicAnalyser();
-        setListening(false);
-      };
-      recognitionRef.current = recognition;
-      recognition.start();
-    } catch {
-      listeningRef.current = false;
-      stopMicAnalyser();
-      setListening(false);
-      setVoiceNote("Voice input could not start. Check microphone permissions and try again.");
-    }
-  }, [listening, stopListening, stopAudio, send, stopMicAnalyser]);
+  const stopListening = useCallback(() => {
+    voice.stop();
+  }, [voice]);
 
   const changeLanguage = (next: Locale) => {
     setLang(next);
     setMessages([{ id: 0, role: "assistant", text: INTERVIEW_COPY[next].initial }]);
-    setVoiceNote("");
+    voice.stop();
     idRef.current = 1;
     stopAudio();
     stopListening();
@@ -675,18 +590,20 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
     idRef.current = 1;
     setMessages([{ id: 0, role: "assistant", text: copy.initial }]);
     setInput("");
-    setVoiceNote("");
+    voice.stop();
   };
 
   if (!open) return null;
 
-  const statusText = listening
+  const statusText = voice.listening
     ? copy.listening
-    : busy
-      ? copy.thinking
-      : speakingId !== null
-        ? copy.speaking
-        : copy.idle;
+    : voice.transcribing
+      ? copy.transcribing
+      : busy
+        ? copy.thinking
+        : speakingId !== null
+          ? copy.speaking
+          : copy.idle;
 
   const engineText =
     engine === "checking"
@@ -777,10 +694,10 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
               </div>
             </div>
 
-            <div className={`interview-stage mt-4 flex flex-col items-center rounded-2xl border border-ct-surface0/70 bg-ct-base/60 px-4 py-3 ${speakingId !== null ? "is-speaking" : ""} ${listening ? "is-listening" : ""}`}>
+            <div className={`interview-stage mt-4 flex flex-col items-center rounded-2xl border border-ct-surface0/70 bg-ct-base/60 px-4 py-3 ${speakingId !== null ? "is-speaking" : ""} ${voice.listening ? "is-listening" : ""}`}>
               <div className="relative h-36 w-full max-w-[240px] sm:h-48 sm:max-w-[280px]">
                 <Avatar3D
-                  mode={listening ? "listening" : busy ? "thinking" : speakingId !== null ? "speaking" : "idle"}
+                  mode={voice.listening ? "listening" : busy ? "thinking" : speakingId !== null ? "speaking" : "idle"}
                   getAmplitude={getAmplitude}
                   onReady={() => setAvatarReady(true)}
                   className="h-full w-full"
@@ -792,7 +709,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                   </span>
                 )}
                 <span
-                  className={`absolute bottom-3 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-ct-base ${listening ? "bg-ct-red" : speakingId !== null ? "bg-ct-mauve" : "bg-ct-green"} pulse-dot`}
+                  className={`absolute bottom-3 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-ct-base ${voice.listening ? "bg-ct-red" : speakingId !== null ? "bg-ct-mauve" : "bg-ct-green"} pulse-dot`}
                   aria-hidden
                 />
               </div>
@@ -927,9 +844,33 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                 <WhatsappIcon width={12} height={12} aria-hidden /> {copy.whatsapp}
               </a>
             )}
-            {voiceNote && (
+            {/* Conversion CTA: the twin's job is to get the recruiter to Oussama. */}
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-ct-surface0/70 bg-ct-green/5 px-4 py-2" data-hire-cta="true">
+              <a
+                href={whatsappShareUrl(buildTranscript(messages))}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => {
+                  award("contact", 25, "Contacted from interview");
+                  markContacted();
+                }}
+                className="inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-ct-green px-3 py-2 text-xs font-semibold text-ct-crust transition-colors hover:bg-ct-teal"
+              >
+                <WhatsappIcon width={13} height={13} aria-hidden /> {copy.hireCta}
+              </a>
+              <a
+                href={site.cv}
+                download
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-ct-surface1 bg-ct-mantle/50 px-3 py-2 text-xs font-medium text-ct-text transition-colors hover:border-ct-mauve hover:text-ct-mauve"
+              >
+                <Download size={12} aria-hidden /> CV
+              </a>
+              <p className="w-full text-center font-mono text-[11px] leading-snug text-ct-subtext0">{copy.hireNote}</p>
+            </div>
+
+            {voice.note && (
               <p role="status" className="border-t border-ct-surface0/70 px-4 py-1.5 font-mono text-xs text-ct-peach">
-                {voiceNote}
+                {voice.note}
               </p>
             )}
 
@@ -948,22 +889,29 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                 id="interview-input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={listening ? copy.listening : copy.placeholder}
+                placeholder={voice.listening ? copy.listening : voice.transcribing ? copy.transcribing : copy.placeholder}
                 className="min-w-0 flex-1 rounded-lg border border-ct-surface1 bg-ct-base px-3 py-2.5 text-sm text-ct-text placeholder:text-ct-subtext0 focus:border-ct-mauve focus:outline-none"
               />
               <button
                 type="button"
-                onClick={toggleListening}
-                disabled={busy}
-                aria-label={listening ? copy.micStopAria : copy.micAria}
-                title={recognitionSupported ? copy.micAria : "Chrome, Edge or Safari required"}
+                onClick={() => {
+                  if (voice.listening) voice.stop();
+                  else {
+                    stopAudio();
+                    voice.toggle();
+                  }
+                }}
+                disabled={busy || voice.transcribing}
+                aria-label={voice.listening ? copy.micStopAria : copy.micAria}
+                aria-pressed={voice.listening}
+                title={voice.listening ? copy.micStopAria : copy.micAria}
                 className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border transition-colors disabled:opacity-40 ${
-                  listening
+                  voice.listening
                     ? "border-ct-red/60 bg-ct-red/15 text-ct-red"
                     : "border-ct-surface1 text-ct-subtext1 hover:border-ct-mauve hover:text-ct-mauve"
                 }`}
               >
-                {listening ? <MicOff size={16} aria-hidden /> : <Mic size={16} aria-hidden />}
+                {voice.listening ? <MicOff size={16} aria-hidden /> : <Mic size={16} aria-hidden />}
               </button>
               <button
                 type="submit"

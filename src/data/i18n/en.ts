@@ -378,7 +378,7 @@ export const enDict = {
   aiFitText: "For a {role} role, my profile scores {score}/100. Strongest evidence: {evidence} {matched}",
   aiMatched: "Matching skills: {skills}.",
   aiContact:
-    "The fastest way to reach Oussama is WhatsApp at wa.me/21655435015, email at oussamabbelgacem@gmail.com, or LinkedIn at linkedin.com/in/oussama-belgacem-6786991a6. He is based in Tunis and open to freelance projects and internship/junior roles, on-site or remote. You can also download the one-page CV from the hero section.",
+    "Yes — Oussama is open to summer internships and freelance projects right now, on-site in Tunis or remote. The fastest way to reach him is WhatsApp at wa.me/21655435015; email is oussamabbelgacem@gmail.com and LinkedIn is linkedin.com/in/oussama-belgacem-6786991a6. You can also download his one-page CV from the hero section.",
   aiNoMatch:
     "I don't have a matching fact in Oussama's portfolio for that. Try asking about SmartDocs AI, CastiRo7ek, AutoHub, skills, experience, services or availability — or email oussamabbelgacem@gmail.com directly.",
   aiProfile:

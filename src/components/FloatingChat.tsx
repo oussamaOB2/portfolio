@@ -9,15 +9,8 @@ import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/
 import { buildTranscript, relayChatToOwner, whatsappShareUrl } from "@/lib/relay";
 import { useQuest } from "@/components/QuestProvider";
 import { site } from "@/data/portfolio";
-import {
-  canRecognizeSpeech,
-  canSynthesizeSpeech,
-  describeSpeechError,
-  getSpeechRecognition,
-  recognitionLanguage,
-  speakText,
-  type SpeechRecognitionLike,
-} from "@/lib/voice";
+import { canSynthesizeSpeech, speakText } from "@/lib/voice";
+import { useVoiceInput } from "@/lib/useVoiceInput";
 
 type Message = {
   id: number;
@@ -38,26 +31,36 @@ export function FloatingChat() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [readAloud, setReadAloud] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [recognitionSupported, setRecognitionSupported] = useState(false);
   const [synthesisSupported, setSynthesisSupported] = useState(false);
-  const [voiceNote, setVoiceNote] = useState("");
   const [relayState, setRelayState] = useState<"idle" | "sending" | "sent" | "fallback">("idle");
   const [welcomeOpen, setWelcomeOpen] = useState(false);
 
   const idRef = useRef(1);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const sendRef = useRef<(raw: string, viaVoice?: boolean) => void>(() => {});
   const stopSpeechRef = useRef<(() => void) | null>(null);
   const readAloudRef = useRef(false);
   const speakRef = useRef<(text: string) => void>(() => {});
   const { award, markContacted } = useQuest();
+  const voice = useVoiceInput({
+    language: "en",
+    messages: {
+      listening: "Listening… speak your question",
+      transcribing: "Transcribing your question…",
+      unsupported: "Voice input is not supported in this browser. You can type instead.",
+      permission: "Microphone permission is blocked. Allow the microphone in your browser settings and try again.",
+      noMic: "No microphone was found on this device.",
+      noSpeech: "I did not catch anything. Tap the microphone and try again.",
+      failed: "I could not transcribe that. Tap the microphone and try again, or type instead.",
+    },
+    onTranscript: (text) => sendRef.current(text, true),
+    disabled: busy,
+  });
 
   useEffect(() => {
     // Feature detection only exists in the browser.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setRecognitionSupported(canRecognizeSpeech());
     setSynthesisSupported(canSynthesizeSpeech());
   }, []);
 
@@ -160,7 +163,6 @@ export function FloatingChat() {
   useEffect(() => {
     return () => {
       stopSpeechRef.current?.();
-      recognitionRef.current?.abort();
       if (canSynthesizeSpeech()) window.speechSynthesis.cancel();
     };
   }, []);
@@ -173,7 +175,6 @@ export function FloatingChat() {
       setMessages((m) => [...m, { id: userId, role: "user", text: q }]);
       setInput("");
       setBusy(true);
-      setVoiceNote("");
       stopSpeaking();
       award("ai", 15, viaVoice ? "Asked Virtual Oussama by voice" : "Asked Virtual Oussama");
       window.setTimeout(() => {
@@ -204,63 +205,9 @@ export function FloatingChat() {
     [busy, stopSpeaking, award, relayState, markContacted],
   );
 
-  const stopListening = useCallback(() => {
-    recognitionRef.current?.stop();
-    recognitionRef.current = null;
-    setListening(false);
-  }, []);
-
-  const toggleListening = useCallback(() => {
-    if (listening) {
-      stopListening();
-      return;
-    }
-    const Recognition = getSpeechRecognition();
-    if (!Recognition) {
-      setVoiceNote("Voice input needs Chrome, Edge or Safari. You can type instead.");
-      return;
-    }
-    stopSpeaking();
-    setVoiceNote("");
-    try {
-      const recognition = new Recognition();
-      recognition.lang = recognitionLanguage(navigator.language);
-      recognition.continuous = false;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      recognition.onstart = () => setListening(true);
-      recognition.onresult = (event) => {
-        let interim = "";
-        let finalText = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const r = event.results[i];
-          const t = r[0]?.transcript ?? "";
-          if (r.isFinal) finalText += t;
-          else interim += t;
-        }
-        if (interim) setInput(interim);
-        if (finalText.trim()) {
-          setListening(false);
-          send(finalText.trim(), true);
-        }
-      };
-      recognition.onerror = (event) => {
-        setListening(false);
-        recognitionRef.current = null;
-        const msg = describeSpeechError(event.error);
-        if (msg) setVoiceNote(msg);
-      };
-      recognition.onend = () => {
-        recognitionRef.current = null;
-        setListening(false);
-      };
-      recognitionRef.current = recognition;
-      recognition.start();
-    } catch {
-      setListening(false);
-      setVoiceNote("Voice input could not start. Check microphone permissions and try again.");
-    }
-  }, [listening, stopListening, stopSpeaking, send]);
+  useEffect(() => {
+    sendRef.current = send;
+  }, [send]);
 
   return (
     <>
@@ -525,9 +472,13 @@ export function FloatingChat() {
               <Send size={11} aria-hidden /> Send this chat to Oussama on WhatsApp
             </a>
           )}
-          {(voiceNote || listening) && (
+          {(voice.note || voice.listening || voice.transcribing) && (
             <p role="status" className="border-t border-ct-surface0/70 px-3.5 py-1.5 font-mono text-xs text-ct-peach">
-              {listening ? "Listening… speak your question" : voiceNote}
+              {voice.listening
+                ? "Listening… speak your question"
+                : voice.transcribing
+                  ? "Transcribing your question…"
+                  : voice.note}
             </p>
           )}
 
@@ -546,22 +497,29 @@ export function FloatingChat() {
               id="floating-chat-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={listening ? "Listening…" : "Ask Virtual Oussama…"}
+              placeholder={voice.listening ? "Listening…" : voice.transcribing ? "Transcribing…" : "Ask Virtual Oussama…"}
               className="min-w-0 flex-1 rounded-lg border border-ct-surface1 bg-ct-base px-2.5 py-2 text-sm text-ct-text placeholder:text-ct-subtext0 focus:border-ct-mauve focus:outline-none"
             />
             <button
               type="button"
-              onClick={toggleListening}
-              disabled={busy}
-              aria-label={listening ? "Stop voice input" : "Ask by voice"}
-              title={recognitionSupported ? "Ask by voice" : "Voice input needs Chrome, Edge or Safari"}
+              onClick={() => {
+                if (voice.listening) voice.stop();
+                else {
+                  stopSpeaking();
+                  voice.toggle();
+                }
+              }}
+              disabled={busy || voice.transcribing}
+              aria-label={voice.listening ? "Stop voice input" : "Ask by voice"}
+              aria-pressed={voice.listening}
+              title={voice.listening ? "Stop voice input" : "Ask by voice"}
               className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-colors disabled:opacity-40 ${
-                listening
+                voice.listening
                   ? "border-ct-red/60 bg-ct-red/15 text-ct-red"
                   : "border-ct-surface1 text-ct-subtext1 hover:border-ct-mauve hover:text-ct-mauve"
               }`}
             >
-              {listening ? <MicOff size={15} aria-hidden /> : <Mic size={15} aria-hidden />}
+              {voice.listening ? <MicOff size={15} aria-hidden /> : <Mic size={15} aria-hidden />}
             </button>
             <button
               type="submit"

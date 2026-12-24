@@ -8,15 +8,8 @@ import { WhatsappIcon } from "@/components/BrandIcons";
 import { answerQuestion, suggestedQuestions, type AssistantAnswer } from "@/lib/assistant";
 import { buildTranscript, relayChatToOwner, whatsappShareUrl } from "@/lib/relay";
 import { useQuest } from "@/components/QuestProvider";
-import {
-  canRecognizeSpeech,
-  canSynthesizeSpeech,
-  describeSpeechError,
-  getSpeechRecognition,
-  recognitionLanguage,
-  speakText,
-  type SpeechRecognitionLike,
-} from "@/lib/voice";
+import { canSynthesizeSpeech, speakText } from "@/lib/voice";
+import { useVoiceInput } from "@/lib/useVoiceInput";
 
 type Message = {
   id: number;
@@ -32,33 +25,40 @@ const initial: Message = {
   text: "Hi, I'm Virtual Oussama — Oussama's AI twin. I answer from Oussama's published portfolio with citations, and fall back to a local engine if the network is unavailable. Ask me about projects, stack, experience, services or availability.",
 };
 
-type VoiceStatus = "idle" | "starting" | "listening" | "denied";
-
 export function AtlasAI() {
   const [messages, setMessages] = useState<Message[]>([initial]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [readAloud, setReadAloud] = useState(false);
   const [speakingId, setSpeakingId] = useState<number | null>(null);
-  const [listening, setListening] = useState(false);
-  const [voiceStatus, setVoiceStatus] = useState<VoiceStatus>("idle");
-  const [voiceNote, setVoiceNote] = useState("");
-  const [recognitionSupported, setRecognitionSupported] = useState(false);
   const [synthesisSupported, setSynthesisSupported] = useState(false);
   const [relayState, setRelayState] = useState<"idle" | "sending" | "sent" | "fallback">("idle");
 
   const idRef = useRef(1);
   const inputRef = useRef<HTMLInputElement>(null);
-  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const sendRef = useRef<(raw: string, viaVoice?: boolean) => void>(() => {});
   const stopSpeechRef = useRef<(() => void) | null>(null);
   const readAloudRef = useRef(false);
   const speakReplyRef = useRef<(text: string, id: number) => void>(() => {});
   const { award, markContacted } = useQuest();
+  const voice = useVoiceInput({
+    language: "en",
+    messages: {
+      listening: "Listening… speak your question",
+      transcribing: "Transcribing your question…",
+      unsupported: "Voice input is not supported in this browser. You can keep typing below.",
+      permission: "Microphone permission is blocked. Allow the microphone in your browser settings and try again.",
+      noMic: "No microphone was found on this device.",
+      noSpeech: "I did not catch anything. Tap the microphone and try again.",
+      failed: "I could not transcribe that. Tap the microphone and try again, or type instead.",
+    },
+    onTranscript: (text) => sendRef.current(text, true),
+    disabled: busy,
+  });
 
   useEffect(() => {
     // Feature detection only exists in the browser.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setRecognitionSupported(canRecognizeSpeech());
     setSynthesisSupported(canSynthesizeSpeech());
   }, []);
 
@@ -100,11 +100,10 @@ export function AtlasAI() {
     return () => window.removeEventListener("focus-atlas", focus);
   }, []);
 
-  // Stop any active speech or recognition when the component unmounts.
+  // Stop any active speech when the component unmounts.
   useEffect(() => {
     return () => {
       stopSpeechRef.current?.();
-      recognitionRef.current?.abort();
       if (canSynthesizeSpeech()) window.speechSynthesis.cancel();
     };
   }, []);
@@ -117,7 +116,6 @@ export function AtlasAI() {
       setMessages((m) => [...m, { id: userId, role: "user", text: q }]);
       setInput("");
       setBusy(true);
-      setVoiceNote("");
       stopSpeaking();
       award("ai", 15, viaVoice ? "Asked Virtual Oussama by voice" : "Asked Virtual Oussama");
 
@@ -155,79 +153,9 @@ export function AtlasAI() {
     [busy, stopSpeaking, award, relayState, markContacted],
   );
 
-  const stopListening = useCallback(() => {
-    recognitionRef.current?.stop();
-    recognitionRef.current = null;
-    setListening(false);
-    setVoiceStatus("idle");
-  }, []);
-
-  const startListening = useCallback(() => {
-    if (listening) {
-      stopListening();
-      return;
-    }
-    const Recognition = getSpeechRecognition();
-    if (!Recognition) {
-      setVoiceNote("Voice input needs Chrome, Edge or Safari. You can keep typing below.");
-      return;
-    }
-    stopSpeaking();
-    setVoiceNote("");
-    try {
-      const recognition = new Recognition();
-      recognition.lang = recognitionLanguage(navigator.language);
-      recognition.continuous = false;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => {
-        setListening(true);
-        setVoiceStatus("listening");
-      };
-
-      recognition.onresult = (event) => {
-        let interim = "";
-        let finalText = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const result = event.results[i];
-          const transcript = result[0]?.transcript ?? "";
-          if (result.isFinal) finalText += transcript;
-          else interim += transcript;
-        }
-        if (interim) setInput(interim);
-        if (finalText.trim()) {
-          setListening(false);
-          setVoiceStatus("idle");
-          send(finalText.trim(), true);
-        }
-      };
-
-      recognition.onerror = (event) => {
-        const error = event.error;
-        setListening(false);
-        recognitionRef.current = null;
-        if (error === "not-allowed" || error === "service-not-allowed") setVoiceStatus("denied");
-        else setVoiceStatus("idle");
-        const message = describeSpeechError(error);
-        if (message) setVoiceNote(message);
-      };
-
-      recognition.onend = () => {
-        recognitionRef.current = null;
-        setListening(false);
-        setVoiceStatus((s) => (s === "listening" ? "idle" : s));
-      };
-
-      recognitionRef.current = recognition;
-      setVoiceStatus("starting");
-      recognition.start();
-    } catch {
-      setListening(false);
-      setVoiceStatus("idle");
-      setVoiceNote("Voice input could not start. Check microphone permissions and try again.");
-    }
-  }, [listening, stopListening, stopSpeaking, send]);
+  useEffect(() => {
+    sendRef.current = send;
+  }, [send]);
 
   const toggleReadAloud = () => {
     setReadAloud((on) => {
@@ -237,12 +165,11 @@ export function AtlasAI() {
     });
   };
 
-  const listeningHint =
-    voiceStatus === "starting"
-      ? "Requesting microphone…"
-      : voiceStatus === "listening"
-        ? "Listening… speak your question"
-        : voiceNote;
+  const listeningHint = voice.listening
+    ? "Listening… speak your question"
+    : voice.transcribing
+      ? "Transcribing your question…"
+      : voice.note;
 
   return (
     <section id="atlas" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
@@ -457,11 +384,11 @@ export function AtlasAI() {
               <Send size={12} aria-hidden /> Send this chat to Oussama on WhatsApp
             </a>
           )}
-          {(listeningHint || listening) && (
+          {(listeningHint || voice.listening || voice.transcribing) && (
             <p
               role="status"
               className={`border-t border-ct-surface0/70 px-4 py-2 font-mono text-xs ${
-                voiceStatus === "denied" || voiceNote ? "text-ct-peach" : "text-ct-mauve"
+                voice.note ? "text-ct-peach" : "text-ct-mauve"
               }`}
             >
               {listeningHint}
@@ -483,31 +410,29 @@ export function AtlasAI() {
               id="atlas-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={listening ? "Listening…" : "Ask about projects, stack, availability…"}
+              placeholder={voice.listening ? "Listening…" : voice.transcribing ? "Transcribing…" : "Ask about projects, stack, availability…"}
               className="min-w-0 flex-1 rounded-lg border border-ct-surface1 bg-ct-base px-3 py-2.5 text-sm text-ct-text placeholder:text-ct-subtext0 focus:border-ct-mauve focus:outline-none"
             />
             <button
               type="button"
-              onClick={startListening}
-              disabled={busy}
-              aria-pressed={listening}
-              aria-label={listening ? "Stop voice input" : recognitionSupported ? "Ask by voice" : "Voice input unavailable in this browser"}
-              title={
-                recognitionSupported
-                  ? listening
-                    ? "Stop listening"
-                    : "Ask by voice"
-                  : "Voice input needs Chrome, Edge or Safari — type instead"
-              }
+              onClick={() => {
+                if (voice.listening) voice.stop();
+                else {
+                  stopSpeaking();
+                  voice.toggle();
+                }
+              }}
+              disabled={busy || voice.transcribing}
+              aria-pressed={voice.listening}
+              aria-label={voice.listening ? "Stop voice input" : "Ask by voice"}
+              title={voice.listening ? "Stop listening" : "Ask by voice"}
               className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                listening
+                voice.listening
                   ? "border-ct-red/60 bg-ct-red/15 text-ct-red"
-                  : recognitionSupported
-                    ? "border-ct-surface1 text-ct-subtext1 hover:border-ct-mauve hover:text-ct-mauve"
-                    : "border-ct-surface0 text-ct-subtext0"
+                  : "border-ct-surface1 text-ct-subtext1 hover:border-ct-mauve hover:text-ct-mauve"
               }`}
             >
-              {listening ? <MicOff size={16} aria-hidden /> : <Mic size={16} aria-hidden />}
+              {voice.listening ? <MicOff size={16} aria-hidden /> : <Mic size={16} aria-hidden />}
             </button>
             <button
               type="submit"

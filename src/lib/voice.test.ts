@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  blobToBase64,
+  canRecordAudio,
   chunkForSpeech,
   describeSpeechError,
+  pickRecorderMime,
   pickVoice,
   recognitionLanguage,
   SPEECH_LOCALE,
@@ -62,5 +65,21 @@ describe("voice helpers", () => {
     expect(describeSpeechError("not-allowed")).toContain("permission");
     expect(describeSpeechError("audio-capture")).toContain("No microphone");
     expect(describeSpeechError("aborted")).toBe("");
+  });
+});
+
+describe("recorded-audio voice input helpers", () => {
+  it("tells the user recording fallback is used when browser recognition is offline", () => {
+    expect(describeSpeechError("network")).toMatch(/recording/i);
+  });
+
+  it("reports recording as unavailable in a non-browser environment", () => {
+    expect(canRecordAudio()).toBe(false);
+    expect(pickRecorderMime()).toBe("");
+  });
+
+  it("encodes an audio blob to base64 for the transcription route", async () => {
+    const blob = new Blob([new Uint8Array([1, 2, 3, 250])], { type: "audio/webm" });
+    expect(await blobToBase64(blob)).toBe("AQID+g==");
   });
 });

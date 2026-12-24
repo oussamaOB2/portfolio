@@ -313,6 +313,14 @@ async function desktopSuite(browser) {
   });
   check("interview: opens from Atlas CTA with 3D avatar canvas rendered", ivBase.canvas && ivBase.cw >= 200, JSON.stringify(ivBase));
   check("interview: avatar stage + consent + waveform + EN/FR/AR inside viewport", ivBase.stageVisible && ivBase.modalFits && ivBase.hasConsent && ivBase.hasBars && ivBase.hasLangButtons, JSON.stringify(ivBase));
+  const hireCta = await page.evaluate(() => {
+    const d = document.querySelector('[data-interview="open"]');
+    const cta = d.querySelector('[data-hire-cta="true"]');
+    const wa = cta?.querySelector('a[href^="https://wa.me/"]');
+    const cv = cta?.querySelector('a[href="/cv.pdf"]');
+    return { present: Boolean(cta), wa: Boolean(wa && /WhatsApp/.test(wa.textContent)), cv: Boolean(cv) };
+  });
+  check("interview: recruiter CTA (WhatsApp + CV) visible under avatar", hireCta.present && hireCta.wa && hireCta.cv, JSON.stringify(hireCta));
   // tap the avatar -> acknowledgement reaction
   const stageBox = await interviewStage.boundingBox();
   await page.mouse.click(stageBox.x + stageBox.width / 2, stageBox.y + stageBox.height / 2);

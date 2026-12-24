@@ -35,6 +35,44 @@ type SpeechWindow = Window & {
   webkitSpeechRecognition?: RecognitionCtor;
 };
 
+/** True when the browser can record microphone audio (MediaRecorder + getUserMedia). */
+export function canRecordAudio(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.MediaRecorder === "function" &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.mediaDevices?.getUserMedia === "function"
+  );
+}
+
+/**
+ * Records a short clip from the microphone and returns it as a base64 data
+ * string plus its MIME type, so a server route can transcribe it without the
+ * browser's cloud-only SpeechRecognition service. Resolves to null when the
+ * microphone permission is denied or recording is unsupported.
+ */
+export type RecordingResult = { audioBase64: string; mimeType: string };
+
+export function pickRecorderMime(): string {
+  if (typeof MediaRecorder === "undefined") return "";
+  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+  for (const m of candidates) {
+    if (typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported(m)) return m;
+  }
+  return "";
+}
+
+export async function blobToBase64(blob: Blob): Promise<string> {
+  const buffer = await blob.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
 /** Returns the vendor-prefixed SpeechRecognition constructor, or null when unsupported. */
 export function getSpeechRecognition(): RecognitionCtor | null {
   if (typeof window === "undefined") return null;
@@ -68,13 +106,49 @@ export function describeSpeechError(error: string | undefined): string {
     case "audio-capture":
       return "No microphone was found on this device.";
     case "network":
-      return "This browser needs a network connection for speech recognition.";
+      return "Browser speech recognition is offline — using microphone recording instead.";
     case "language-not-supported":
       return "Speech recognition does not support this language in your browser.";
     case "aborted":
       return "";
     default:
       return "Voice input stopped unexpectedly. You can still type your question.";
+  }
+}
+
+export type TranscriptionResult =
+  | { ok: true; text: string }
+  | { ok: false; reason: "unconfigured" | "no-speech" | "failed" };
+
+/**
+ * Transcribes a recorded clip through the site's server route (Gemini free
+ * tier). Returns { ok: false, reason } so callers can fall back to browser
+ * SpeechRecognition when the server has no key configured.
+ */
+export async function transcribeRecording(
+  audioBase64: string,
+  mimeType: string,
+  language: "en" | "fr" | "ar",
+  signal?: AbortSignal,
+): Promise<TranscriptionResult> {
+  try {
+    const res = await fetch("/api/transcribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ audioBase64, mimeType, language }),
+      signal,
+      cache: "no-store",
+    });
+    if (res.status === 503) return { ok: false, reason: "unconfigured" };
+    if (res.status === 422) return { ok: false, reason: "no-speech" };
+    if (!res.ok) return { ok: false, reason: "failed" };
+    const data = (await res.json()) as { ok?: boolean; text?: unknown };
+    if (data.ok && typeof data.text === "string" && data.text.trim()) {
+      return { ok: true, text: data.text.trim() };
+    }
+    return { ok: false, reason: "failed" };
+  } catch {
+    return { ok: false, reason: "failed" };
   }
 }
 

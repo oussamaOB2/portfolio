@@ -210,6 +210,13 @@ function localizedServices(lang: Locale): string {
   }
 }
 
+/** Direct, confident availability answer used by the twin to convert interest into contact. */
+const AVAILABILITY_LINE: Record<Locale, string> = {
+  en: "Yes — Oussama is open to summer internships and freelance projects right now, on-site in Tunis or remote. He turns fast: message him on WhatsApp at wa.me/21655435015 or email oussamabbelgacem@gmail.com with the role or brief, and you can download his one-page CV in this interview.",
+  fr: "Oui — Oussama est disponible dès maintenant pour un stage d'été ou une mission freelance, à Tunis ou à distance. Il répond vite : écrivez-lui sur WhatsApp au wa.me/21655435015 ou à oussamabbelgacem@gmail.com avec le poste ou le besoin, et vous pouvez télécharger son CV d'une page depuis cet entretien.",
+  ar: "نعم — أسامة متاح الآن لتدريب صيفي أو مشروع عمل حر، في تونس أو عن بُعد. تواصل معه على واتساب wa.me/21655435015 أو عبر oussamabbelgacem@gmail.com مع الوظيفة أو الملخص، ويمكنك تحميل سيرته الذاتية من صفحة واحدة من هذا اللقاء.",
+};
+
 /**
  * Interviews the grounded AI twin in English, French or Arabic and returns an
  * answer built from the same portfolio corpus, with citations preserved.
@@ -238,8 +245,9 @@ export function buildInterviewAnswer(lang: Locale, query: string): AssistantAnsw
 
   const norm = normalize(`${trimmed} ${englishQuery}`);
 
-  if (base.intent === "contact" || /\b(contact|hire|available|freelance|internship|whatsapp|email)\b/.test(norm)) {
-    return { intent: "contact", text: t(dict, "aiContact"), sources: base.sources };
+  if (base.intent === "contact" || /\b(contact|hire|available|freelance|internship|whatsapp|email|summer|stage|été|صيف|تدريب)\b/.test(norm)) {
+    const tailored = AVAILABILITY_LINE[lang];
+    return { intent: "contact", text: tailored, sources: base.sources };
   }
   if (base.intent === "profile" || /\b(who|about|bio|esprit|education|location|language)\b/.test(norm)) {
     return { intent: "profile", text: t(dict, "aiProfile"), sources: base.sources };
