@@ -108,7 +108,7 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     whatsapp: "Send transcript to Oussama on WhatsApp",
     restart: "Restart interview",
     hireCta: "WhatsApp Oussama now",
-    hireNote: "Open to summer internships & freelance · Tunis or remote · replies fastest on WhatsApp",
+    hireNote: "Open to internships & freelance · Tunis or remote · replies fastest on WhatsApp",
     cvCta: "Download CV (PDF)",
   },
   fr: {
@@ -148,7 +148,7 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     whatsapp: "Envoyer la transcription à Oussama sur WhatsApp",
     restart: "Recommencer l'entretien",
     hireCta: "WhatsApp Oussama maintenant",
-    hireNote: "Ouvert aux stages d'été et au freelance · Tunis ou à distance · le plus rapide sur WhatsApp",
+    hireNote: "Ouvert aux stages et au freelance · Tunis ou à distance · le plus rapide sur WhatsApp",
     cvCta: "Télécharger le CV (PDF)",
   },
   ar: {
@@ -188,7 +188,7 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     whatsapp: "أرسل النص إلى أسامة على واتساب",
     restart: "إعادة المقابلة",
     hireCta: "راسل أسامة على واتساب الآن",
-    hireNote: "متاح للتدريب الصيفي والعمل الحر · تونس أو عن بُعد · الأسرع عبر واتساب",
+    hireNote: "متاح للتدريب والعمل الحر · تونس أو عن بُعد · الأسرع عبر واتساب",
     cvCta: "تحميل السيرة الذاتية (PDF)",
   },
 };
@@ -550,15 +550,14 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
           }
           return next;
         });
-        setBusy(false);
-        void speak(result.text, botId);
-        // Optional free-LLM rephrasing of the same grounded facts. The local
-        // answer is already on screen and spoken; if the online reply arrives
-        // in time, swap the text and restart speech once. Any failure is silent.
-        const askedAt = performance.now();
-        void askOnline(locale, q, history).then((online) => {
+        // Optional free-LLM phrasing of the same grounded facts arrives in
+        // parallel. Only speak ONE answer: wait briefly for the LLM before
+        // starting speech so the voice never restarts mid-sentence.
+        void askOnline(locale, q, history, 2600).then((online) => {
           if (!online) {
             setLlmEngine("local");
+            setBusy(false);
+            void speak(result.text, botId);
             return;
           }
           setLlmEngine(online.engine);
@@ -569,13 +568,10 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                 : m,
             ),
           );
-          // Only re-speak if the swap happened early enough that the interviewer
-          // did not hear most of the local text.
-          if (performance.now() - askedAt < 1500) {
-            void speak(online.answer, botId);
-          }
+          setBusy(false);
+          void speak(online.answer, botId);
         });
-      }, 300);
+      }, 200);
     },
     [busy, stopAudio, award, relayState, markContacted, speak],
   );

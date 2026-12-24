@@ -369,30 +369,30 @@ export function contextualizeQuery(
 const FOLLOW_UPS: Record<DetectedLang, Partial<Record<AssistantIntent, string[]>>> = {
   en: {
     project: ["What stack did he use?", "Is Oussama available for a similar project?", "What else has he shipped?"],
-    experience: ["Which project is his strongest?", "Is he available for a summer internship?", "What stack does he use daily?"],
+    experience: ["Which project is his strongest?", "Is he available for an internship?", "What stack does he use daily?"],
     skill: ["Show me a project using it", "How does he configure AI agents?", "Is he available for freelance?"],
     contact: ["What services does he offer?", "Show me his strongest projects"],
-    fit: ["What are the gaps?", "Is he available for a summer internship?"],
+    fit: ["What are the gaps?", "Is he available for an internship?"],
     service: ["Has he shipped something similar?", "Is Oussama available for freelance?"],
     profile: ["Which projects show RAG and document AI?", "Walk me through his experience"],
     greeting: ["Tell me about Oussama in 30 seconds", "Which projects show RAG and document AI?", "Is Oussama available for freelance?"],
   },
   fr: {
     project: ["Quelle stack a-t-il utilisée ?", "Est-il disponible pour un projet similaire ?", "Qu'a-t-il livré d'autre ?"],
-    experience: ["Quel est son projet le plus fort ?", "Est-il disponible pour un stage d'été ?"],
+    experience: ["Quel est son projet le plus fort ?", "Est-il disponible pour un stage ?"],
     skill: ["Montre-moi un projet qui l'utilise", "Comment configure-t-il les agents IA ?"],
     contact: ["Quels services propose-t-il ?", "Montre-moi ses meilleurs projets"],
-    fit: ["Quelles sont ses lacunes ?", "Est-il disponible pour un stage d'été ?"],
+    fit: ["Quelles sont ses lacunes ?", "Est-il disponible pour un stage ?"],
     service: ["A-t-il livré un projet similaire ?", "Est-il disponible en freelance ?"],
     profile: ["Quels projets montrent du RAG ?", "Résume son expérience"],
     greeting: ["Présente Oussama en 30 secondes", "Quels projets montrent du RAG ?", "Est-il disponible en freelance ?"],
   },
   ar: {
     project: ["ما التقنيات التي استخدمها؟", "هل هو متاح لمشروع مشابه؟", "ما الذي سلّمه أيضًا؟"],
-    experience: ["ما أقوى مشاريعه؟", "هل هو متاح لتدريب صيفي؟"],
+    experience: ["ما أقوى مشاريعه؟", "هل هو متاح لتدريب؟"],
     skill: ["أرني مشروعًا يستخدمها", "كيف يُعدّ وكلاء الذكاء الاصطناعي؟"],
     contact: ["ما الخدمات التي يقدمها؟", "أرني أقوى مشاريعه"],
-    fit: ["ما نقاط الضعف؟", "هل هو متاح لتدريب صيفي؟"],
+    fit: ["ما نقاط الضعف؟", "هل هو متاح لتدريب؟"],
     service: ["هل سلّم مشروعًا مشابهًا؟", "هل هو متاح للعمل الحر؟"],
     profile: ["ما المشاريع التي تُظهر RAG؟", "لخّص خبرته"],
     greeting: ["عرّفني بأسامة في 30 ثانية", "ما المشاريع التي تُظهر RAG؟", "هل هو متاح للعمل الحر؟"],
@@ -492,7 +492,7 @@ export function answerQuestion(query: string, context?: AssistantContext): Assis
   if (intent === "contact") {
     return {
       intent,
-      text: "Yes — Oussama is open to summer internships and freelance projects right now, on-site in Tunis or remote. The fastest way to reach him is WhatsApp at wa.me/21655435015; email is oussamabbelgacem@gmail.com and LinkedIn is linkedin.com/in/oussama-belgacem-6786991a6. You can also download his one-page CV from this portfolio.",
+      text: "Yes — Oussama is open to internships and freelance projects right now, on-site in Tunis or remote. The fastest way to reach him is WhatsApp at wa.me/21655435015; email is oussamabbelgacem@gmail.com and LinkedIn is linkedin.com/in/oussama-belgacem-6786991a6. You can also download his one-page CV from this portfolio.",
       sources: retrieve("profile contact email available freelance internship", 2),
     };
   }

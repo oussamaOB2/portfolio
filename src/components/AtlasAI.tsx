@@ -215,7 +215,7 @@ export function AtlasAI() {
             An AI twin that answers for me
           </h2>
           <p className="type-lead mt-3">
-            Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page, runs client-side, and nothing you type leaves the browser.
+            Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page. Answers start from a local engine; your question text may be sent to a free LLM to rephrase the grounded answer, and microphone clips go only to the transcription endpoint — nothing is stored or logged.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button

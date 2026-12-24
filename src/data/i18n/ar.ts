@@ -353,7 +353,7 @@ export const arDict: Dict = {
   aiFitText: "لوظيفة {role}، يحصل ملفي على {score}/100. أقوى الأدلة: {evidence} {matched}",
   aiMatched: "المهارات المطابقة: {skills}.",
   aiContact:
-    "نعم — أسامة متاح الآن لتدريب صيفي أو مشروع عمل حر، في تونس أو عن بُعد. أسرع طريقة للوصول إليه هي واتساب على wa.me/21655435015، أو البريد oussamabbelgacem@gmail.com، أو LinkedIn على linkedin.com/in/oussama-belgacem-6786991a6. يمكنك أيضًا تحميل سيرته الذاتية من قسم البداية.",
+    "نعم — أسامة متاح الآن لتدريب أو مشروع عمل حر، في تونس أو عن بُعد. أسرع طريقة للوصول إليه هي واتساب على wa.me/21655435015، أو البريد oussamabbelgacem@gmail.com، أو LinkedIn على linkedin.com/in/oussama-belgacem-6786991a6. يمكنك أيضًا تحميل سيرته الذاتية من قسم البداية.",
   aiNoMatch:
     "ليست لدي معلومة مطابقة في معرض أسامة لذلك. جرّب أن تسأل عن SmartDocs AI أو CastiRo7ek أو AutoHub أو المهارات أو الخبرة أو الخدمات أو التوفر — أو راسل oussamabbelgacem@gmail.com مباشرة.",
   aiProfile:

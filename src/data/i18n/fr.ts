@@ -353,7 +353,7 @@ export const frDict: Dict = {
   aiFitText: "Pour un poste de {role}, mon profil obtient {score}/100. Preuves les plus fortes : {evidence} {matched}",
   aiMatched: "Compétences correspondantes : {skills}.",
   aiContact:
-    "Oui — Oussama est disponible dès maintenant pour un stage d'été ou une mission freelance, à Tunis ou à distance. Le moyen le plus rapide de le joindre est WhatsApp au wa.me/21655435015, l'email oussamabbelgacem@gmail.com ou LinkedIn linkedin.com/in/oussama-belgacem-6786991a6. Vous pouvez aussi télécharger son CV d'une page depuis la section d'accueil.",
+    "Oui — Oussama est disponible dès maintenant pour un stage ou une mission freelance, à Tunis ou à distance. Le moyen le plus rapide de le joindre est WhatsApp au wa.me/21655435015, l'email oussamabbelgacem@gmail.com ou LinkedIn linkedin.com/in/oussama-belgacem-6786991a6. Vous pouvez aussi télécharger son CV d'une page depuis la section d'accueil.",
   aiNoMatch:
     "Je n'ai pas de fait correspondant dans le portfolio d'Oussama. Essayez de demander sur SmartDocs AI, CastiRo7ek, AutoHub, ses compétences, son expérience, ses services ou sa disponibilité — ou écrivez directement à oussamabbelgacem@gmail.com.",
   aiProfile:

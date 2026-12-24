@@ -22,7 +22,7 @@ export const interviewStarters: Record<Locale, InterviewQuestion[]> = {
     { id: "smartdocs", question: "What did you build for SmartDocs AI?" },
     { id: "agents", question: "How do you configure and evaluate AI agents?" },
     { id: "experience", question: "Walk me through your experience and internships." },
-    { id: "availability", question: "Are you available for a summer internship?" },
+    { id: "availability", question: "Are you available for an internship?" },
     { id: "stack", question: "What is your strongest technical stack?" },
   ],
   fr: [
@@ -30,7 +30,7 @@ export const interviewStarters: Record<Locale, InterviewQuestion[]> = {
     { id: "smartdocs", question: "Qu'avez-vous construit pour SmartDocs AI ?" },
     { id: "agents", question: "Comment configurez-vous et évaluez-vous les agents IA ?" },
     { id: "experience", question: "Résumez votre expérience et vos stages." },
-    { id: "availability", question: "Êtes-vous disponible pour un stage d'été ?" },
+    { id: "availability", question: "Êtes-vous disponible pour un stage ?" },
     { id: "stack", question: "Quelle est votre stack technique la plus forte ?" },
   ],
   ar: [
@@ -38,7 +38,7 @@ export const interviewStarters: Record<Locale, InterviewQuestion[]> = {
     { id: "smartdocs", question: "ماذا بنيت في مشروع SmartDocs AI؟" },
     { id: "agents", question: "كيف تُعدّ وتقيّم وكلاء الذكاء الاصطناعي؟" },
     { id: "experience", question: "لخّص خبرتك وتدريباتك." },
-    { id: "availability", question: "هل أنت متاح لتدريب صيفي؟" },
+    { id: "availability", question: "هل أنت متاح لتدريب؟" },
     { id: "stack", question: "ما أقوى تقنياتك؟" },
   ],
 };
@@ -219,9 +219,9 @@ function localizedServices(lang: Locale): string {
 
 /** Direct, confident availability answer used by the twin to convert interest into contact. */
 const AVAILABILITY_LINE: Record<Locale, string> = {
-  en: "Yes — Oussama is open to summer internships and freelance projects right now, on-site in Tunis or remote. He turns fast: message him on WhatsApp at wa.me/21655435015 or email oussamabbelgacem@gmail.com with the role or brief, and you can download his one-page CV in this interview.",
-  fr: "Oui — Oussama est disponible dès maintenant pour un stage d'été ou une mission freelance, à Tunis ou à distance. Il répond vite : écrivez-lui sur WhatsApp au wa.me/21655435015 ou à oussamabbelgacem@gmail.com avec le poste ou le besoin, et vous pouvez télécharger son CV d'une page depuis cet entretien.",
-  ar: "نعم — أسامة متاح الآن لتدريب صيفي أو مشروع عمل حر، في تونس أو عن بُعد. تواصل معه على واتساب wa.me/21655435015 أو عبر oussamabbelgacem@gmail.com مع الوظيفة أو الملخص، ويمكنك تحميل سيرته الذاتية من صفحة واحدة من هذا اللقاء.",
+  en: "Yes — Oussama is open to internships and freelance projects right now, on-site in Tunis or remote. He turns fast: message him on WhatsApp at wa.me/21655435015 or email oussamabbelgacem@gmail.com with the role or brief, and you can download his one-page CV in this interview.",
+  fr: "Oui — Oussama est disponible dès maintenant pour un stage ou une mission freelance, à Tunis ou à distance. Il répond vite : écrivez-lui sur WhatsApp au wa.me/21655435015 ou à oussamabbelgacem@gmail.com avec le poste ou le besoin, et vous pouvez télécharger son CV d'une page depuis cet entretien.",
+  ar: "نعم — أسامة متاح الآن لتدريب أو مشروع عمل حر، في تونس أو عن بُعد. تواصل معه على واتساب wa.me/21655435015 أو عبر oussamabbelgacem@gmail.com مع الوظيفة أو الملخص، ويمكنك تحميل سيرته الذاتية من صفحة واحدة من هذا اللقاء.",
 };
 
 /**
