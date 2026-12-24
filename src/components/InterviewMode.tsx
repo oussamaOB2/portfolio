@@ -5,7 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check, CornerDownLeft, ExternalLink, Mic, MicOff, ShieldCheck, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import { WhatsappIcon } from "@/components/BrandIcons";
+import { Avatar3D } from "@/components/Avatar3D";
 import { buildInterviewAnswer, interviewStarters, spokenAnswer } from "@/lib/interview";
+import { createSpeechEnvelope, rmsLevel, type SpeechEnvelope } from "@/lib/lipsync";
 import { buildTranscript, relayChatToOwner, whatsappShareUrl } from "@/lib/relay";
 import { useQuest } from "@/components/QuestProvider";
 import { site } from "@/data/portfolio";
@@ -177,6 +179,46 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
 
 const CONSENT_KEY = "ob-voice-consent-v1";
 
+type AudioAnalyser = {
+  context: AudioContext;
+  analyser: AnalyserNode;
+  data: Uint8Array;
+  stop: () => void;
+};
+
+/** Creates a Web Audio chain: <audio> -> MediaElementSource -> Analyser -> speakers. */
+function attachAnalyser(audio: HTMLAudioElement): AudioAnalyser | null {
+  const Ctor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  try {
+    const context = new Ctor();
+    const source = context.createMediaElementSource(audio);
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.72;
+    const data = new Uint8Array(analyser.fftSize);
+    source.connect(analyser);
+    analyser.connect(context.destination);
+    void context.resume();
+    return {
+      context,
+      analyser,
+      data,
+      stop: () => {
+        try {
+          source.disconnect();
+          analyser.disconnect();
+        } catch {
+          // already disconnected
+        }
+        void context.close().catch(() => {});
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
 function detectLocale(): Locale {
   if (typeof document === "undefined") return "en";
   const attr = document.documentElement.lang;
@@ -205,6 +247,13 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const stopSpeechRef = useRef<(() => void) | null>(null);
+  const analyserRef = useRef<AudioAnalyser | null>(null);
+  const envelopeRef = useRef<SpeechEnvelope | null>(null);
+  const speechStartRef = useRef(0);
+  const speechActiveRef = useRef(false);
+  const micRef = useRef<{ context: AudioContext; analyser: AnalyserNode; data: Uint8Array; stream: MediaStream } | null>(null);
+  const listeningRef = useRef(false);
+  const [avatarReady, setAvatarReady] = useState(false);
   const readAloudRef = useRef(true);
   const langRef = useRef<Locale>(lang);
   const consentRef = useRef(false);
@@ -288,6 +337,15 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
       stopSpeechRef.current?.();
       stopSpeechRef.current = null;
       audioRef.current?.pause();
+      analyserRef.current?.stop();
+      analyserRef.current = null;
+      speechActiveRef.current = false;
+      envelopeRef.current = null;
+      listeningRef.current = false;
+      micRef.current?.stream.getTracks().forEach((track) => track.stop());
+      micRef.current?.analyser.disconnect();
+      void micRef.current?.context.close().catch(() => {});
+      micRef.current = null;
       if (objectUrlRef.current) {
         URL.revokeObjectURL(objectUrlRef.current);
         objectUrlRef.current = null;
@@ -304,12 +362,47 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
       audioRef.current.pause();
       audioRef.current = null;
     }
+    analyserRef.current?.stop();
+    analyserRef.current = null;
+    envelopeRef.current = null;
+    speechActiveRef.current = false;
     if (objectUrlRef.current) {
       URL.revokeObjectURL(objectUrlRef.current);
       objectUrlRef.current = null;
     }
     if (canSynthesizeSpeech()) window.speechSynthesis.cancel();
     setSpeakingId(null);
+  }, []);
+
+  const stopMicAnalyser = useCallback(() => {
+    const mic = micRef.current;
+    micRef.current = null;
+    if (!mic) return;
+    mic.stream.getTracks().forEach((track) => track.stop());
+    mic.analyser.disconnect();
+    void mic.context.close().catch(() => {});
+  }, []);
+
+  /** Amplitude 0..1 for the 3D avatar: speaking audio first, then the interviewer's live mic. */
+  const getAmplitude = useCallback((): number => {
+    if (speechActiveRef.current) {
+      const analyser = analyserRef.current;
+      if (analyser) {
+        analyser.analyser.getByteTimeDomainData(analyser.data as Uint8Array<ArrayBuffer>);
+        return rmsLevel(analyser.data, true);
+      }
+      const env = envelopeRef.current;
+      return env ? env.sample(performance.now() - speechStartRef.current) : 0;
+    }
+    // While the interviewer talks, the avatar's rings and mouth micro-move with their voice level.
+    if (listeningRef.current) {
+      const mic = micRef.current;
+      if (mic) {
+        mic.analyser.getByteTimeDomainData(mic.data as Uint8Array<ArrayBuffer>);
+        return rmsLevel(mic.data, true) * 0.45;
+      }
+    }
+    return 0;
   }, []);
 
   const speak = useCallback(
@@ -326,13 +419,23 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
           setSpeakingId(null);
           return;
         }
-        const estimated = Math.min(90_000, 1200 + clean.length * 62);
-        const timeout = window.setTimeout(() => setSpeakingId((cur) => (cur === id ? null : cur)), estimated);
+        // SpeechSynthesis output is not inspectable, so drive the 3D mouth with a deterministic envelope.
+        const envelope = createSpeechEnvelope(clean);
+        envelopeRef.current = envelope;
+        speechStartRef.current = performance.now();
+        speechActiveRef.current = true;
+        const timeout = window.setTimeout(() => {
+          speechActiveRef.current = false;
+          envelopeRef.current = null;
+          setSpeakingId((cur) => (cur === id ? null : cur));
+        }, envelope.durationMs + 150);
         stopSpeechRef.current = speakText(clean, {
           lang: locale,
           rate: locale === "ar" ? 0.98 : 1.03,
           onEnd: () => {
             window.clearTimeout(timeout);
+            speechActiveRef.current = false;
+            envelopeRef.current = null;
             setSpeakingId((cur) => (cur === id ? null : cur));
           },
         });
@@ -363,9 +466,25 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
         const url = URL.createObjectURL(blob);
         objectUrlRef.current = url;
         const audio = new Audio(url);
+        audio.crossOrigin = "anonymous";
         audioRef.current = audio;
-        audio.onended = () => setSpeakingId((cur) => (cur === id ? null : cur));
-        audio.onerror = () => speakBrowser();
+        // Real audio-reactive lip-sync: route the cloned voice through a Web Audio analyser.
+        const analyser = attachAnalyser(audio);
+        analyserRef.current = analyser;
+        speechActiveRef.current = true;
+        const endSpeech = () => {
+          speechActiveRef.current = false;
+          analyserRef.current?.stop();
+          analyserRef.current = null;
+          setSpeakingId((cur) => (cur === id ? null : cur));
+        };
+        audio.onended = endSpeech;
+        audio.onerror = () => {
+          speechActiveRef.current = false;
+          analyserRef.current?.stop();
+          analyserRef.current = null;
+          speakBrowser();
+        };
         await audio.play();
       } catch {
         speakBrowser();
@@ -418,8 +537,10 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
   const stopListening = useCallback(() => {
     recognitionRef.current?.stop();
     recognitionRef.current = null;
+    listeningRef.current = false;
+    stopMicAnalyser();
     setListening(false);
-  }, []);
+  }, [stopMicAnalyser]);
 
   const toggleListening = useCallback(() => {
     if (listening) {
@@ -439,7 +560,38 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
       recognition.continuous = false;
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
-      recognition.onstart = () => setListening(true);
+      recognition.onstart = () => {
+        listeningRef.current = true;
+        setListening(true);
+      };
+      // Optional live mic level for avatar reactivity; failure is non-fatal.
+      if (navigator.mediaDevices?.getUserMedia) {
+        void navigator.mediaDevices
+          .getUserMedia({ audio: true })
+          .then((stream) => {
+            if (!listeningRef.current) {
+              stream.getTracks().forEach((t) => t.stop());
+              return;
+            }
+            const Ctor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+            if (!Ctor) {
+              stream.getTracks().forEach((t) => t.stop());
+              return;
+            }
+            try {
+              const context = new Ctor();
+              const source = context.createMediaStreamSource(stream);
+              const analyser = context.createAnalyser();
+              analyser.fftSize = 128;
+              analyser.smoothingTimeConstant = 0.7;
+              source.connect(analyser);
+              micRef.current = { context, analyser, data: new Uint8Array(analyser.fftSize), stream };
+            } catch {
+              stream.getTracks().forEach((t) => t.stop());
+            }
+          })
+          .catch(() => {});
+      }
       recognition.onresult = (event) => {
         let interim = "";
         let finalText = "";
@@ -456,6 +608,8 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
         }
       };
       recognition.onerror = (event) => {
+        listeningRef.current = false;
+        stopMicAnalyser();
         setListening(false);
         recognitionRef.current = null;
         const msg = describeSpeechError(event.error);
@@ -463,15 +617,19 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
       };
       recognition.onend = () => {
         recognitionRef.current = null;
+        listeningRef.current = false;
+        stopMicAnalyser();
         setListening(false);
       };
       recognitionRef.current = recognition;
       recognition.start();
     } catch {
+      listeningRef.current = false;
+      stopMicAnalyser();
       setListening(false);
       setVoiceNote("Voice input could not start. Check microphone permissions and try again.");
     }
-  }, [listening, stopListening, stopAudio, send]);
+  }, [listening, stopListening, stopAudio, send, stopMicAnalyser]);
 
   const changeLanguage = (next: Locale) => {
     setLang(next);
@@ -576,9 +734,9 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
           </div>
         </header>
 
-        <div className="grid min-h-0 flex-1 gap-0 overflow-y-auto lg:grid-cols-[0.95fr_1.05fr]">
-          {/* Left: avatar stage, waveform, language, consent */}
-          <div className="border-b border-ct-surface0/70 p-4 lg:border-b-0 lg:border-r">
+        <div className="grid min-h-0 flex-1 gap-0 overflow-y-auto [overflow-anchor:none] lg:grid-cols-[0.95fr_1.05fr]">
+          {/* Left: avatar stage, waveform, language, consent. Sticky on mobile so the avatar stays visible while reading answers. */}
+          <div className="sticky top-0 z-10 border-b border-ct-surface0/70 bg-ct-base/95 p-3 backdrop-blur-sm sm:p-4 lg:static lg:border-b-0 lg:border-r lg:bg-transparent lg:backdrop-blur-none">
             <div className="flex items-center justify-between gap-2">
               <p className="section-label">{copy.language}</p>
               <div className="flex gap-1" role="group" aria-label={copy.language}>
@@ -600,24 +758,31 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
               </div>
             </div>
 
-            <div className={`interview-stage mt-4 flex flex-col items-center rounded-2xl border border-ct-surface0/70 bg-ct-base/60 px-4 py-5 ${speakingId !== null ? "is-speaking" : ""} ${listening ? "is-listening" : ""}`}>
-              <div className="relative grid h-28 w-28 place-items-center">
-                <span className="interview-ring absolute inset-0 rounded-full border border-ct-mauve/40" aria-hidden />
-                <span className="interview-ring interview-ring-2 absolute inset-0 rounded-full border border-ct-blue/35" aria-hidden />
-                <span className="relative block h-24 w-24 overflow-hidden rounded-full border-2 border-ct-mauve/60 bg-ct-mantle shadow-[0_0_36px_-8px_color-mix(in_srgb,var(--ct-mauve)_70%,transparent)]">
-                  <Image src="/avatar-chat.webp" alt="Virtual Oussama avatar" width={96} height={96} className="h-full w-full object-cover" />
-                </span>
+            <div className={`interview-stage mt-4 flex flex-col items-center rounded-2xl border border-ct-surface0/70 bg-ct-base/60 px-4 py-3 ${speakingId !== null ? "is-speaking" : ""} ${listening ? "is-listening" : ""}`}>
+              <div className="relative h-36 w-full max-w-[240px] sm:h-48 sm:max-w-[280px]">
+                <Avatar3D
+                  mode={listening ? "listening" : busy ? "thinking" : speakingId !== null ? "speaking" : "idle"}
+                  getAmplitude={getAmplitude}
+                  onReady={() => setAvatarReady(true)}
+                  className="h-full w-full"
+                />
+                {/* Static portrait until the WebGL scene is ready (no layout jump, no flash of empty stage). */}
+                {!avatarReady && (
+                  <span className="pointer-events-none absolute left-1/2 top-1/2 block h-28 w-28 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-2 border-ct-mauve/60 bg-ct-mantle">
+                    <Image src="/avatar-chat.webp" alt="" width={112} height={112} className="h-full w-full object-cover" />
+                  </span>
+                )}
                 <span
-                  className={`absolute -bottom-1 right-2 h-3 w-3 rounded-full border-2 border-ct-base ${listening ? "bg-ct-red" : speakingId !== null ? "bg-ct-mauve" : "bg-ct-green"} pulse-dot`}
+                  className={`absolute bottom-3 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-ct-base ${listening ? "bg-ct-red" : speakingId !== null ? "bg-ct-mauve" : "bg-ct-green"} pulse-dot`}
                   aria-hidden
                 />
               </div>
-              <div className="interview-wave mt-4 flex h-9 items-end gap-1" aria-hidden>
+              <div className="interview-wave mt-1 flex h-8 items-end gap-1" aria-hidden>
                 {Array.from({ length: 22 }).map((_, i) => (
                   <span key={i} className="interview-bar block w-1 rounded-full bg-gradient-to-t from-ct-blue via-ct-mauve to-ct-pink" style={{ height: `${22 + ((i * 17) % 62)}%`, animationDelay: `${(i % 7) * 70}ms` }} />
                 ))}
               </div>
-              <p role="status" className="mt-2 text-center font-mono text-[11px] text-ct-subtext1">
+              <p role="status" className="mt-1.5 text-center font-mono text-[11px] text-ct-subtext1">
                 {statusText}
               </p>
             </div>

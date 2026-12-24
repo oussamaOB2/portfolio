@@ -286,6 +286,89 @@ async function desktopSuite(browser) {
   await sleep(200);
   check("scroll lock: page scrolls after closing case study modal", (await page.evaluate(() => window.scrollY)) > yBefore);
 
+  // --- Interview with Virtual Oussama (3D avatar, lip-sync, pointer look, consent) ---
+  await page.evaluate(() => document.getElementById("atlas")?.scrollIntoView({ behavior: "instant", block: "center" }));
+  await sleep(250);
+  await clickText(page, "#atlas button", "Interview with Virtual Oussama");
+  await page.waitForSelector('[data-interview="open"]', { timeout: 4000 });
+  await page.waitForFunction(() => document.querySelector('[data-interview="open"] [data-avatar="ready"]'), { timeout: 15000 });
+  await sleep(500);
+  const interviewStage = await page.$('[data-interview="open"] .interview-stage');
+  const ivBase = await page.evaluate(() => {
+    const d = document.querySelector('[data-interview="open"]');
+    const host = d.querySelector('[data-avatar="ready"]');
+    const canvas = host?.querySelector("canvas");
+    const stage = d.querySelector(".interview-stage")?.getBoundingClientRect();
+    const card = d.querySelector(".card")?.getBoundingClientRect();
+    return {
+      canvas: Boolean(canvas),
+      cw: canvas ? Math.round(canvas.getBoundingClientRect().width) : 0,
+      stageVisible: Boolean(stage && stage.top >= 0 && stage.bottom <= innerHeight),
+      modalFits: Boolean(card && card.top >= 0 && card.bottom <= innerHeight),
+      hasConsent: Boolean(d.querySelector('input[type="checkbox"]')),
+      hasBars: (d.querySelectorAll(".interview-bar").length ?? 0) >= 18,
+      hasLangButtons: ["EN", "FR", "AR"].every((l) => Array.from(d.querySelectorAll("button")).some((b) => b.textContent.trim() === l)),
+    };
+  });
+  check("interview: opens from Atlas CTA with 3D avatar canvas rendered", ivBase.canvas && ivBase.cw >= 200, JSON.stringify(ivBase));
+  check("interview: avatar stage + consent + waveform + EN/FR/AR inside viewport", ivBase.stageVisible && ivBase.modalFits && ivBase.hasConsent && ivBase.hasBars && ivBase.hasLangButtons, JSON.stringify(ivBase));
+  // tap the avatar -> acknowledgement reaction
+  const stageBox = await interviewStage.boundingBox();
+  await page.mouse.click(stageBox.x + stageBox.width / 2, stageBox.y + stageBox.height / 2);
+  await sleep(200);
+  const reactCount = await page.evaluate(() => Number(document.querySelector('[data-interview="open"] [data-avatar="ready"]')?.dataset.react || 0));
+  check("interview: tapping the 3D avatar triggers a reaction", reactCount >= 1, `react=${reactCount}`);
+  // pointer look: move across the viewport, avatar head angle must follow
+  await page.mouse.move(30, 450);
+  await sleep(450);
+  const lookL = await page.evaluate(() => Number(document.querySelector('[data-interview="open"] [data-avatar="ready"]')?.dataset.look || 0));
+  await page.mouse.move(1410, 450);
+  await sleep(450);
+  const lookR = await page.evaluate(() => Number(document.querySelector('[data-interview="open"] [data-avatar="ready"]')?.dataset.look || 0));
+  check("interview: 3D avatar turns toward the interviewer's cursor", Math.abs(lookR - lookL) > 0.04, `${lookL.toFixed(2)} -> ${lookR.toFixed(2)}`);
+  // ask a starter: answer + lip-sync mouth amplitude while speaking
+  await page.evaluate(() => {
+    const d = document.querySelector('[data-interview="open"]');
+    Array.from(d.querySelectorAll("button")).find((b) => b.textContent.includes("Tell me about yourself"))?.click();
+  });
+  let peakMouth = 0;
+  let sawSpeaking = false;
+  for (let i = 0; i < 14; i++) {
+    await sleep(160);
+    const st = await page.evaluate(() => {
+      const d = document.querySelector('[data-interview="open"]');
+      const host = d.querySelector('[data-avatar="ready"]');
+      return {
+        mouth: Number(host?.dataset.mouth || 0),
+        speaking: Boolean(d.querySelector(".interview-stage.is-speaking")),
+        text: d.innerText,
+      };
+    });
+    peakMouth = Math.max(peakMouth, st.mouth);
+    if (st.speaking) sawSpeaking = true;
+  }
+  check("interview: starter question answered with grounded text + sources", await page.evaluate(() => {
+    const d = document.querySelector('[data-interview="open"]');
+    return /Oussama|ESPIRIT|ESPRIT|SmartDocs|engineer|ingénieur/i.test(d.innerText) && d.querySelectorAll('a[href^="/work/"], a[href="/#"]').length > 0;
+  }));
+  check("interview: 3D avatar lip-syncs while speaking", sawSpeaking && peakMouth > 0.12, `speaking=${sawSpeaking} peakMouth=${peakMouth}`);
+  // language switch resets transcript and greeting
+  await page.evaluate(() => {
+    const d = document.querySelector('[data-interview="open"]');
+    Array.from(d.querySelectorAll("button")).find((b) => b.textContent.trim() === "FR")?.click();
+  });
+  await sleep(250);
+  check("interview: FR switch shows French greeting", await page.$eval('[data-interview="open"]', (el) => /Bienvenue dans l'entretien/.test(el.innerText)));
+  await page.evaluate(() => {
+    const d = document.querySelector('[data-interview="open"]');
+    Array.from(d.querySelectorAll("button")).find((b) => b.textContent.trim() === "EN")?.click();
+  });
+  await sleep(150);
+  await page.keyboard.press("Escape");
+  await sleep(250);
+  check("interview: Escape closes dialog", !(await page.$('[data-interview="open"]')));
+  check("interview: closing releases scroll lock", await page.evaluate(() => getComputedStyle(document.body).overflow !== "hidden"));
+
   // --- Atlas section ---
   await page.evaluate(() => document.getElementById("atlas")?.scrollIntoView({ behavior: "instant", block: "center" }));
   await sleep(300);
@@ -641,6 +724,53 @@ async function mobileSuite(browser) {
   });
   check("mobile contact: WhatsApp button visible", contactOk);
 
+  // Interview with Virtual Oussama on mobile: 3D avatar visible, sticky while scrolling, reacts
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("open-interview")));
+  await page.waitForSelector('[data-interview="open"]', { timeout: 4000 });
+  await page.waitForFunction(() => document.querySelector('[data-interview="open"] [data-avatar="ready"]'), { timeout: 15000 });
+  await sleep(500);
+  const mIv = await page.evaluate(() => {
+    const d = document.querySelector('[data-interview="open"]');
+    const host = d.querySelector('[data-avatar="ready"]');
+    const canvas = host?.querySelector("canvas");
+    const stage = d.querySelector(".interview-stage")?.getBoundingClientRect();
+    return {
+      canvas: Boolean(canvas),
+      cw: canvas ? Math.round(canvas.getBoundingClientRect().width) : 0,
+      stageVisible: Boolean(stage && stage.top >= 0 && stage.bottom <= innerHeight),
+      gridScrollable: (() => { const sc = d.querySelector("div.overflow-y-auto"); return sc ? sc.scrollHeight > sc.clientHeight + 40 : false; })(),
+    };
+  });
+  check("mobile interview: 3D avatar canvas rendered + stage visible", mIv.canvas && mIv.cw >= 180 && mIv.stageVisible, JSON.stringify(mIv));
+  // ask starter, then scroll the transcript to the bottom: sticky stage must stay visible
+  await page.evaluate(() => {
+    const d = document.querySelector('[data-interview="open"]');
+    Array.from(d.querySelectorAll("button")).find((b) => b.textContent.includes("Tell me about yourself"))?.click();
+  });
+  let mPeakMouth = 0;
+  for (let i = 0; i < 12; i++) {
+    await sleep(160);
+    mPeakMouth = Math.max(mPeakMouth, await page.evaluate(() => Number(document.querySelector('[data-interview="open"] [data-avatar="ready"]')?.dataset.mouth || 0)));
+  }
+  const mAfter = await page.evaluate(() => {
+    const d = document.querySelector('[data-interview="open"]');
+    const sc = d.querySelector("div.overflow-y-auto");
+    sc.scrollTop = sc.scrollHeight;
+    const stage = d.querySelector(".interview-stage").getBoundingClientRect();
+    return { scrolled: sc.scrollTop > 40, stageVisible: stage.top >= 0 && stage.bottom <= innerHeight, mouth: Number(d.querySelector("[data-avatar='ready']")?.dataset.mouth || 0) };
+  });
+  check("mobile interview: avatar lip-syncs while speaking", mPeakMouth > 0.12, `peak=${mPeakMouth}`);
+  check("mobile interview: avatar stays visible (sticky) while transcript scrolls", mAfter.scrolled && mAfter.stageVisible, JSON.stringify(mAfter));
+  const stageM = await page.$('[data-interview="open"] .interview-stage');
+  const boxM = await stageM.boundingBox();
+  await page.touchscreen.tap(boxM.x + boxM.width / 2, boxM.y + boxM.height / 2);
+  await sleep(200);
+  check("mobile interview: tapping the avatar triggers a reaction", await page.evaluate(() => Number(document.querySelector('[data-interview="open"] [data-avatar="ready"]')?.dataset.react || 0) >= 1));
+  await page.keyboard.press("Escape");
+  await sleep(250);
+  check("mobile interview: Escape closes + scroll released", await page.evaluate(() => !document.querySelector('[data-interview="open"]') && getComputedStyle(document.body).overflow !== "hidden"));
+
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check("mobile: no horizontal overflow after full flow", overflow <= 1, `${overflow}px`);
   check("mobile: no page errors", pageErrors.length === 0, pageErrors.join(" | ").slice(0, 300));
@@ -654,7 +784,13 @@ async function main() {
   const browser = await puppeteer.launch({
     executablePath: CHROME,
     headless: true,
-    args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"],
+    args: [
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+    ],
   });
   try {
     await desktopSuite(browser);

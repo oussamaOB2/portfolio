@@ -61,3 +61,46 @@ Chosen approach for this portfolio:
 - `src/components/InterviewMount.tsx` + `button` in the Atlas section — opens the interview from the AI Twin section on the home page and case-study pages.
 - `src/app/api/tts/route.ts` — optional VoiceStudio-compatible proxy.
 - `src/app/globals.css` — avatar stage/waveform animations with reduced-motion support.
+
+## 5. Interactive 3D talking avatar (implemented)
+
+The interview stage now renders a real-time Three.js avatar built from the
+cleaned cut-out of Oussama's photo (`public/avatar-live.webp`), driven by a
+live lip-sync signal — not a static badge.
+
+- `src/components/Avatar3D.tsx` — Three.js scene: textured portrait mesh with
+  a vertex shader that drops the jaw and opens the lips with `uOpen`, eyelid
+  compression for blinks (`uBlink`), mouth-cavity overlay revealed at speech
+  peaks, glass shell, two orbiting halo rings, faceted crystals, particle ring,
+  floor glow, studio `RoomEnvironment` lighting, Catppuccin Mocha/Latte palette
+  sync. Reacts to the interviewer:
+  - **looks toward the cursor** (damped pointer tracking, head yaw/pitch),
+  - **leans in and orbits slower while listening**,
+  - **nods and flares its halo when clicked/tapped**,
+  - **micro-moves with the interviewer's microphone level** while they speak.
+- `src/lib/lipsync.ts` — envelope helpers: deterministic syllable-rate speech
+  envelope for browser SpeechSynthesis (closes the mouth on punctuation),
+  RMS analyser level for cloned-voice audio, one-pole smoothing.
+- `src/lib/lipsync.test.ts` — unit tests for the envelope, RMS and smoothing.
+- `src/components/InterviewMode.tsx` — mounts `Avatar3D`, attaches a Web Audio
+  `AnalyserNode` to the cloned-voice `<audio>` element for real lipsync, falls
+  back to the deterministic envelope for SpeechSynthesis, reads the mic level
+  while listening, keeps the stage sticky on mobile so the avatar stays visible
+  while the transcript scrolls, and exposes `data-mouth` / `data-look` /
+  `data-react` / `data-avatar="ready"` telemetry for E2E checks.
+- Performance: the scene loads only inside the lazy-loaded InterviewMode chunk
+  (not in the initial bundle), pauses when offscreen or the tab is hidden,
+  caps DPR at 2, disposes everything on close, degrades to the static cutout
+  image when WebGL is unavailable, and honours `prefers-reduced-motion`.
+
+### Talking-avatar video tools revisited
+
+The earlier evaluation still holds for *video* avatars: SadTalker/MuseTalk/
+Wav2Lip/LivePortrait need GPU and produce clips offline, and streaming them per
+answer would destroy Core Web Vitals. The chosen live approach is therefore a
+real-time WebGL avatar rig (above) using a real cut-out of Oussama's photo with
+procedural jaw/lip/eyelid deformation and pointer/voice reactivity, plus real
+audio-reactive lip-sync when the cloned voice is enabled. If a recorded video
+clip of Oussama is ever supplied, MuseTalk (MIT) is the drop-in option for
+pre-rendered intro clips; it is not needed for the live interview.
+
