@@ -97,6 +97,33 @@ describe("assistant conversation", () => {
     expect(prompt.user).toMatch(/AutoHub|Eureka|Garage/);
   });
 
+  it("answers simple identity questions in EN, FR, AR and ES", () => {
+    for (const q of [
+      "So, who is oussama",
+      "Tell me about yourself",
+      "Introduce yourself",
+      "who are you",
+      "What does he do?",
+      "Qui es-tu ?",
+      "Parle-moi de toi",
+      "Que fais-tu ?",
+      "من أنت؟",
+      "من هو أسامة؟",
+      "عرّفني بنفسك",
+      "¿Quién es Oussama?",
+    ]) {
+      const res = answerQuestion(q);
+      expect(res.intent, q).toBe("profile");
+      expect(res.text, q).not.toMatch(/don't have a matching fact|pas de fait correspondant|ليست لدي معلومة/);
+      expect(res.text, q).toMatch(/Oussama|أسامة/);
+    }
+  });
+
+  it("detects French for profile phrasing", () => {
+    expect(detectLanguage("Parle-moi de toi")).toBe("fr");
+    expect(detectLanguage("Que fais-tu ?")).toBe("fr");
+  });
+
   it("maps detected reply languages to a grounded proof locale", () => {
     expect(proofLocale("fr", "en")).toBe("fr");
     expect(proofLocale("ar", "en")).toBe("ar");

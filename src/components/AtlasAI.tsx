@@ -160,21 +160,30 @@ export function AtlasAI() {
           }
           return next;
         });
+        // The local grounded answer is shown immediately so the UI (and the
+        // follow-up chips) stay responsive. The free LLM may rephrase it,
+        // but speech starts ONCE: wait briefly for the LLM, then speak
+        // whichever answer is on screen — never restart mid-sentence.
         setBusy(false);
-        if (readAloudRef.current) speakReplyRef.current(result.text, botId);
-        if (result.intent !== "greeting" && result.intent !== "thanks" && result.intent !== "help") {
-          void askOnline("en", q, history).then((online) => {
-            if (!online) return;
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === botId
-                  ? { ...m, text: online.answer, followUps: online.followUps.length > 0 ? online.followUps : m.followUps }
-                  : m,
-              ),
-            );
-            if (readAloudRef.current) speakReplyRef.current(online.answer, botId);
-          });
+        const canEnhance = result.intent !== "greeting" && result.intent !== "thanks" && result.intent !== "help";
+        if (!canEnhance) {
+          if (readAloudRef.current) speakReplyRef.current(result.text, botId);
+          return;
         }
+        void askOnline("en", q, history, 900).then((online) => {
+          if (!online) {
+            if (readAloudRef.current) speakReplyRef.current(result.text, botId);
+            return;
+          }
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === botId
+                ? { ...m, text: online.answer, followUps: online.followUps.length > 0 ? online.followUps : m.followUps }
+                : m,
+            ),
+          );
+          if (readAloudRef.current) speakReplyRef.current(online.answer, botId);
+        });
       }, 320);
     },
     [busy, stopSpeaking, award, relayState, markContacted],
@@ -215,7 +224,7 @@ export function AtlasAI() {
             An AI twin that answers for me
           </h2>
           <p className="type-lead mt-3">
-            Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page. Answers start from a local engine; your question text may be sent to a free LLM to rephrase the grounded answer, and microphone clips go only to the transcription endpoint — nothing is stored or logged.
+            Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page. Answers start from a local engine that runs in your browser; your question text and recent turns may be sent to a free LLM to rephrase the grounded answer, and microphone clips go to the transcription endpoint (Google Gemini) — nothing is stored or logged.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button

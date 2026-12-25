@@ -212,7 +212,7 @@ export const enDict = {
   atlasLabel: "AI twin · Virtual Oussama",
   atlasHeading: "An AI twin that answers for me",
   atlasSub:
-    "Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page, runs client-side, and nothing you type leaves the browser.",
+    "Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page. Answers start from a local engine that runs in your browser; your question text and recent turns may be sent to a free LLM to rephrase the grounded answer, and microphone clips go to the transcription endpoint (Google Gemini) — nothing is stored or logged.",
   atlasFeat1Title: "BM25-style retrieval",
   atlasFeat1Desc: "Ranked passages from projects, experience, skills and FAQ",
   atlasFeat2Title: "Grounded citations",
@@ -389,7 +389,7 @@ export const enDict = {
   voicePermission: "Microphone permission is blocked. Allow the microphone in your browser settings and try again.",
   voiceNoSpeech: "I did not catch anything. Tap the microphone and try again.",
   voiceNoMic: "No microphone was found on this device.",
-  voiceNetwork: "This browser needs a network connection for speech recognition.",
+  voiceNetwork: "Browser speech recognition is offline — switch to microphone recording or type your question.",
   voiceLanguage: "Speech recognition does not support this language in your browser.",
   voiceDefault: "Voice input stopped unexpectedly. You can still type your question.",
   // Relay

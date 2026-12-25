@@ -39,6 +39,40 @@ describe("Interview with Virtual Oussama", () => {
     expect(toRetrievalQuery("ar", "هل أسامة متاح للتدريب؟")).toMatch(/internship|available/);
   });
 
+  it("routes every curated starter to a non-empty grounded answer", () => {
+    for (const lang of LOCALES) {
+      for (const starter of interviewStarters[lang]) {
+        const res = buildInterviewAnswer(lang, starter.question);
+        expect(res.text.length, `${lang}:${starter.id}`).toBeGreaterThan(80);
+        expect(res.sources.length, `${lang}:${starter.id}`).toBeGreaterThan(0);
+        expect(res.text, `${lang}:${starter.id}`).not.toMatch(/don't have a matching fact|pas de fait correspondant|ليست لدي معلومة/);
+      }
+    }
+  });
+
+  it("answers identity questions in FR and AR without a no-match fallback", () => {
+    const fr = buildInterviewAnswer("fr", "Alors, qui est Oussama ?");
+    expect(fr.intent).toBe("profile");
+    expect(fr.text).toMatch(/ingénieur logiciel/i);
+    const ar = buildInterviewAnswer("ar", "من هو أسامة؟");
+    expect(ar.intent).toBe("profile");
+    expect(ar.text).toMatch(/أسامة/);
+    expect(ar.sources.length).toBeGreaterThan(0);
+  });
+
+  it("gives a facts-only 30-second pitch in EN, FR and AR", () => {
+    const en = buildInterviewAnswer("en", "Tell me about yourself in 30 seconds.");
+    expect(en.text).toContain("SmartDocs AI");
+    expect(en.text).toContain("CastiRo7ek");
+    expect(en.text).toContain("AutoHub");
+    const fr = buildInterviewAnswer("fr", "Présentez-vous en 30 secondes.");
+    expect(fr.text).toMatch(/SmartDocs AI/);
+    expect(fr.text).toMatch(/CastiRo7ek/);
+    const ar = buildInterviewAnswer("ar", "عرّفني بنفسك في 30 ثانية.");
+    expect(ar.text).toMatch(/SmartDocs AI/);
+    expect(ar.text).toMatch(/CastiRo7ek/);
+  });
+
   it("strips citations and markdown from spoken answers", () => {
     expect(spokenAnswer("SmartDocs AI — [source](https://x) is live.")).toBe("SmartDocs AI — is live.");
   });

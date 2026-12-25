@@ -218,22 +218,30 @@ export function FloatingChat() {
           }
           return next;
         });
+        // The local grounded answer is shown immediately so the UI (and the
+        // follow-up chips) stay responsive. The free LLM may rephrase it,
+        // but speech starts ONCE: wait briefly for the LLM, then speak
+        // whichever answer is on screen — never restart mid-sentence.
         setBusy(false);
-        if (readAloudRef.current) speakRef.current(result.text);
-        // Grounded LLM phrasing with conversation context; silent fallback to the local answer.
-        if (result.intent !== "greeting" && result.intent !== "thanks" && result.intent !== "help") {
-          void askOnline("en", q, history).then((online) => {
-            if (!online) return;
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === botId
-                  ? { ...m, text: online.answer, followUps: online.followUps.length > 0 ? online.followUps : m.followUps }
-                  : m,
-              ),
-            );
-            if (readAloudRef.current) speakRef.current(online.answer);
-          });
+        const canEnhance = result.intent !== "greeting" && result.intent !== "thanks" && result.intent !== "help";
+        if (!canEnhance) {
+          if (readAloudRef.current) speakRef.current(result.text);
+          return;
         }
+        void askOnline("en", q, history, 900).then((online) => {
+          if (!online) {
+            if (readAloudRef.current) speakRef.current(result.text);
+            return;
+          }
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === botId
+                ? { ...m, text: online.answer, followUps: online.followUps.length > 0 ? online.followUps : m.followUps }
+                : m,
+            ),
+          );
+          if (readAloudRef.current) speakRef.current(online.answer);
+        });
       }, 320);
     },
     [busy, stopSpeaking, award, relayState, markContacted],

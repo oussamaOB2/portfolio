@@ -194,7 +194,7 @@ export const frDict: Dict = {
   atlasLabel: "Jumeau IA · Virtual Oussama",
   atlasHeading: "Un jumeau IA qui répond à ma place",
   atlasSub:
-    "Pas un chatbot rajouté par-dessus. Virtual Oussama indexe le même contenu que cette page et répond avec citations — le schéma de recherche utilisé dans SmartDocs AI. Il vit dans la bulle en coin sur chaque page, tourne côté client, et rien de ce que vous tapez ne quitte le navigateur.",
+    "Pas un chatbot rajouté par-dessus. Virtual Oussama indexe le même contenu que cette page et répond avec citations — le schéma de recherche utilisé dans SmartDocs AI. Il vit dans la bulle en coin sur chaque page. Les réponses partent d'un moteur local qui tourne dans votre navigateur ; le texte de votre question et les derniers échanges peuvent être envoyés à un LLM gratuit pour reformuler la réponse sourcée, et les clips micro vont au point de transcription (Google Gemini) — rien n'est stocké ni journalisé.",
   atlasFeat1Title: "Recherche type BM25",
   atlasFeat1Desc: "Passages classés depuis projets, expérience, compétences et FAQ",
   atlasFeat2Title: "Citations vérifiées",
@@ -363,7 +363,7 @@ export const frDict: Dict = {
   voicePermission: "L'accès au microphone est bloqué. Autorisez le microphone dans les réglages du navigateur puis réessayez.",
   voiceNoSpeech: "Je n'ai rien entendu. Touchez le micro et réessayez.",
   voiceNoMic: "Aucun microphone trouvé sur cet appareil.",
-  voiceNetwork: "Ce navigateur nécessite une connexion réseau pour la reconnaissance vocale.",
+  voiceNetwork: "La reconnaissance vocale du navigateur est hors ligne — utilisez l'enregistrement micro ou tapez votre question.",
   voiceLanguage: "La reconnaissance vocale ne prend pas en charge cette langue dans votre navigateur.",
   voiceDefault: "La saisie vocale s'est arrêtée de façon inattendue. Vous pouvez toujours taper votre question.",
   relayHeader: "Nouveau chat sur oussamabelgacem.vercel.app avec Virtual Oussama :",

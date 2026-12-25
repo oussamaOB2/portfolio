@@ -62,7 +62,8 @@ function normalize(s: string): string {
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9+#.\s-]/g, " ")
+    .replace(/[\u064B-\u0652\u0640]/g, "")
+    .replace(/[^\p{L}\p{N}+#.\s-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -264,6 +265,61 @@ const SKILL_SYNONYMS: Record<string, string[]> = {
   angular: ["typescript", "conference"],
 };
 
+const LOCALIZED_TERMS: Record<string, string> = {
+  // French
+  projet: "project",
+  projets: "project",
+  experience: "experience",
+  competence: "skill",
+  competences: "skill",
+  stage: "internship",
+  stages: "internship",
+  disponible: "available freelance",
+  disponibilite: "available freelance",
+  service: "service",
+  services: "service",
+  contact: "contact",
+  embauche: "hire",
+  recruter: "hire",
+  "document": "document ai rag",
+  documents: "document ai rag",
+  microservices: "microservices",
+  architecture: "architecture",
+  agent: "agent mcp evals",
+  agents: "agent mcp evals",
+  // Spanish
+  proyectos: "project",
+  proyecto: "project",
+  experiencia: "experience",
+  habilidades: "skill",
+  servicios: "service",
+  contacto: "contact",
+  // Arabic
+  مشاريع: "project",
+  مشروع: "project",
+  أعمال: "project",
+  خبرة: "experience",
+  تجربة: "experience",
+  تدريب: "internship",
+  "مهارة": "skill",
+  مهارات: "skill",
+  "تقنيات": "skill",
+  توفر: "available freelance",
+  متاح: "available freelance",
+  تواصل: "contact",
+  خدمات: "service",
+  خدمة: "service",
+  "وكلاء": "agent mcp evals",
+  "وكيل": "agent mcp evals",
+  مستندات: "document ai rag",
+  "مستند": "document ai rag",
+  "ذكاء": "ai",
+  "سيرة": "profile",
+  "نبذة": "profile",
+  "كراج": "garage autohub",
+  "سيارات": "autohub",
+};
+
 function expandTokens(query: string): string[] {
   const base = tokens(query);
   const extra: string[] = [];
@@ -271,6 +327,11 @@ function expandTokens(query: string): string[] {
   for (const [key, syns] of Object.entries(SKILL_SYNONYMS)) {
     if (norm.includes(key)) {
       for (const s of syns) extra.push(...tokens(s));
+    }
+  }
+  for (const [key, value] of Object.entries(LOCALIZED_TERMS)) {
+    if (norm.includes(normalize(key))) {
+      for (const t of tokens(value)) extra.push(t);
     }
   }
   return base.concat(extra);
@@ -292,10 +353,26 @@ const THANKS_RX =
   /^(thanks|thank you|thx|ty|merci|merci beaucoup|شكرا|شكرًا|gracias|muchas gracias)( a lot| so much| beaucoup)?$/;
 
 const HELP_RX =
-  /^(help|what can you do|what do you do|what can i ask|how can you help|que peux[- ]tu faire|qu'est[- ]ce que tu peux faire|comment peux[- ]tu aider|ماذا يمكنك أن تفعل|ماذا يمكنك ان تفعل|بماذا يمكنك المساعدة|qué puedes hacer|que puedes hacer|cómo puedes ayudar|como puedes ayudar|en qué puedes ayudar|en que puedes ayudar)$/;
+  /^(help|what can you do|what can i ask|how can you help|que peux[- ]tu faire|qu'est[- ]ce que tu peux faire|comment peux[- ]tu aider|ماذا يمكنك أن تفعل|ماذا يمكنك ان تفعل|بماذا يمكنك المساعدة|qué puedes hacer|que puedes hacer|cómo puedes ayudar|como puedes ayudar|en qué puedes ayudar|en que puedes ayudar)$/;
+
+const IDENTITY_RX_EN =
+  /(who are you|who're you|what are you|what is your name|what's your name|your name|introduce yourself|tell me about yourself|tell me who you are|who is oussama|who's oussama|who is ousama|who is osama|who is oussema|who is oussama ben belgacem|about oussama|about yourself|his background|oussama'?s background|what does oussama do|what do you do|what does he do|what does she do|what is he about)/;
+const IDENTITY_RX_FR =
+  /(qui es[- ]tu|qui êtes[- ]vous|qui etes[- ]vous|qui est oussama|qui est ousama|présente[- ]toi|presente[- ]toi|présentez[- ]vous|presentez[- ]vous|parle[- ]moi de toi|parlez[- ]moi de vous|parle[- ]moi d'?ousama|présente oussama|presente oussama|que fais[- ]tu|que faites[- ]vous|qu'?est[- ]ce que (tu|vous) fais|tu fais quoi|votre parcours|ton parcours)/;
+const IDENTITY_RX_AR =
+  /(من أنت|من انت|من هو أسامة|من هو اسامة|من هي أسامة|من هو محمد أسامة|عرّفني|عرفني|حدثني عن أسامة|حدثني عن اسامة|حدثني عن نفسك|من أسامة|تعريف بأسامة|سيرة أسامة|نبذة عن أسامة|عرّفني بنفسك|عرفني بنفسك)/;
+const IDENTITY_RX_ES =
+  /(quién eres|quien eres|quién es oussama|quien es oussama|preséntate|presentate|háblame de ti|hablame de ti|cuéntame sobre ti|cuentame sobre ti)/;
+
+const PROFILE_LINE: Record<DetectedLang, string> = {
+  en: "Mouhamed Oussama Ben Belgacem is a software engineer and computer-science engineering student at ESPRIT in Tunis, Tunisia. He builds full-stack web and mobile products (Next.js, React, Flutter), Spring Boot and .NET microservices, applied AI and RAG pipelines, and configures AI agents with MCP tools, reusable skills, guardrails and evals. He is open to internships and freelance work in Tunis or remote — ask me about his projects, stack or availability.",
+  fr: "Mouhamed Oussama Ben Belgacem est ingénieur logiciel et étudiant en cycle ingénieur informatique à l'ESPRIT à Tunis, en Tunisie. Il construit des produits web et mobiles full-stack (Next.js, React, Flutter), des microservices Spring Boot et .NET, de l'IA appliquée et des pipelines RAG, et configure des agents IA (outils MCP, skills réutilisables, garde-fous, evals). Il est ouvert aux stages et au freelance, à Tunis ou à distance — demandez-moi ses projets, sa stack ou sa disponibilité.",
+  ar: "محمد أسامة بن بلقاسم مهندس برمجيات وطالب في دورة الهندسة المعلوماتية بـ ESPRIT في تونس. يبني منتجات ويب وموبايل متكاملة (Next.js و React و Flutter)، وخدمات مصغّرة بـ Spring Boot و .NET، وذكاءً اصطناعيًا تطبيقيًا وخطوط RAG، ويُعدّ وكلاء ذكاء اصطناعي بأدوات MCP ومهارات وضوابط وتقييمات. متاح للتدريب والعمل الحر في تونس أو عن بُعد — اسألني عن مشاريعه أو تقنياته أو توفره.",
+  es: "Mouhamed Oussama Ben Belgacem es ingeniero de software y estudiante de ingeniería informática en ESPRIT, Túnez. Construye productos web y móviles full-stack (Next.js, React, Flutter), microservicios Spring Boot y .NET, IA aplicada y pipelines RAG, y configura agentes de IA (herramientas MCP, skills, guardrails, evals). Está disponible para prácticas y freelance en Túnez o en remoto — pregúntame por sus proyectos, stack o disponibilidad.",
+};
 
 const FR_MARKERS =
-  /\b(bonjour|salut|bonsoir|coucou|merci|je|vous|votre|vos|quel|quelle|quels|quelles|peux|pouvez|raconte|présente|presente|qu'est|est-ce|pourquoi|comment|compétences|projets|expérience|stage|avec|pour|sur|les|des|une|suis|avez|travaille|construit|sont|disponible|dans|aux|du|cette|ce|qui)\b/g;
+  /\b(bonjour|salut|bonsoir|coucou|merci|je|vous|votre|vos|quel|quelle|quels|quelles|peux|pouvez|raconte|présente|presente|présentez|presentez|parle|parlez|toi|moi|fais|faites|qu'est|est-ce|pourquoi|comment|compétences|projets|expérience|stage|avec|pour|sur|les|des|une|suis|avez|travaille|construit|sont|disponible|dans|aux|du|cette|ce|qui)\b/g;
 
 const ES_MARKERS =
   /\b(hola|gracias|buenos|buenas|qué|quién|cómo|cuál|cuánto|puedes|eres|habla|háblame|cuéntame|proyectos|habilidades|experiencia|disponible|sobre|por favor|dime|muéstrame|interesado|trabajo|trabaja|construido|saludos|conoce|haces|tienes|busco|contratar|contacto|su|sus|del|al|los|las|una|para|con|por|tal)\b/g;
@@ -420,13 +497,23 @@ export function detectIntent(query: string): AssistantAnswer["intent"] {
   if (GREETING_RX.test(loose)) return "greeting";
   if (THANKS_RX.test(loose)) return "thanks";
   if (HELP_RX.test(loose)) return "help";
+  const raw = query.toLowerCase();
+  if (IDENTITY_RX_EN.test(raw) || IDENTITY_RX_FR.test(raw) || IDENTITY_RX_AR.test(raw) || IDENTITY_RX_ES.test(raw)) return "profile";
   const q = normalize(query);
-  if (/\b(hire|contact|email|reach|call|available|freelance|internship|job|recruit|opportunit|whatsapp)\b/.test(q)) return "contact";
+  // Localized (FR / AR / ES) intent keywords — checked before the English patterns.
+  const hasAvailability =
+    /(available|availability|open to|hire|hiring|recruit|disponible|disponibilité|disponibilite|free-lance|freelance|embaucher|recruter|contact|joindre|whatsapp|email|e-mail|متاح|توفر|تواصل|واتساب|بريد|وظيفة|contrato|contacto)/.test(q);
+  const hasExperience = /(expérience|experience|parcours|خبرة|تجربة|تدريبات|مسار|trayectoria|companies|entreprise|société|societe|worked at|internships? and|experience and)/.test(q);
+  const hasService = /(service|services|offre|tarif|devis|prestation|خدمة|خدمات|ofrece|servicios)/.test(q);
+  const hasProject = /(projet|projets|proyecto|proyectos|مشاريع|مشروع|أعمال|realise|construit|livre|smartdocs|castiro|autohub|checkini|sitechecker|english|aml|conference)/.test(q);
+  const hasSkill = /(compétence|competence|compétences|skills?|stack|technolog|technique|technologies|framework|langages?|مهارة|مهارات|تقنيات|تكنولوجيا|habilidad|habilidades|agent|agents|mcp|evals?|guardrails?|observability|وكيل|وكلاء|تقييم|ضوابط)/.test(q);
+  if (hasExperience && !hasAvailability) return "experience";
+  if (hasAvailability) return "contact";
+  if (hasProject) return "project";
+  if (hasService) return "service";
+  if (hasSkill) return "skill";
   if (/\b(fit|match|role|profile for|good for|suitable|candidate|stack for|compare|score)\b/.test(q)) return "fit";
-  if (/\b(project|built|build|portfolio|worked on|work on|case study|smartdocs|castiro|autohub|english|checkini|sitechecker|conference|aml|disease)\b/.test(q)) return "project";
   if (/\b(experience|worked at|intern|internship|company|companies|career|legalyz|mbm|ooredoo|history|timeline)\b/.test(q)) return "experience";
-  if (/\b(agent|agents|mcp|evals?|guardrails?|observability|orchestrat|tools?)\b/.test(q)) return "skill";
-  if (/\b(skill|technolog|stack|know|language|framework|tool|expert|proficien)\b/.test(q)) return "skill";
   if (/\b(service|offer|help with|can you do|freelance service|build for me|price|pricing|cost|quote)\b/.test(q)) return "service";
   if (/\b(who|about|bio|education|study|studies|school|esprit|fst|degree|language speak|where|based|location|certif|ccna|azure|hedera)\b/.test(q)) return "profile";
   return "general";
@@ -464,6 +551,13 @@ export function answerQuestion(query: string, context?: AssistantContext): Assis
   if (intent === "greeting") return { intent, text: GREETING_LINE[detected], sources: [] };
   if (intent === "thanks") return { intent, text: THANKS_LINE[detected], sources: [] };
   if (intent === "help") return { intent, text: HELP_LINE[detected], sources: [] };
+  if (intent === "profile") {
+    return {
+      intent,
+      text: PROFILE_LINE[detected],
+      sources: retrieve("who is Oussama profile software engineer ESPRIT Tunis", 2),
+    };
+  }
   const q = normalize(query);
   const searchQuery = contextualizeQuery(query, context?.history);
 

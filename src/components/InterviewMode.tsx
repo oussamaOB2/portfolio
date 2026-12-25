@@ -68,6 +68,8 @@ export type InterviewCopy = {
   hireCta: string;
   hireNote: string;
   cvCta: string;
+  emailCta: string;
+  pitchCta: string;
 };
 
 export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
@@ -78,7 +80,7 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     language: "Interview language",
     consentTitle: "Voice-cloning consent",
     consentBody:
-      "The voice you are about to hear is a synthetic clone of Oussama's voice, generated only for this portfolio. Your microphone audio is processed by the browser speech engine and is never stored or uploaded.",
+      "The voice you are about to hear is a synthetic clone of Oussama's voice, generated only for this portfolio. When you use the microphone, your clip is sent to the free transcription endpoint (Google Gemini) to turn it into text; it is not stored. Typed questions stay on this site unless the free LLM is used to rephrase the grounded answer.",
     consentLabel: "I understand this is a synthetic voice and consent to hearing the cloned voice.",
     syntheticNote: "Synthetic voice · not a real recording · answers come from the published portfolio.",
     engineCloned: "Cloned voice (local VoiceStudio)",
@@ -104,12 +106,14 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     soundOn: "Voice is on",
     soundOff: "Voice is muted",
     noConsentWarning: "Tick the consent box to enable the cloned voice. Answers will stay in text until then.",
-    privacyNote: "No recordings saved · no signup. Your question text is sent to a free LLM only to rephrase the grounded answer; microphone audio never leaves the device.",
+    privacyNote: "No signup or stored recordings. Typed questions and recent turns are sent to a free LLM to rephrase the grounded answer; microphone clips are sent to the transcription endpoint (Google Gemini) and not stored.",
     whatsapp: "Send transcript to Oussama on WhatsApp",
     restart: "Restart interview",
     hireCta: "WhatsApp Oussama now",
     hireNote: "Open to internships & freelance · Tunis or remote · replies fastest on WhatsApp",
     cvCta: "Download CV (PDF)",
+    emailCta: "Email Oussama",
+    pitchCta: "30-second pitch",
   },
   fr: {
     open: "Démarrer l'entretien",
@@ -118,7 +122,7 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     language: "Langue de l'entretien",
     consentTitle: "Consentement au clonage vocal",
     consentBody:
-      "La voix que vous allez entendre est un clone synthétique de la voix d'Oussama, généré uniquement pour ce portfolio. L'audio de votre microphone est traité par le moteur vocal du navigateur et n'est jamais stocké ni envoyé.",
+      "La voix que vous allez entendre est un clone synthétique de la voix d'Oussama, généré uniquement pour ce portfolio. Quand vous utilisez le microphone, votre clip est envoyé au point de transcription gratuit (Google Gemini) pour être converti en texte ; il n'est pas conservé. Les questions tapées restent sur ce site, sauf si le LLM gratuit reformule la réponse sourcée.",
     consentLabel: "Je comprends qu'il s'agit d'une voix de synthèse et je consens à entendre la voix clonée.",
     syntheticNote: "Voix de synthèse · ne correspond pas à un enregistrement réel · réponses fondées sur le portfolio publié.",
     engineCloned: "Voix clonée (VoiceStudio local)",
@@ -144,12 +148,14 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     soundOn: "Voix activée",
     soundOff: "Voix coupée",
     noConsentWarning: "Cochez la case de consentement pour activer la voix clonée. Les réponses restent en texte en attendant.",
-    privacyNote: "Aucun enregistrement conservé · sans inscription. Le texte de votre question est envoyé à un LLM gratuit uniquement pour reformuler la réponse sourcée ; l'audio du micro ne quitte jamais l'appareil.",
+    privacyNote: "Sans inscription · aucun enregistrement conservé. Le texte de votre question et les derniers échanges sont envoyés à un LLM gratuit pour reformuler la réponse sourcée ; les clips micro sont envoyés au point de transcription (Google Gemini) et non conservés.",
     whatsapp: "Envoyer la transcription à Oussama sur WhatsApp",
     restart: "Recommencer l'entretien",
     hireCta: "WhatsApp Oussama maintenant",
     hireNote: "Ouvert aux stages et au freelance · Tunis ou à distance · le plus rapide sur WhatsApp",
     cvCta: "Télécharger le CV (PDF)",
+    emailCta: "Écrire à Oussama",
+    pitchCta: "Pitch en 30 secondes",
   },
   ar: {
     open: "ابدأ مقابلة تجريبية",
@@ -158,7 +164,7 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     language: "لغة المقابلة",
     consentTitle: "الموافقة على استنساخ الصوت",
     consentBody:
-      "الصوت الذي ستسمعه هو نسخة تركيبية من صوت أسامة، أُنشئت لهذا المعرض فقط. صوت الميكروفون يُعالج عبر محرك الكلام في المتصفح ولا يُخزَّن ولا يُرفع إلى أي خادم.",
+      "الصوت الذي ستسمعه هو نسخة تركيبية من صوت أسامة، أُنشئت لهذا المعرض فقط. عند استخدام الميكروفون يُرسَل المقطع إلى خدمة النسخ المجانية (Google Gemini) لتحويله إلى نص ولا يُحفظ. تبقى الأسئلة المكتوبة على هذا الموقع إلا إذا استُخدم النموذج المجاني لإعادة صياغة الإجابة الموثّقة.",
     consentLabel: "أفهم أن هذا صوت تركيبي وأوافق على سماع الصوت المستنسخ.",
     syntheticNote: "صوت تركيبي · ليس تسجيلًا حقيقيًا · الإجابات مبنية على محتوى المعرض المنشور.",
     engineCloned: "صوت مستنسخ (VoiceStudio محلي)",
@@ -184,16 +190,25 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     soundOn: "الصوت مفعّل",
     soundOff: "الصوت مكتوم",
     noConsentWarning: "فعّل مربع الموافقة لتمكين الصوت المستنسخ. تبقى الإجابات نصية حتى ذلك الحين.",
-    privacyNote: "لا تُحفظ التسجيلات · بدون تسجيل. يُرسَل نص سؤالك فقط إلى نموذج ذكاء اصطناعي مجاني لإعادة صياغة الإجابة الموثّقة؛ أما صوت الميكروفون فلا يغادر جهازك أبدًا.",
+    privacyNote: "بدون تسجيل حساب · لا تُحفظ التسجيلات. يُرسَل نص سؤالك وآخر الرسائل إلى نموذج ذكاء اصطناعي مجاني لإعادة صياغة الإجابة الموثّقة؛ أما مقاطع الميكروفون فتُرسَل إلى خدمة النسخ (Google Gemini) ولا تُحفظ.",
     whatsapp: "أرسل النص إلى أسامة على واتساب",
     restart: "إعادة المقابلة",
     hireCta: "راسل أسامة على واتساب الآن",
     hireNote: "متاح للتدريب والعمل الحر · تونس أو عن بُعد · الأسرع عبر واتساب",
     cvCta: "تحميل السيرة الذاتية (PDF)",
+    emailCta: "راسل أسامة بالبريد",
+    pitchCta: "عرض في 30 ثانية",
   },
 };
 
 const CONSENT_KEY = "ob-voice-consent-v1";
+
+/** The 30-second pitch request, phrased in the interview language. */
+const pitchQuestion: Record<Locale, string> = {
+  en: "Tell me about yourself in 30 seconds.",
+  fr: "Présentez-vous en 30 secondes.",
+  ar: "عرّفني بنفسك في 30 ثانية.",
+};
 
 type AudioAnalyser = {
   context: AudioContext;
@@ -343,7 +358,9 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
 
   useEffect(() => {
     if (open) {
-      const t = window.setTimeout(() => inputRef.current?.focus(), 80);
+      // preventScroll: focusing the input must not scroll the grid, which would
+      // slide the sticky avatar under the header on mobile.
+      const t = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 80);
       return () => window.clearTimeout(t);
     }
   }, [open]);
@@ -550,10 +567,10 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
           }
           return next;
         });
-        // Optional free-LLM phrasing of the same grounded facts arrives in
-        // parallel. Only speak ONE answer: wait briefly for the LLM before
-        // starting speech so the voice never restarts mid-sentence.
-        void askOnline(locale, q, history, 2600).then((online) => {
+        // The local grounded answer is shown immediately. The free LLM may
+        // rephrase the same facts; speech starts ONCE after the short wait,
+        // so the voice never restarts mid-sentence.
+        void askOnline(locale, q, history, 900).then((online) => {
           if (!online) {
             setLlmEngine("local");
             setBusy(false);
@@ -698,9 +715,9 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
           </div>
         </header>
 
-        <div className="grid min-h-0 flex-1 gap-0 overflow-y-auto [overflow-anchor:none] lg:grid-cols-[0.95fr_1.05fr]">
-          {/* Left: avatar stage, waveform, language, consent. Sticky on mobile so the avatar stays visible while reading answers. */}
-          <div className="sticky top-0 z-10 border-b border-ct-surface0/70 bg-ct-base/95 p-3 backdrop-blur-sm sm:p-4 lg:static lg:border-b-0 lg:border-r lg:bg-transparent lg:backdrop-blur-none">
+        <div className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden lg:grid lg:grid-cols-[0.95fr_1.05fr] lg:overflow-hidden">
+          {/* Left: avatar stage, waveform and language. Pinned on mobile so the avatar never scrolls out of reach. */}
+          <div className="z-10 shrink-0 border-b border-ct-surface0/70 bg-ct-base/95 p-3 backdrop-blur-sm sm:p-4 lg:static lg:border-b-0 lg:border-r lg:bg-transparent lg:backdrop-blur-none">
             <div className="flex items-center justify-between gap-2">
               <p className="section-label">{copy.language}</p>
               <div className="flex gap-1" role="group" aria-label={copy.language}>
@@ -723,7 +740,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
             </div>
 
             <div className={`interview-stage mt-4 flex flex-col items-center rounded-2xl border border-ct-surface0/70 bg-ct-base/60 px-4 py-3 ${speakingId !== null ? "is-speaking" : ""} ${voice.listening ? "is-listening" : ""}`}>
-              <div className="relative h-36 w-full max-w-[240px] sm:h-48 sm:max-w-[280px]">
+              <div className="relative h-32 w-full max-w-[220px] sm:h-48 sm:max-w-[280px]">
                 <Avatar3D
                   mode={voice.listening ? "listening" : busy ? "thinking" : speakingId !== null ? "speaking" : "idle"}
                   getAmplitude={getAmplitude}
@@ -751,49 +768,11 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
               </p>
             </div>
 
-            <div className="mt-3 space-y-1.5 rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 p-3">
-              <p className="flex items-center gap-1.5 font-mono text-xs text-ct-blue">
-                <Sparkles size={12} aria-hidden /> {engineText}
-              </p>
-              {engine === "browser" && (
-                <p className="text-xs leading-snug text-ct-subtext0">{copy.fallbackNote}</p>
-              )}
-              <p className="text-xs leading-snug text-ct-subtext0">{copy.syntheticNote}</p>
-              <p className="font-mono text-xs leading-snug text-ct-subtext0" data-llm-engine={llmEngine}>
-                {llmEngine === "local"
-                  ? "LLM: local grounded twin"
-                  : llmEngine === "checking"
-                    ? "LLM: local grounded twin + free-LLM phrasing"
-                    : `LLM: grounded answer phrased by ${llmEngine}`}
-              </p>
-            </div>
-
-            <div className="mt-3 rounded-xl border border-ct-green/30 bg-ct-green/5 p-3">
-              <p className="flex items-center gap-1.5 text-xs font-semibold text-ct-green">
-                <ShieldCheck size={13} aria-hidden /> {copy.consentTitle}
-              </p>
-              <p className="mt-1 text-xs leading-snug text-ct-subtext0">{copy.consentBody}</p>
-              <label className="mt-2 flex cursor-pointer items-start gap-2 text-xs text-ct-subtext1">
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(e) => toggleConsent(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[var(--ct-mauve)]"
-                />
-                <span>{copy.consentLabel}</span>
-              </label>
-              {!consent && (
-                <p role="status" className="mt-2 font-mono text-xs text-ct-yellow">
-                  {copy.noConsentWarning}
-                </p>
-              )}
-            </div>
-            <p className="mt-2 font-mono text-xs leading-snug text-ct-subtext0">{copy.privacyNote}</p>
           </div>
 
-          {/* Right: transcript */}
-          <div className="flex min-h-0 flex-col">
-            <div ref={scrollRef} className="min-h-[220px] flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
+          {/* Right: transcript + info/consent panels scroll in their own area */}
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
               {messages.map((m) => (
                 <div key={m.id} className={`flex gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                   <div className={`max-w-[88%] ${m.role === "user" ? "text-right" : ""}`}>
@@ -834,6 +813,45 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                   </div>
                 </div>
               )}
+
+            <div className="mt-3 space-y-1.5 rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 p-3">
+              <p className="flex items-center gap-1.5 font-mono text-xs text-ct-blue">
+                <Sparkles size={12} aria-hidden /> {engineText}
+              </p>
+              {engine === "browser" && (
+                <p className="text-xs leading-snug text-ct-subtext0">{copy.fallbackNote}</p>
+              )}
+              <p className="text-xs leading-snug text-ct-subtext0">{copy.syntheticNote}</p>
+              <p className="font-mono text-xs leading-snug text-ct-subtext0" data-llm-engine={llmEngine}>
+                {llmEngine === "local"
+                  ? "LLM: local grounded twin"
+                  : llmEngine === "checking"
+                    ? "LLM: local grounded twin + free-LLM phrasing"
+                    : `LLM: grounded answer phrased by ${llmEngine}`}
+              </p>
+            </div>
+
+            <div className="mt-3 rounded-xl border border-ct-green/30 bg-ct-green/5 p-3">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-ct-green">
+                <ShieldCheck size={13} aria-hidden /> {copy.consentTitle}
+              </p>
+              <p className="mt-1 text-xs leading-snug text-ct-subtext0">{copy.consentBody}</p>
+              <label className="mt-2 flex cursor-pointer items-start gap-2 text-xs text-ct-subtext1">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(e) => toggleConsent(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-[var(--ct-mauve)]"
+                />
+                <span>{copy.consentLabel}</span>
+              </label>
+              {!consent && (
+                <p role="status" className="mt-2 font-mono text-xs text-ct-yellow">
+                  {copy.noConsentWarning}
+                </p>
+              )}
+            </div>
+            <p className="mt-2 font-mono text-xs leading-snug text-ct-subtext0">{copy.privacyNote}</p>
             </div>
 
             <div className="border-t border-ct-surface0/70 px-4 py-2.5">
@@ -901,10 +919,29 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
               <a
                 href={site.cv}
                 download
+                onClick={() => award("cv", 15, "Downloaded the CV")}
                 className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-ct-surface1 bg-ct-mantle/50 px-3 py-2 text-xs font-medium text-ct-text transition-colors hover:border-ct-mauve hover:text-ct-mauve"
               >
                 <Download size={12} aria-hidden /> CV
               </a>
+              <a
+                href={`mailto:${site.email}?subject=${encodeURIComponent("Interview follow-up — oussamabelgacem.vercel.app")}&body=${encodeURIComponent(buildTranscript(messages))}`}
+                onClick={() => {
+                  award("contact", 25, "Emailed from interview");
+                  markContacted();
+                }}
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-ct-surface1 bg-ct-mantle/50 px-3 py-2 text-xs font-medium text-ct-text transition-colors hover:border-ct-mauve hover:text-ct-mauve"
+              >
+                <ExternalLink size={12} aria-hidden /> {copy.emailCta}
+              </a>
+              <button
+                type="button"
+                onClick={() => send(pitchQuestion[lang])}
+                disabled={busy}
+                className="inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-ct-mauve/50 bg-ct-mauve/10 px-3 py-2 text-xs font-semibold text-ct-mauve transition-colors hover:bg-ct-mauve/20 disabled:opacity-50"
+              >
+                <Sparkles size={12} aria-hidden /> {copy.pitchCta}
+              </button>
               <p className="w-full text-center font-mono text-[11px] leading-snug text-ct-subtext0">{copy.hireNote}</p>
             </div>
 

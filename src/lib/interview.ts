@@ -98,6 +98,18 @@ const PROJECT_KEYWORDS: Record<string, string[]> = {
 };
 
 const FR_TO_EN: Record<string, string> = {
+  "qui": "who profile",
+  "présente": "profile",
+  "presente": "profile",
+  "présentation": "profile",
+  "presentation": "profile",
+  "toi": "profile",
+  "vous": "profile",
+  "parle": "profile",
+  "fais": "profile",
+  "faites": "profile",
+  "parcours": "experience",
+  "profil": "profile",
   projet: "project",
   projets: "project",
   expérience: "experience",
@@ -142,10 +154,12 @@ const AR_TO_EN: Record<string, string> = {
 };
 
 function normalize(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+  const hasArabic = /[\u0600-\u06ff]/.test(value);
+  let out = value.toLowerCase();
+  if (!hasArabic) {
+    out = out.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+  return out
     .replace(/[^\p{L}\p{N}+#.\s-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -206,6 +220,19 @@ function localizedSkills(lang: Locale): string {
   }
 }
 
+function localizedAgents(lang: Locale): string {
+  switch (lang) {
+    case "fr":
+      return "Oussama configure et opère des agents IA de bout en bout : skills réutilisables, règles de dépôt (AGENTS.md), rôles de sous-agents et routage de modèles par rôle, permissions d'outils, portes d'approbation, repli déterministe et harnais d'évaluation/régression. Il a construit le jumeau IA de ce portfolio (recherche BM25, citations, voix entrante/sortante, suite E2E) et le pipeline RAG SmartDocs AI avec replis hors ligne ; côté client, il câble aussi des serveurs MCP, des garde-fous, du tracing et des budgets coût/latence.";
+    case "ar":
+      return "يُعدّ أسامة وكلاء ذكاء اصطناعي ويشغّلهم من البداية إلى النهاية: مهارات قابلة لإعادة الاستخدام، قواعد المستودع (AGENTS.md)، أدوار الوكلاء الفرعيين وتوجيه النماذج لكل دور، صلاحيات الأدوات، بوابات الموافقة، رجوع حتمي، ومجموعات تقييم/انحدار. بنى التوأم الذكي لهذا المعرض (استرجاع BM25، اقتباسات، صوت إدخالًا وإخراجًا، مجموعة E2E) وخط RAG في SmartDocs AI مع بدائل دون إنترنت؛ وللعملاء يربط خوادم MCP وضوابط أمان وتتبعًا وميزانيات تكلفة/زمن استجابة.";
+    default:
+      return "Oussama configures and operates AI agents end to end: reusable skills, repository rules (AGENTS.md), subagent roles and per-role model routing, tool permissions, approval gates, deterministic fallbacks and eval/regression harnesses. He built this portfolio's grounded AI twin (BM25 retrieval, citations, voice in and out, E2E suite) and SmartDocs AI's RAG pipeline with offline fallbacks; for client work he also wires MCP servers, guardrails, tracing and cost/latency budgets.";
+  }
+}
+
+const AGENT_MARKERS = /(agent|agents|mcp|evals?|guardrails?|observability|orchestrat|وكلاء|وكيل|تقييم|ضوابط|أدوات|agent|agents|routage|garde-fous|observabilité)/;
+
 function localizedServices(lang: Locale): string {
   switch (lang) {
     case "fr":
@@ -216,6 +243,15 @@ function localizedServices(lang: Locale): string {
       return "Services: product engineering (web/mobile), microservices and APIs (Spring Boot, .NET, FastAPI), applied AI and RAG, AI agent configuration and operations (MCP, skills, guardrails, evals, observability), and QA automation plus SEO and security audits.";
   }
 }
+
+/** 30-second spoken pitch. Facts only — everything below is stated in the portfolio. */
+const PITCH_LINE: Record<Locale, string> = {
+  en: "I'm Mouhamed Oussama Ben Belgacem, a software engineer and computer-science engineering student at ESPRIT in Tunis. I build full-stack products, microservices and applied AI: SmartDocs AI at Legalyz, a six-layer document-intelligence platform with cited RAG Q&A and OCR fallback; CastiRo7ek, a live casting platform shipped freelance with a Flutter app, an ASP.NET Core .NET 10 and PostgreSQL API and Next.js portals; and AutoHub, a Spring Boot 3.5 and Spring Cloud 2025 marketplace including a dedicated Garage microservice. I also configure AI agents — MCP tools, reusable skills, guardrails, evals and observability — and automate QA with Playwright, Selenium and Postman. I'm open to internships and freelance work in Tunis or remote; WhatsApp at wa.me/21655435015 is the fastest way to reach me.",
+  fr: "Je suis Mouhamed Oussama Ben Belgacem, ingénieur logiciel et étudiant en cycle ingénieur informatique à l'ESPRIT à Tunis. Je construis des produits full-stack, des microservices et de l'IA appliquée : SmartDocs AI chez Legalyz, une plateforme d'intelligence documentaire à six couches avec questions-réponses RAG citées et OCR de secours ; CastiRo7ek, une plateforme de casting en production livrée en freelance avec une application Flutter, une API ASP.NET Core .NET 10 + PostgreSQL et des portails Next.js ; et AutoHub, une place de marché Spring Boot 3.5 et Spring Cloud 2025 incluant un microservice Garage dédié. Je configure aussi des agents IA — outils MCP, skills réutilisables, garde-fous, evals et observabilité — et j'automatise la QA avec Playwright, Selenium et Postman. Je suis ouvert aux stages et au freelance, à Tunis ou à distance ; WhatsApp au wa.me/21655435015 est le moyen le plus rapide de me joindre.",
+  ar: "أنا محمد أسامة بن بلقاسم، مهندس برمجيات وطالب في دورة الهندسة المعلوماتية بـ ESPRIT في تونس. أبني منتجات متكاملة وخدمات مصغّرة وذكاءً اصطناعيًا تطبيقيًا: SmartDocs AI في Legalyz، منصة ذكاء مستندات من ست طبقات مع أسئلة وأجوبة RAG موثّقة و OCR احتياطي؛ CastiRo7ek، منصة كاستينغ مباشرة سُلّمت كعمل حر بتطبيق Flutter وواجهة ASP.NET Core .NET 10 مع PostgreSQL وبوابات Next.js؛ و AutoHub، سوق سيارات على Spring Boot 3.5 و Spring Cloud 2025 تتضمن خدمة Garage مصغّرة مخصصة. كما أُعدّ وكلاء ذكاء اصطناعي — أدوات MCP ومهارات قابلة لإعادة الاستخدام وضوابط وتقييمات ومراقبة — وأتمتة QA بـ Playwright و Selenium و Postman. أنا متاح للتدريب والعمل الحر في تونس أو عن بُعد؛ واتساب على wa.me/21655435015 هو أسرع طريقة للوصول إليّ.",
+};
+
+const PITCH_RX = /(30\s*(s|sec|secs|second|seconds|ثانية|ثوان)|pitch|présentez[- ]vous en|presentez[- ]vous en|présente[- ]toi en|presente[- ]toi en|عرّفني بنفسك في|عرفني بنفسك في|introduzca en|preséntate en)/i;
 
 /** Direct, confident availability answer used by the twin to convert interest into contact. */
 const AVAILABILITY_LINE: Record<Locale, string> = {
@@ -236,13 +272,41 @@ export function buildInterviewAnswer(lang: Locale, query: string, context?: Assi
   }
 
   const enriched = contextualizeQuery(trimmed, context?.history);
+  if (PITCH_RX.test(trimmed)) {
+    // Cite the three projects named in the pitch so recruiters can open them.
+    const cited = ["smartdocs-ai", "castiro7ek", "autohub"]
+      .map((slug) => retrieve(`${slug === "smartdocs-ai" ? "SmartDocs AI document intelligence" : slug === "castiro7ek" ? "CastiRo7ek casting platform" : "AutoHub microservices garage"}`, 1)[0])
+      .filter((x): x is CitedSource => Boolean(x))
+      .map((x, i) => {
+        const slug = ["smartdocs-ai", "castiro7ek", "autohub"][i];
+        const project = projects.find((p) => p.slug === slug);
+        return project ? { ...x, anchor: `/work/${project.slug}`, title: project.title, id: `project-${project.slug}`, kind: "project" as const } : x;
+      });
+    return {
+      intent: "profile",
+      text: PITCH_LINE[lang],
+      sources: cited.length > 0 ? cited : retrieve("profile SmartDocs CastiRo7ek AutoHub AI agents", 3),
+    };
+  }
   const englishQuery = toRetrievalQuery(lang, enriched);
+  // Identity questions (who are you / qui es-tu / من أنت / quién eres / 30-second pitch)
+  // must be recognised on the original text: retrieval localization rewrites them.
+  const identity = answerQuestion(trimmed);
+  if (identity.intent === "profile") {
+    if (lang === "en") return identity;
+    const dict = getDict(lang);
+    return { intent: "profile", text: t(dict, "aiProfile"), sources: identity.sources };
+  }
   const base = answerQuestion(englishQuery);
-  if (lang === "en") return base;
-
   const dict = getDict(lang);
-  const projectSlug = matchProject(`${enriched} ${englishQuery}`, base);
+  const norm = normalize(`${enriched} ${englishQuery}`);
 
+  // Project match: only when the question is actually about a project, so
+  // unrelated questions (stack, experience, availability) are not hijacked.
+  const explicitProject = Object.entries(PROJECT_KEYWORDS).find(([, words]) =>
+    words.some((w) => norm.includes(normalize(w))),
+  )?.[0];
+  const projectSlug = explicitProject ?? (base.intent === "project" ? matchProject(norm, base) : null);
   if (projectSlug && PROJECT_LINES[projectSlug]) {
     return {
       intent: "project",
@@ -251,15 +315,6 @@ export function buildInterviewAnswer(lang: Locale, query: string, context?: Assi
     };
   }
 
-  const norm = normalize(`${enriched} ${englishQuery}`);
-
-  if (base.intent === "contact" || /\b(contact|hire|available|freelance|internship|whatsapp|email|summer|stage|été|صيف|تدريب)\b/.test(norm)) {
-    const tailored = AVAILABILITY_LINE[lang];
-    return { intent: "contact", text: tailored, sources: base.sources };
-  }
-  if (base.intent === "profile" || /\b(who|about|bio|esprit|education|location|language)\b/.test(norm)) {
-    return { intent: "profile", text: t(dict, "aiProfile"), sources: base.sources };
-  }
   if (base.intent === "fit" && base.fit) {
     const matched = base.fit.matched.length > 0 ? t(dict, "aiMatched", { skills: base.fit.matched.join(", ") }) : "";
     return {
@@ -274,14 +329,24 @@ export function buildInterviewAnswer(lang: Locale, query: string, context?: Assi
       sources: base.sources,
     };
   }
-  if (base.intent === "experience" || /\b(experience|internship|company|career|legallyz|mbm|ooredoo)\b/.test(norm)) {
+  if (base.intent === "profile") {
+    return { intent: "profile", text: t(dict, "aiProfile"), sources: base.sources };
+  }
+  if (base.intent === "experience") {
     return { intent: "experience", text: localizedExperience(lang), sources: base.sources };
   }
-  if (/\b(skill|skills|stack|tech|technolog|framework|language)\b/.test(norm)) {
+  if (base.intent === "skill") {
+    if (AGENT_MARKERS.test(norm)) return { intent: "skill", text: localizedAgents(lang), sources: base.sources };
     return { intent: "skill", text: localizedSkills(lang), sources: base.sources };
   }
-  if (base.intent === "service" || /\b(service|services|offer|quote|pricing)\b/.test(norm)) {
+  if (base.intent === "service") {
     return { intent: "service", text: localizedServices(lang), sources: base.sources };
+  }
+  if (base.intent === "contact") {
+    return { intent: "contact", text: AVAILABILITY_LINE[lang], sources: base.sources };
+  }
+  if (/(esprit|formation|education|études|etudes|diplôme|diplome|école|ecole|دراسة|تعليم|شهادة|ubicación|location|langues?|languages?|لغات)/.test(norm)) {
+    return { intent: "profile", text: t(dict, "aiProfile"), sources: base.sources };
   }
   if (base.sources.length === 0) {
     return { intent: "general", text: t(dict, "aiNoMatch"), sources: [] };
