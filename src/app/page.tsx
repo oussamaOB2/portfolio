@@ -6,6 +6,7 @@ import { SceneMount } from "@/components/SceneMount";
 import { ScrollMotion } from "@/components/ScrollMotion";
 import { ScrollUI } from "@/components/ScrollUI";
 import { Hero } from "@/components/Hero";
+import { CinematicStory } from "@/components/CinematicStory";
 import { Experience } from "@/components/Experience";
 import { Skills } from "@/components/Skills";
 
@@ -243,6 +244,7 @@ export default function Home() {
       <Nav />
       <main id="main" className="relative z-10">
         <Hero />
+        <CinematicStory />
         <About />
         <Work />
         <AtlasAI />

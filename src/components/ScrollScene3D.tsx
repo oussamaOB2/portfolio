@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { storyState } from "@/lib/story";
 
 type Palette = {
   mauve: number;
@@ -49,6 +50,12 @@ const SHAPE_ORDER = ["icosa", "octa", "knot", "dodeca", "box", "cone", "torus", 
 // Ring silhouettes per section: the two orbiting circles change shape too
 type RingShape = "circle" | "triangle" | "square" | "hexagon" | "pentagon" | "octagon";
 const RING_SHAPES: RingShape[] = ["circle", "triangle", "square", "hexagon", "pentagon", "octagon", "triangle", "square", "hexagon", "circle"];
+// Story-scene overrides while the CinematicStory section is on screen: the
+// object sits right of the captions, changes shape per scene and scales.
+const STORY_SHAPES = ["icosa", "knot", "dodeca", "cone", "star"] as const;
+const STORY_RINGS: RingShape[] = ["circle", "hexagon", "triangle", "octagon", "pentagon"];
+const STORY_X = [1.85, 1.6, 1.95, 1.7, 1.55];
+const STORY_SCALES = [1.06, 0.9, 1.0, 0.94, 0.86];
 
 export default function ScrollScene3D() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -447,9 +454,12 @@ export default function ScrollScene3D() {
       const idle = now - scrollState.lastScroll > 2500;
       const energy = idle ? 0.25 : 1;
 
+      const storyActive = storyState.active;
+      const story = storyState.value;
+      const storyScene = Math.min(STORY_SHAPES.length - 1, Math.floor(story * STORY_SHAPES.length));
       const idx = scrollState.sectionIndex;
-      const targetX = X_OFFSETS[idx] ?? 0;
-      const targetScale = SCALES[idx] ?? 1;
+      const targetX = storyActive ? (STORY_X[storyScene] ?? 1.7) : (X_OFFSETS[idx] ?? 0);
+      const targetScale = storyActive ? (STORY_SCALES[storyScene] ?? 1) : (SCALES[idx] ?? 1);
       const ease = 1 - Math.exp(-dt * 3.2);
 
       group.position.x += (targetX - group.position.x) * ease;
@@ -457,7 +467,7 @@ export default function ScrollScene3D() {
       const nextScale = group.scale.x + (targetScale - group.scale.x) * ease;
       group.scale.setScalar(nextScale);
 
-      const wantedShape = SHAPE_ORDER[idx] ?? "icosa";
+      const wantedShape = storyActive ? (STORY_SHAPES[storyScene] ?? "icosa") : (SHAPE_ORDER[idx] ?? "icosa");
       if (wantedShape !== activeShape) {
         activeShape = wantedShape;
         core.geometry = shapes[activeShape].geo;
@@ -466,18 +476,21 @@ export default function ScrollScene3D() {
       }
       morphPop += (1 - morphPop) * (1 - Math.exp(-dt * 6));
 
-      const wantedRing = RING_SHAPES[idx] ?? "circle";
+      const wantedRing = storyActive ? (STORY_RINGS[storyScene] ?? "circle") : (RING_SHAPES[idx] ?? "circle");
       if (wantedRing !== activeRingShape) {
         activeRingShape = wantedRing;
         ring.geometry = ringGeos[activeRingShape];
-        const outerShape = RING_SHAPES[(idx + 3) % RING_SHAPES.length] ?? "square";
+        const outerShape = storyActive
+          ? (STORY_RINGS[(storyScene + 2) % STORY_RINGS.length] ?? "square")
+          : (RING_SHAPES[(idx + 3) % RING_SHAPES.length] ?? "square");
         outer.geometry = outerGeos[outerShape];
         ringPop = 0.7;
       }
       ringPop += (1 - ringPop) * (1 - Math.exp(-dt * 6));
 
-      group.rotation.y = scrollState.progress * Math.PI * 5 + t * 0.18 * energy + pointer.x * 0.25;
-      group.rotation.x = 0.24 + pointer.y * 0.3 + Math.sin(t * 0.4 * energy) * 0.07;
+      const spinBase = storyActive ? story * Math.PI * 6.5 : scrollState.progress * Math.PI * 5;
+      group.rotation.y = spinBase + t * 0.18 * energy + pointer.x * 0.25;
+      group.rotation.x = 0.24 + pointer.y * 0.3 + Math.sin(t * 0.4 * energy) * 0.07 + (storyActive ? story * 0.5 : 0);
       group.rotation.z = pointer.x * 0.1 + scrollState.progress * 0.6;
       core.scale.setScalar(morphPop);
       coreEdges.scale.setScalar(1.01 * morphPop);
@@ -516,12 +529,12 @@ export default function ScrollScene3D() {
       outer.rotation.z -= dt * 0.1 * energy;
       ring.scale.setScalar(ringPop * (1 + explode * 0.35));
       outer.scale.setScalar(ringPop * (1 + explode * 0.45));
-      dust.rotation.y = t * 0.03 + scrollState.progress * Math.PI * 1.2 + pointer.x * 0.1;
+      dust.rotation.y = t * 0.03 + (storyActive ? story * Math.PI * 2.4 : scrollState.progress * Math.PI * 1.2) + pointer.x * 0.1;
       dust.rotation.x = pointer.y * 0.08 + scrollState.progress * 0.4;
       dust.position.z = Math.sin(scrollState.progress * Math.PI) * -1.4;
       glow.scale.setScalar(6 + Math.sin(t * 1.1) * 0.4);
 
-      targetColor.setHex(palette[COLOR_KEYS[idx] ?? "mauve"]);
+      targetColor.setHex(palette[storyActive ? COLOR_KEYS[storyScene * 2] ?? "mauve" : (COLOR_KEYS[idx] ?? "mauve")]);
       currentColor.lerp(targetColor, ease);
       coreMat.color.copy(currentColor);
       ringMat.color.copy(currentColor).offsetHSL(0.08, 0, 0.05);

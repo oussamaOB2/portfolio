@@ -88,13 +88,24 @@ export function Work() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-scroll-group>
+      <div
+        className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+        data-scroll-group
+        onPointerMove={(e) => {
+          const card = (e.target as Element | null)?.closest<HTMLElement>("[data-magic-card]");
+          if (!card) return;
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--mg-x", `${((e.clientX - r.left) / r.width) * 100}%`);
+          card.style.setProperty("--mg-y", `${((e.clientY - r.top) / r.height) * 100}%`);
+        }}
+      >
         {shown.map((p, idx) => {
           const featured = p.featured && filter === "All";
           return (
             <article
               key={p.slug}
-              className={`reveal card card-hover group flex flex-col overflow-hidden ${
+              data-magic-card
+              className={`reveal card card-hover magic-card group flex flex-col overflow-hidden ${
                 featured && idx === 0 ? "md:col-span-2 lg:col-span-2" : ""
               }`}
             >

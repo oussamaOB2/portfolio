@@ -897,3 +897,310 @@ html {
     backdrop-filter: none;
   }
 }
+
+/* ============================================================
+   Cinematic scroll story (Ambrel / Energy Fibres pattern,
+   adapted to Catppuccin Mocha + Latte). All read --story-s.
+   ============================================================ */
+.story-track {
+  /* ~1.6 screens of scroll per scene keeps each caption readable. */
+  height: 760svh;
+}
+.story-stage {
+  --story-s: 0;
+}
+.story-scrim {
+  background:
+    radial-gradient(42rem 26rem at 78% 42%, color-mix(in srgb, var(--ct-mauve) 16%, transparent), transparent 62%),
+    radial-gradient(34rem 22rem at 16% 70%, color-mix(in srgb, var(--ct-blue) 12%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ct-crust) 72%, transparent), transparent 26%, transparent 74%, color-mix(in srgb, var(--ct-crust) 80%, transparent));
+}
+.story-orbit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.story-orbit-ring {
+  position: absolute;
+  top: 50%;
+  right: 12%;
+  width: min(44vw, 560px);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  rotate: calc(var(--story-s) * 220deg);
+  scale: calc(0.86 + var(--story-s) * 0.18);
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ct-mauve) 34%, transparent);
+  box-shadow: 0 0 60px -18px color-mix(in srgb, var(--ct-mauve) 55%, transparent);
+  opacity: calc(0.55 - var(--story-s) * 0.25);
+}
+.story-orbit-ring-2 {
+  right: 18%;
+  width: min(30vw, 380px);
+  rotate: calc(var(--story-s) * -300deg);
+  border-color: color-mix(in srgb, var(--ct-blue) 40%, transparent);
+  border-style: dashed;
+  opacity: calc(0.4 + var(--story-s) * 0.2);
+}
+.story-orbit-core {
+  position: absolute;
+  top: 50%;
+  right: 27%;
+  width: min(12vw, 150px);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ct-teal) 70%, transparent), color-mix(in srgb, var(--ct-mauve) 35%, transparent) 48%, transparent 72%);
+  filter: blur(10px);
+  opacity: calc(0.5 + var(--story-s) * 0.3);
+}
+.story-captions {
+  position: relative;
+  height: min(62vh, 560px);
+  display: flex;
+  align-items: center;
+}
+.story-caption {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.story-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: var(--lh-heading);
+  letter-spacing: var(--track-heading);
+  text-wrap: balance;
+}
+.story-dot {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 0.15rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--ct-subtext0);
+  opacity: 0.55;
+  transition: opacity 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.story-dot[data-active="1"] {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--ct-mauve) 40%, transparent);
+  color: var(--ct-mauve);
+}
+@media (max-width: 767px) {
+  .story-orbit-ring,
+  .story-orbit-ring-2 {
+    right: -18%;
+    width: 76vw;
+    opacity: 0.35;
+  }
+  .story-orbit-core {
+    right: 8%;
+    width: 26vw;
+  }
+  .story-dot {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-track {
+    height: auto;
+  }
+  .story-stage {
+    position: static;
+    min-height: 0;
+    padding: 3rem 0;
+  }
+  .story-captions {
+    position: static;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2.25rem;
+  }
+  .story-caption {
+    position: static;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+  .story-orbit {
+    display: none;
+  }
+}
+
+/* ============================================================
+   Magic UI-inspired CSS-only effects
+   ============================================================ */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.border-beam {
+  position: relative;
+  border-radius: inherit;
+  isolation: isolate;
+}
+.border-beam::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 240deg,
+    color-mix(in srgb, var(--ct-mauve) 90%, transparent) 300deg,
+    color-mix(in srgb, var(--ct-blue) 95%, transparent) 330deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: beam-spin var(--beam-duration, 7s) linear infinite;
+  pointer-events: none;
+}
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+.shiny-text {
+  color: transparent;
+  background: linear-gradient(
+    110deg,
+    var(--ct-mauve) 0%,
+    var(--ct-pink) 22%,
+    var(--ct-blue) 38%,
+    var(--ct-lavender) 52%,
+    var(--ct-mauve) 70%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shiny-slide 4.2s linear infinite;
+}
+@keyframes shiny-slide {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 32s linear infinite;
+}
+.marquee[data-reverse="1"] .marquee-track {
+  animation-name: marquee-right;
+}
+.marquee-list {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.3rem;
+  margin: 0;
+  list-style: none;
+}
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ct-surface1) 70%, transparent);
+  background: color-mix(in srgb, var(--ct-mantle) 70%, transparent);
+  padding: 0.34rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--ct-subtext1);
+}
+.marquee-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ct-mauve);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ct-mauve) 80%, transparent);
+}
+@keyframes marquee-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .border-beam::before,
+  .shiny-text,
+  .marquee-track {
+    animation: none !important;
+  }
+  .marquee-track {
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .marquee-list[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+/* Magic UI-inspired MagicCard: spotlight follows the cursor (vars set in Work.tsx) */
+.magic-card {
+  position: relative;
+}
+.magic-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    260px circle at var(--mg-x, 50%) var(--mg-y, 50%),
+    color-mix(in srgb, var(--ct-mauve) 16%, transparent),
+    transparent 65%
+  );
+  z-index: 1;
+}
+.magic-card:hover::before,
+.magic-card:focus-within::before {
+  opacity: 1;
+}
+/* keep interactive content above the spotlight overlay */
+.magic-card > * {
+  position: relative;
+  z-index: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .magic-card::before {
+    display: none;
+  }
+}

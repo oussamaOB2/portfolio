@@ -7,6 +7,8 @@ import { site, stats } from "@/data/portfolio";
 import { useQuest } from "@/components/QuestProvider";
 import { Tilt } from "@/components/Tilt";
 import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
+import { BorderBeam, Marquee } from "@/components/ui/magic";
+import { NumberTicker } from "@/components/ui/NumberTicker";
 
 const terminalLines = [
   { prompt: "$", text: "whoami", tone: "text-ct-green" },
@@ -113,14 +115,24 @@ export function Hero() {
             {stats.map((s) => (
               <div key={s.label} className="rounded-xl border border-ct-surface0/70 bg-ct-mantle/50 px-3 py-2.5">
                 <dt className="type-meta order-2">{s.label}</dt>
-                <dd className="font-display text-2xl font-bold tracking-tight text-ct-text">{s.value}</dd>
+                <dd className="font-display text-2xl font-bold tracking-tight text-ct-text">
+                  <NumberTicker value={s.value} />
+                </dd>
               </div>
             ))}
           </dl>
+
+          <div className="mt-6 max-w-lg">
+            <Marquee
+              ariaLabel="Core stack"
+              items={["TypeScript", "Next.js", "Flutter", "Spring Boot", ".NET 10", "FastAPI", "PyTorch", "MCP", "Evals", "Playwright", "Docker", "PostgreSQL"]}
+            />
+          </div>
         </div>
 
         <div className="hero-rise relative [perspective:1200px]" style={{ animationDelay: "150ms" }}>
           <Tilt className="relative">
+            <BorderBeam duration={7}>
             <div className="scan-line terminal relative shadow-2xl shadow-ct-crust/60">
               <div className="terminal-bar flex items-center gap-2 px-4 py-2.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-ct-red" aria-hidden />
@@ -177,6 +189,7 @@ export function Hero() {
                 </button>
               </div>
             </div>
+            </BorderBeam>
           </Tilt>
 
           <div className="mt-3 flex items-center justify-between rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 px-4 py-2.5 font-mono text-xs text-ct-subtext0">
