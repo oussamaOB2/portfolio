@@ -248,7 +248,7 @@ export default function Home() {
         <About />
         <Work />
         <AtlasAI />
-        <section id="fit" className="mx-auto max-w-6xl px-4 pb-4 sm:px-6" aria-label="Role fit matcher">
+        <section id="fit" data-cinema className="cin-rise mx-auto max-w-6xl px-4 pb-4 sm:px-6" aria-label="Role fit matcher">
           <RoleMatch />
         </section>
         <Experience />

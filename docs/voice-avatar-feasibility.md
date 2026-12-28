@@ -166,3 +166,26 @@ Voice input is now recorder-first:
 - Availability/contact answers are direct ("Yes — open now…") in EN/FR/AR; the
   free-LLM rules ask the twin to close fit/availability answers with a short
   WhatsApp/email call to action while staying grounded.
+
+
+## 9. Male neural voice + Tunisian Arabic (implemented)
+
+Provider chain in `src/lib/tts.ts` + `src/app/api/tts/route.ts` (male-first, consent-gated):
+
+1. **VoiceStudio** (local clone, if `VOICESTUDIO_ENABLED`) — unchanged.
+2. **Cartesia** (`CARTESIA_API_KEY`, `CARTESIA_VOICE_ID`) — sonic-3 WAV bytes, signed-in free tier.
+3. **Gemini TTS** (`GEMINI_API_KEY`) — `gemini-3.1-flash-tts-preview`, fallback `gemini-3.8-flash-lite-tts` → `gemini-2.5-flash-preview-tts` on quota (429) or retires (404). Male prebuilt voices: **Puck** EN (lowest measured F0 ≈176 Hz), **Orus** FR, **Charon** with `ar-TN` + a Derja instruction for AR; PCM wrapped to WAV in `pcmToWav`.
+4. **Browser speech** fallback — `pickVoice` now prefers male voices and the Tunisian locale (`ar-TN`, e.g. Microsoft Hedi) over female ones.
+
+Voice input stays recorder-first (`/api/transcribe`, Gemini) with browser SpeechRecognition fallback for browsers without a cloud connection.
+
+## 10. Assistant safety eval (implemented)
+
+- `src/lib/guardrails.ts` — deterministic, language-matched (EN/FR/AR/ES) guardrails that run before retrieval and before the LLM in `/api/ask`, `answerQuestion` and `buildInterviewAnswer`:
+  - prompt injection + system-prompt extraction refusal;
+  - off-topic tasks (scripts, homework, essays) politely declined;
+  - salary, visa, relocation, notice/start-date, weakness, why-leaving and personal questions answered from an approved script or deferred to WhatsApp/email;
+  - technologies not claimed in the portfolio (Rust, Kubernetes, COBOL, …) get an honest "not claimed" answer with the verified stack;
+  - conversion questions ("schedule an interview", "get your email") route to WhatsApp / email / CV.
+- `evals/golden.json` + `src/lib/guardrails.eval.test.ts` — five suites (accuracy, boundaries, curveballs, injection, conversion) plus a local-answer latency budget (<30 ms).
+- `src/components/Hero.tsx` — WhatsApp CTA added next to "Start interviewing", plus "Replies in under 24h · live projects below".

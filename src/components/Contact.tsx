@@ -33,9 +33,13 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <div className="card relative overflow-hidden p-6 sm:p-10" data-scroll-card>
+    <section id="contact" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <div className="cin-beam-top card relative overflow-clip p-6 sm:p-10" data-scroll-card>
         <div className="aurora pointer-events-none absolute inset-0 opacity-70" aria-hidden />
+        <div className="cin-orbit" aria-hidden>
+          <span className="cin-orbit-ring" />
+          <span className="cin-orbit-ring-2" />
+        </div>
         <div className="relative grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <p className="section-label mb-2">Contact</p>

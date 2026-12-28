@@ -1210,3 +1210,162 @@ html {
     display: none;
   }
 }
+
+/* ============================================================
+   Section cinema — every [data-cinema] section reads two vars
+   written once per frame by ScrollMotion:
+     --cin-p  0 → 1 progress of the section through the viewport
+     --cin-c -1 (entering) → 0 (centred) → +1 (leaving)
+   Only transforms, opacity and background-position are animated,
+   so layout never shifts. Everything resets under reduced motion.
+   ============================================================ */
+[data-cinema] {
+  --cin-p: 0;
+  --cin-c: 0;
+}
+.cin-rule {
+  display: block;
+  height: 1px;
+  width: 100%;
+  margin-top: 1rem;
+  background: linear-gradient(90deg, var(--ct-mauve), var(--ct-blue) 55%, transparent 100%);
+  transform-origin: left center;
+  scale: clamp(0.12, calc(var(--cin-p) * 1.5), 1) 1;
+  opacity: 0.9;
+}
+.cin-rise {
+  translate: 0 calc(var(--cin-c) * -14px);
+}
+.cin-orbit {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  z-index: 0;
+}
+.cin-orbit-ring,
+.cin-orbit-ring-2 {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ct-mauve) 26%, transparent);
+  rotate: calc(var(--cin-p) * 240deg);
+  translate: 0 calc(var(--cin-c) * 36px);
+  opacity: calc(0.35 + var(--cin-p) * 0.3);
+}
+.cin-orbit-ring {
+  width: min(42vw, 420px);
+  aspect-ratio: 1;
+  top: -18%;
+  right: -12%;
+}
+.cin-orbit-ring-2 {
+  width: min(24vw, 240px);
+  aspect-ratio: 1;
+  top: 56%;
+  right: 8%;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--ct-blue) 30%, transparent);
+  rotate: calc(var(--cin-p) * -320deg);
+}
+.cin-beam-top {
+  position: relative;
+}
+.cin-beam-top::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ct-mauve), var(--ct-blue) 50%, var(--ct-pink));
+  transform-origin: left center;
+  scale: clamp(0, calc(var(--cin-p) * 1.35), 1) 1;
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 3;
+}
+.cin-sheen {
+  position: relative;
+  overflow: clip;
+}
+.cin-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    color-mix(in srgb, var(--ct-mauve) 12%, transparent) 50%,
+    transparent 62%
+  );
+  background-size: 250% 100%;
+  background-position: calc(50% + var(--cin-c) * 50%) 0;
+  opacity: clamp(0, calc(1 - var(--cin-c) * 1.15), 1);
+  z-index: 1;
+}
+.cin-sheen > * {
+  position: relative;
+  z-index: 2;
+}
+/* Experience timeline: rail fills as the section scrolls, nodes light in turn. */
+.cin-timeline {
+  position: relative;
+}
+.cin-timeline::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--ct-mauve), var(--ct-blue));
+  transform-origin: top center;
+  scale: 1 clamp(0, calc(var(--cin-p) * 1.6), 1);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.cin-node {
+  box-shadow: 0 0 0
+    calc(clamp(0, calc(var(--cin-p) * var(--cin-n, 4) * 1.15 - var(--cin-i, 0)), 1) * 5px)
+    color-mix(in srgb, var(--ct-mauve) 30%, transparent);
+}
+@media (max-width: 767px) {
+  .cin-orbit-ring {
+    width: 70vw;
+    right: -30%;
+    opacity: 0.3;
+  }
+  .cin-orbit-ring-2 {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cin-rule,
+  .cin-beam-top::before {
+    scale: none !important;
+    opacity: 1;
+  }
+  .cin-rise,
+  .cin-orbit-ring,
+  .cin-orbit-ring-2 {
+    translate: none !important;
+    rotate: none !important;
+  }
+  .cin-orbit {
+    display: none;
+  }
+  .cin-sheen::after {
+    display: none;
+  }
+  .cin-timeline::before {
+    scale: none !important;
+  }
+  .cin-node {
+    box-shadow: none !important;
+  }
+}

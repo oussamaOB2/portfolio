@@ -28,10 +28,20 @@ type MotionItem = {
 
 const clamp = (min: number, max: number, v: number) => (v < min ? min : v > max ? max : v);
 
+/** A section marked [data-cinema] receives --cin-p (0→1 through it) and --cin-c (-1→1 centre offset). */
+type CinemaItem = {
+  el: HTMLElement;
+  top: number;
+  height: number;
+  lastP: number;
+  lastC: number;
+};
+
 export function ScrollMotion() {
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     let items: MotionItem[] = [];
+    let cinema: CinemaItem[] = [];
     let raf = 0;
     let collectTimer = 0;
     let startTimer = 0;
@@ -53,6 +63,10 @@ export function ScrollMotion() {
         old.style.removeProperty("--sm-glow");
         delete old.dataset.smDir;
       }
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>("[data-cinema]"))) {
+        el.style.removeProperty("--cin-p");
+        el.style.removeProperty("--cin-c");
+      }
     };
 
     const measure = () => {
@@ -61,6 +75,11 @@ export function ScrollMotion() {
         const r = it.el.getBoundingClientRect();
         it.top = r.top + sy;
         it.height = r.height;
+      }
+      for (const c of cinema) {
+        const r = c.el.getBoundingClientRect();
+        c.top = r.top + sy;
+        c.height = r.height;
       }
     };
 
@@ -127,6 +146,26 @@ export function ScrollMotion() {
           it.lastGlow = glow;
         }
       }
+
+      // Per-section cinema: 0 when the section enters from the bottom, 1 when it
+      // has fully left the top. --cin-c tracks how far the section's centre is
+      // from the viewport centre (-1 entering, 0 centred, +1 leaving).
+      for (const c of cinema) {
+        const top = c.top - sy;
+        const near = top < vh * 1.2 && top + c.height > -vh * 0.2;
+        if (!near) continue;
+        const p = clamp(0, 1, (vh - top) / Math.max(1, vh + c.height));
+        const center = top + c.height / 2 - vh / 2;
+        const cval = clamp(-1, 1, center / Math.max(1, (vh + c.height) / 2));
+        if (!Number.isFinite(c.lastP) || Math.abs(p - c.lastP) > 0.002) {
+          c.el.style.setProperty("--cin-p", p.toFixed(3));
+          c.lastP = p;
+        }
+        if (!Number.isFinite(c.lastC) || Math.abs(cval - c.lastC) > 0.004) {
+          c.el.style.setProperty("--cin-c", cval.toFixed(3));
+          c.lastC = cval;
+        }
+      }
     };
 
     const schedule = () => {
@@ -171,6 +210,13 @@ export function ScrollMotion() {
         add(card, 0, 1);
       }
       items = next;
+      cinema = Array.from(document.querySelectorAll<HTMLElement>("[data-cinema]")).map((el) => ({
+        el,
+        top: 0,
+        height: 0,
+        lastP: Number.NaN,
+        lastC: Number.NaN,
+      }));
       measure();
       schedule();
     };
@@ -196,6 +242,7 @@ export function ScrollMotion() {
       collectTimer = 0;
       resetOld();
       items = [];
+      cinema = [];
       root.style.removeProperty("--scroll-progress");
     };
 

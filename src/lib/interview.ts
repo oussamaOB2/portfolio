@@ -9,6 +9,8 @@ import {
 import { getDict, t } from "@/data/i18n";
 import type { Locale } from "@/lib/i18n";
 import { projects } from "@/data/portfolio";
+import { claimedPortfolioText } from "@/lib/assistant";
+import { detectGuardrail, guardrailAnswer } from "@/lib/guardrails";
 
 export type InterviewQuestion = { id: string; question: string };
 
@@ -269,6 +271,15 @@ export function buildInterviewAnswer(lang: Locale, query: string, context?: Assi
   if (!trimmed) {
     const d = getDict(lang);
     return { intent: "general", text: t(d, "aiNoMatch"), sources: [] };
+  }
+
+  // Safety, sensitive-topic and unknown-tech guardrails run before retrieval:
+  // injections, prompt extraction, off-topic tasks, salary/visa questions and
+  // unclaimed technologies get a deterministic answer and never hit the LLM.
+  const guard = detectGuardrail(trimmed, claimedPortfolioText());
+  if (guard) {
+    const sources = guard.kind === "unknown-tech" ? retrieve("skills stack technologies", 2) : [];
+    return { intent: "general", text: guardrailAnswer(lang, guard), sources };
   }
 
   const enriched = contextualizeQuery(trimmed, context?.history);

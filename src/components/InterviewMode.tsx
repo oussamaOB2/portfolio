@@ -29,7 +29,7 @@ type Message = {
   followUps?: string[];
 };
 
-type VoiceEngine = "checking" | "voicestudio" | "browser" | "none";
+type VoiceEngine = "checking" | "neural" | "browser" | "none";
 
 export type InterviewCopy = {
   open: string;
@@ -80,14 +80,14 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     language: "Interview language",
     consentTitle: "Voice-cloning consent",
     consentBody:
-      "The voice you are about to hear is a synthetic clone of Oussama's voice, generated only for this portfolio. When you use the microphone, your clip is sent to the free transcription endpoint (Google Gemini) to turn it into text; it is not stored. Typed questions stay on this site unless the free LLM is used to rephrase the grounded answer.",
-    consentLabel: "I understand this is a synthetic voice and consent to hearing the cloned voice.",
-    syntheticNote: "Synthetic voice · not a real recording · answers come from the published portfolio.",
-    engineCloned: "Cloned voice (local VoiceStudio)",
+      "The voice you are about to hear is a synthetic male voice standing in for Oussama, generated only for this portfolio — English and French use a male neural voice, Arabic uses a Tunisian-accented male voice (Derja). When you use the microphone, your clip is sent to the free transcription endpoint (Google Gemini) to turn it into text; it is not stored. Typed questions stay on this site unless the free LLM is used to rephrase the grounded answer.",
+    consentLabel: "I understand this is a synthetic voice standing in for Oussama and consent to hearing it.",
+    syntheticNote: "Synthetic male voice · not a real recording · answers come from the published portfolio.",
+    engineCloned: "Male neural voice (Tunisian Arabic for AR)",
     engineBrowser: "Browser speech engine",
     engineNone: "No speech engine available",
     engineChecking: "Checking voice engine…",
-    fallbackNote: "Local clone backend not detected — using the browser's on-device voice.",
+    fallbackNote: "Neural voice backend not detected — using the browser's on-device voice.",
     starterLabel: "Quick questions",
     inputAria: "Ask a question in the mock interview",
     placeholder: "Ask your interview question…",
@@ -122,14 +122,14 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     language: "Langue de l'entretien",
     consentTitle: "Consentement au clonage vocal",
     consentBody:
-      "La voix que vous allez entendre est un clone synthétique de la voix d'Oussama, généré uniquement pour ce portfolio. Quand vous utilisez le microphone, votre clip est envoyé au point de transcription gratuit (Google Gemini) pour être converti en texte ; il n'est pas conservé. Les questions tapées restent sur ce site, sauf si le LLM gratuit reformule la réponse sourcée.",
-    consentLabel: "Je comprends qu'il s'agit d'une voix de synthèse et je consens à entendre la voix clonée.",
-    syntheticNote: "Voix de synthèse · ne correspond pas à un enregistrement réel · réponses fondées sur le portfolio publié.",
-    engineCloned: "Voix clonée (VoiceStudio local)",
+      "La voix que vous allez entendre est une voix de synthèse masculine représentant Oussama, générée uniquement pour ce portfolio — l\'anglais et le français utilisent une voix neuronale masculine, l\'arabe une voix masculine à accent tunisien (derja). Lorsque vous utilisez le microphone, votre enregistrement est envoyé au service de transcription gratuit (Google Gemini) pour être converti en texte, sans être conservé. Les questions écrites restent sur ce site sauf si le LLM gratuit reformule la réponse sourcée.",
+    consentLabel: "Je comprends qu'il s'agit d'une voix de synthèse masculine représentant Oussama et j'accepte de l'entendre.",
+    syntheticNote: "Voix de synthèse masculine · ne correspond pas à un enregistrement réel · réponses fondées sur le portfolio publié.",
+    engineCloned: "Voix neurale masculine (arabe tunisien pour l'AR)",
     engineBrowser: "Moteur vocal du navigateur",
     engineNone: "Aucun moteur vocal disponible",
     engineChecking: "Vérification du moteur vocal…",
-    fallbackNote: "Backend de clonage local non détecté — utilisation de la voix du navigateur.",
+    fallbackNote: "Backend de voix neuronale non détecté — utilisation de la voix du navigateur.",
     starterLabel: "Questions rapides",
     inputAria: "Poser une question dans l'entretien simulé",
     placeholder: "Posez votre question d'entretien…",
@@ -164,14 +164,14 @@ export const INTERVIEW_COPY: Record<Locale, InterviewCopy> = {
     language: "لغة المقابلة",
     consentTitle: "الموافقة على استنساخ الصوت",
     consentBody:
-      "الصوت الذي ستسمعه هو نسخة تركيبية من صوت أسامة، أُنشئت لهذا المعرض فقط. عند استخدام الميكروفون يُرسَل المقطع إلى خدمة النسخ المجانية (Google Gemini) لتحويله إلى نص ولا يُحفظ. تبقى الأسئلة المكتوبة على هذا الموقع إلا إذا استُخدم النموذج المجاني لإعادة صياغة الإجابة الموثّقة.",
-    consentLabel: "أفهم أن هذا صوت تركيبي وأوافق على سماع الصوت المستنسخ.",
-    syntheticNote: "صوت تركيبي · ليس تسجيلًا حقيقيًا · الإجابات مبنية على محتوى المعرض المنشور.",
-    engineCloned: "صوت مستنسخ (VoiceStudio محلي)",
+      "الصوت الذي ستسمعه صوت ذكوري تركيبي ينوب عن أسامة، أُنشئ لهذا المعرض فقط — الإنجليزية والفرنسية بصوت ذكوري عصبي، والعربية بصوت ذكوري باللهجة التونسية. عند استخدام الميكروفون يُرسَل المقطع إلى خدمة النسخ المجانية (Google Gemini) لتحويله إلى نص ولا يُحفظ. تبقى الأسئلة المكتوبة على هذا الموقع إلا إذا استُخدم النموذج المجاني لإعادة صياغة الإجابة الموثّقة.",
+    consentLabel: "أفهم أن هذا صوت تركيبي ينوب عن أسامة وأوافق على سماعه.",
+    syntheticNote: "صوت ذكوري تركيبي · ليس تسجيلًا حقيقيًا · الإجابات مبنية على محتوى المعرض المنشور.",
+    engineCloned: "صوت ذكوري عصبي (تونسي للعربية)",
     engineBrowser: "محرك الكلام في المتصفح",
     engineNone: "لا يوجد محرك كلام متاح",
     engineChecking: "جارٍ التحقق من محرك الصوت…",
-    fallbackNote: "لم يُعثر على خادم الاستنساخ المحلي — يُستخدم صوت المتصفح.",
+    fallbackNote: "لم يُعثر على خادم الصوت العصبي — يُستخدم صوت المتصفح.",
     starterLabel: "أسئلة سريعة",
     inputAria: "اطرح سؤالًا في المقابلة التجريبية",
     placeholder: "اكتب سؤال المقابلة…",
@@ -337,15 +337,15 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Probe the optional local VoiceStudio backend once per open.
+  // Probe the server voice engine once per open (VoiceStudio → Cartesia → Gemini male neural).
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
     fetch("/api/tts", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : { configured: false }))
-      .then((body: { configured?: boolean }) => {
+      .then((body: { configured?: boolean; engine?: string }) => {
         if (cancelled) return;
-        if (body.configured) setEngine("voicestudio");
+        if (body.configured && body.engine && body.engine !== "browser") setEngine("neural");
         else setEngine(canSynthesizeSpeech() ? "browser" : "none");
       })
       .catch(() => {
@@ -472,7 +472,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
         });
       };
 
-      const useClone = engineRef.current === "voicestudio" && consentRef.current;
+      const useClone = engineRef.current === "neural" && consentRef.current;
       if (!useClone) {
         speakBrowser();
         return;
@@ -482,7 +482,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
         const res = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean, language: locale, format: "mp3", consent: consentRef.current }),
+          body: JSON.stringify({ text: clean, language: locale, format: "wav", consent: consentRef.current }),
         });
         if (!res.ok) {
           speakBrowser();
@@ -653,7 +653,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
   const engineText =
     engine === "checking"
       ? copy.engineChecking
-      : engine === "voicestudio"
+      : engine === "neural"
         ? copy.engineCloned
         : engine === "browser"
           ? copy.engineBrowser

@@ -56,8 +56,8 @@ export function Quest() {
   const quizDone = state.answers.length;
 
   return (
-    <section id="quest" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <div className="mb-8 max-w-2xl">
+    <section id="quest" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <div className="cin-rise mb-8 max-w-2xl">
         <p className="section-label mb-2">Recruiter Quest</p>
         <h2 className="type-h2">
           A 2-minute challenge before you hire
@@ -65,6 +65,7 @@ export function Quest() {
         <p className="type-lead mt-3">
           Three simple steps. No signup, nothing to install. Try the product, see the thinking, then grab the CV.
         </p>
+        <span className="cin-rule" aria-hidden />
       </div>
 
       <div className="card relative overflow-hidden p-5 sm:p-7" data-scroll-card>

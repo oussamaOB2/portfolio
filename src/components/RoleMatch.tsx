@@ -29,7 +29,7 @@ export function RoleMatch() {
   };
 
   return (
-    <div className="card p-5 sm:p-6">
+    <div className="cin-sheen card relative overflow-clip p-5 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="section-label mb-1">AI role-fit matcher</p>

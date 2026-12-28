@@ -57,8 +57,8 @@ export function Work() {
   }, [active]);
 
   return (
-    <section id="work" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <section id="work" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <div className="cin-rise mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
           <p className="section-label mb-2">Selected work</p>
           <h2 className="type-h2">
@@ -67,6 +67,7 @@ export function Work() {
           <p className="type-lead mt-3">
             Real systems delivered for startups, clients and coursework — with the problem, the architecture and the numbers behind each one.
           </p>
+          <span className="cin-rule" aria-hidden />
         </div>
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter projects by category">
           {categories.map((c) => (

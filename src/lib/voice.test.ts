@@ -33,24 +33,38 @@ describe("voice helpers", () => {
     for (const c of chunks) expect(c.length).toBeLessThanOrEqual(50);
   });
 
-  it("prefers a natural English voice", () => {
+  it("prefers a natural male English voice", () => {
     const voices = [
       { name: "Thomas", lang: "fr-FR", localService: true, default: false },
       { name: "Google US English", lang: "en-US", localService: false, default: false },
       { name: "Daniel", lang: "en-GB", localService: true, default: true },
     ];
-    expect(pickVoice(voices)?.name).toBe("Google US English");
+    expect(pickVoice(voices)?.name).toBe("Daniel");
     expect(pickVoice([])).toBeNull();
+  });
+
+  it("prefers a Tunisian male Arabic voice over a female Arabic voice", () => {
+    const voices = [
+      { name: "Microsoft Hoda", lang: "ar-TN", localService: true, default: false },
+      { name: "Microsoft Hedi", lang: "ar-TN", localService: true, default: false },
+      { name: "Google US English", lang: "en-US", localService: false, default: false },
+    ];
+    expect(pickVoice(voices, "ar")?.name).toBe("Microsoft Hedi");
+  });
+
+  it("picks Hedi when only a Tunisian voice exists", () => {
+    const voices = [{ name: "Microsoft Hedi", lang: "ar-TN", localService: true, default: false }];
+    expect(pickVoice(voices, "ar")?.name).toBe("Microsoft Hedi");
   });
 
   it("selects a French or Arabic voice when requested", () => {
     const voices = [
       { name: "Google US English", lang: "en-US", localService: false, default: false },
       { name: "Google français", lang: "fr-FR", localService: false, default: false },
-      { name: "Microsoft Hoda", lang: "ar-TN", localService: true, default: false },
+      { name: "Microsoft Hodi", lang: "ar-TN", localService: true, default: false },
     ];
     expect(pickVoice(voices, "fr")?.name).toBe("Google français");
-    expect(pickVoice(voices, "ar")?.name).toBe("Microsoft Hoda");
+    expect(pickVoice(voices, "ar")?.name).toBe("Microsoft Hodi");
     expect(SPEECH_LOCALE).toEqual({ en: "en-US", fr: "fr-FR", ar: "ar-TN" });
   });
 

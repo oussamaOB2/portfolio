@@ -6,7 +6,7 @@ import { Check, Copy, Download, Mail, MapPin, Sparkles } from "lucide-react";
 import { site, stats } from "@/data/portfolio";
 import { useQuest } from "@/components/QuestProvider";
 import { Tilt } from "@/components/Tilt";
-import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
+import { GithubIcon, LinkedinIcon, WhatsappIcon } from "@/components/BrandIcons";
 import { BorderBeam, Marquee } from "@/components/ui/magic";
 import { NumberTicker } from "@/components/ui/NumberTicker";
 
@@ -75,6 +75,16 @@ export function Hero() {
           </p>
 
           <div className="hero-rise mt-7 flex flex-wrap items-center gap-3" style={{ animationDelay: "180ms" }}>
+            <a
+              href={site.whatsapp}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => award("contact", 25, "Reached out")}
+              className="btn btn-whatsapp"
+              aria-label="WhatsApp Oussama"
+            >
+              <WhatsappIcon width={16} height={16} aria-hidden /> WhatsApp Oussama
+            </a>
             <button
               type="button"
               onClick={() => {
@@ -108,6 +118,9 @@ export function Hero() {
             </span>
             <span className="inline-flex items-center gap-1.5 font-mono text-xs">
               <span className="text-ct-yellow">✦</span> {site.role}
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ct-green">
+              <Sparkles size={12} aria-hidden /> Replies in under 24h · live projects below
             </span>
           </div>
 

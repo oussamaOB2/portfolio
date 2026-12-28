@@ -10,7 +10,8 @@ import {
   type GeminiResponse,
   type OpenAiChatResponse,
 } from "@/lib/llm";
-import { detectIntent, detectLanguage, followUpSuggestions } from "@/lib/assistant";
+import { claimedPortfolioText, detectIntent, detectLanguage, followUpSuggestions } from "@/lib/assistant";
+import { detectGuardrail, guardrailAnswer } from "@/lib/guardrails";
 
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX = 30;
@@ -117,6 +118,19 @@ export async function POST(request: Request) {
   // instant, language-matched, and without an unprompted contact dump.
   const smallTalk = smallTalkOutcome(question);
   if (smallTalk) return NextResponse.json(smallTalk);
+
+  // Guardrails are answered deterministically — an injection, prompt-extraction
+  // request, off-topic task or sensitive/unclaimed question never reaches the LLM.
+  const guard = detectGuardrail(question, claimedPortfolioText());
+  if (guard) {
+    return NextResponse.json({
+      enhanced: true,
+      engine: "local",
+      answer: guardrailAnswer(replyLanguage, guard),
+      intent: "general",
+      followUps: followUpSuggestions("general", replyLanguage),
+    });
+  }
 
   const prompt = buildGroundedPrompt(locale, question, { history, replyLanguage });
   const controller = new AbortController();

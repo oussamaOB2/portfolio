@@ -31,8 +31,8 @@ const toneBar: Record<string, string> = {
 
 export function Skills() {
   return (
-    <section id="skills" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <div className="mb-8 max-w-2xl">
+    <section id="skills" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <div className="cin-rise mb-8 max-w-2xl">
         <p className="section-label mb-2">Skills & education</p>
         <h2 className="type-h2">
           A stack chosen for shipping
@@ -40,11 +40,14 @@ export function Skills() {
         <p className="type-lead mt-3">
           Six areas, each anchored in delivered projects — from full-stack and DevOps to AI agent management, MCP configuration and evals. Levels reflect real project usage, not tutorials.
         </p>
+        <span className="cin-rule" aria-hidden />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-scroll-group>
         {skillGroups.map((g) => (
-          <div key={g.title} className={`card border-t-2 p-5 ${toneBorder[g.tone]}`}
+          <div
+            key={g.title}
+            className={`cin-sheen card relative overflow-clip border-t-2 p-5 ${toneBorder[g.tone]}`}
           >
             <h3 className={`font-display text-lg font-bold leading-snug tracking-tight ${toneText[g.tone]}`}>{g.title}</h3>
             <ul className="mt-3.5 space-y-2.5">

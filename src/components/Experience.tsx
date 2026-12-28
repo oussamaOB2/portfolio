@@ -3,8 +3,8 @@ import { experiences, workProcess as process, services } from "@/data/portfolio"
 
 export function Experience() {
   return (
-    <section id="experience" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <div className="mb-8 max-w-2xl">
+    <section id="experience" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <div className="cin-rise mb-8 max-w-2xl">
         <p className="section-label mb-2">Experience</p>
         <h2 className="type-h2">
           Work that reached production
@@ -12,14 +12,19 @@ export function Experience() {
         <p className="type-lead mt-3">
           Freelance delivery, startup internships and a QA automation role — each with a clear scope, a stack and outcomes.
         </p>
+        <span className="cin-rule" aria-hidden />
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr]">
-        <ol className="relative space-y-4 border-l border-ct-surface0 pl-5 sm:pl-6" data-scroll-group>
-          {experiences.map((e) => (
-            <li key={e.company} className="relative">
+        <ol
+          className="cin-timeline relative space-y-4 border-l border-ct-surface0 pl-5 sm:pl-6"
+          data-scroll-group
+          style={{ ["--cin-n" as string]: experiences.length }}
+        >
+          {experiences.map((e, i) => (
+            <li key={e.company} className="relative" style={{ ["--cin-i" as string]: i }}>
               <span
-                className="absolute -left-[27px] top-5 grid h-4 w-4 place-items-center rounded-full border border-ct-base bg-ct-mauve sm:-left-[31px]"
+                className="cin-node absolute -left-[27px] top-5 grid h-4 w-4 place-items-center rounded-full border border-ct-base bg-ct-mauve sm:-left-[31px]"
                 aria-hidden
               />
               <article className="card card-hover p-5">

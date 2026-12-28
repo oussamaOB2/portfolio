@@ -7,6 +7,14 @@ import {
   skillGroups,
   education,
 } from "@/data/portfolio";
+import { detectGuardrail, guardrailAnswer } from "@/lib/guardrails";
+
+/** Concatenated text of every portfolio source — used to verify "claimed" tech. */
+export function claimedPortfolioText(): string {
+  return buildIndex()
+    .map((d) => `${d.title} ${d.text}`)
+    .join(" ");
+}
 
 export type Source = {
   id: string;
@@ -546,8 +554,19 @@ export function scoreRole(roleId: string, extraText = ""): AssistantAnswer["fit"
 }
 
 export function answerQuestion(query: string, context?: AssistantContext): AssistantAnswer {
-  const intent = detectIntent(query);
   const detected = detectLanguage(query);
+  // Safety and sensitive-topic guardrails run before any retrieval or LLM call:
+  // injections, prompt extraction, off-topic tasks, salary/visa questions and
+  // technologies not claimed in the portfolio never reach the model.
+  const guard = detectGuardrail(query, claimedPortfolioText());
+  if (guard) {
+    return {
+      intent: "general",
+      text: guardrailAnswer(detected, guard),
+      sources: guard.kind === "unknown-tech" ? retrieve("skills stack technologies", 1) : [],
+    };
+  }
+  const intent = detectIntent(query);
   if (intent === "greeting") return { intent, text: GREETING_LINE[detected], sources: [] };
   if (intent === "thanks") return { intent, text: THANKS_LINE[detected], sources: [] };
   if (intent === "help") return { intent, text: HELP_LINE[detected], sources: [] };

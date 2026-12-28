@@ -216,22 +216,33 @@ export const SPEECH_LOCALE: Record<SpeechLang, string> = {
   ar: "ar-TN",
 };
 
+/** Male-first voice preference lists: the avatar is Oussama, so never pick a female voice first. */
 const PREFERRED_VOICES: Record<SpeechLang, RegExp[]> = {
-  en: [/google us english/i, /samantha/i, /aria/i, /jenny/i, /microsoft .* online/i, /daniel/i],
-  fr: [/google français/i, /microsoft .* denise/i, /amélie/i, /amelie/i, /thomas/i, /audrey/i],
-  ar: [/arabic|عربية/i, /microsoft .* hoda/i, /microsoft .* naayf/i, /majed/i],
+  en: [/google uk english male/i, /microsoft .* (guy|ryan|david|andrew|brian)/i, /daniel/i, /alex/i, /david/i, /mark/i, /google us english/i],
+  fr: [/microsoft .* (henri|paul|claude)/i, /thomas/i, /nicolas/i, /google français/i, /microsoft .* denise/i],
+  ar: [/microsoft .* hedi/i, /ar-tn/i, /microsoft .* (tariq|naayf|majed)/i, /majed/i, /microsoft .* hoda/i, /arabic|عربية/i],
 };
 
-/** Picks the most natural voice for a language, preferring local voices for offline reliability. */
+const FEMALE_VOICE_RX = /\b(hoda|salma|zeina|amina|laila|sana|maryam|hala|female|femme|woman|samantha|aria|jenny|amelie|amélie|audrey|alice|victoria|karen)\b/i;
+
+/**
+ * Picks the most natural male voice for a language.
+ * Arabic prefers the Tunisian locale (ar-TN, e.g. Microsoft Hedi) before falling back to other Arabic voices.
+ */
 export function pickVoice<T extends VoiceOption>(voices: readonly T[], lang: SpeechLang = "en"): T | null {
   if (voices.length === 0) return null;
   const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(lang));
   const pool = matching.length > 0 ? matching : voices;
+  if (lang === "ar") {
+    const tunisian = pool.filter((v) => v.lang.toLowerCase() === "ar-tn");
+    const hit = tunisian.find((v) => !FEMALE_VOICE_RX.test(v.name));
+    if (hit) return hit;
+  }
   for (const rx of PREFERRED_VOICES[lang]) {
     const hit = pool.find((v) => rx.test(v.name));
     if (hit) return hit;
   }
-  return pool.find((v) => v.localService) ?? pool[0];
+  return pool.find((v) => v.localService && !FEMALE_VOICE_RX.test(v.name)) ?? pool.find((v) => !FEMALE_VOICE_RX.test(v.name)) ?? pool[0];
 }
 
 /** Speaks text using the Web Speech synthesis API. Returns a cancel function. */
