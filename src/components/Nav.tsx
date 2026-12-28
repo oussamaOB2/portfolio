@@ -97,7 +97,7 @@ export function Nav() {
     >
       <nav
         aria-label="Main"
-        className={`nav-shell relative mx-auto flex h-14 max-w-6xl flex-nowrap items-center justify-between gap-2 whitespace-nowrap rounded-2xl px-3 transition-all duration-300 sm:h-15 sm:px-4 ${
+        className={`nav-shell relative mx-auto flex h-14 max-w-6xl flex-nowrap items-center justify-between gap-2 whitespace-nowrap rounded-2xl px-3 transition-all duration-300 sm:h-15 sm:px-4 2xl:max-w-7xl ${
           scrolled ? "nav-shell-scrolled" : ""
         }`}
       >
@@ -107,13 +107,13 @@ export function Nav() {
           </span>
           <span className="hidden flex-col leading-none md:flex">
             <span className="text-sm font-bold leading-tight tracking-tight text-ct-text">Oussama Belgacem</span>
-            <span className="mt-0.5 font-mono text-xs font-medium text-ct-subtext0">
+            <span className="mt-0.5 font-mono text-xs font-medium text-ct-subtext1">
               software engineer · tunis
             </span>
           </span>
         </Link>
 
-        <ul className="hidden items-center gap-0.5 rounded-full border border-ct-surface0/60 bg-ct-crust/50 p-1 text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:flex xl:gap-1 xl:text-sm">
+        <ul className="hidden min-w-0 items-center gap-0.5 rounded-full border border-ct-surface0/60 bg-ct-crust/50 p-1 text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:flex xl:gap-1 xl:text-sm">
           {links.map((l) => {
             const isActive = active === l.id;
             return (
@@ -125,7 +125,7 @@ export function Nav() {
                   className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 font-medium transition-all duration-200 xl:px-3.5 ${
                     isActive
                       ? "nav-pill-active text-ct-text"
-                      : "text-ct-subtext0 hover:bg-ct-surface0/50 hover:text-ct-text"
+                      : "text-ct-subtext1 hover:bg-ct-surface0/50 hover:text-ct-text"
                   }`}
                 >
                   {isActive && (
@@ -142,7 +142,7 @@ export function Nav() {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("open-terminal"))}
-            className="nav-icon-btn hidden h-9 items-center gap-1.5 rounded-xl px-2.5 font-mono text-xs text-ct-subtext0 xl:flex"
+            className="nav-icon-btn hidden h-9 items-center gap-1.5 rounded-xl px-2.5 font-mono text-xs text-ct-subtext1 xl:flex"
             aria-label="Open terminal command palette"
           >
             <Command size={13} aria-hidden />
@@ -155,8 +155,8 @@ export function Nav() {
             aria-label={`Recruiter level ${level.current.name} ${state.xp} XP`}
           >
             <span aria-hidden>{level.current.icon}</span>
-            <span className="hidden 2xl:inline">{level.current.name}</span>
-            <span className="text-ct-yellow/75">{state.xp} XP</span>
+            <span className="hidden max-w-[7.5rem] truncate min-[1700px]:inline">{level.current.name}</span>
+            <span className="font-semibold text-ct-yellow">{state.xp} XP</span>
           </Link>
 
           <button
