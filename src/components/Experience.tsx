@@ -24,6 +24,12 @@ export function Experience() {
           {experiences.map((e, i) => (
             <li key={e.company} className="relative" style={{ ["--cin-i" as string]: i }}>
               <span
+                className="cin-chapter font-display"
+                aria-hidden
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span
                 className="cin-node absolute -left-[27px] top-5 grid h-4 w-4 place-items-center rounded-full border border-ct-base bg-ct-mauve sm:-left-[31px]"
                 aria-hidden
               />

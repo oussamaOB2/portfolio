@@ -1392,6 +1392,32 @@ html {
   opacity: clamp(0, calc(var(--cin-p) * 6), 1) * clamp(0, calc((1 - var(--cin-p)) * 9), 1);
   pointer-events: none;
 }
+/* Chapter ghost numerals: a depth layer that counter-parallaxes the cards. */
+.cin-chapter {
+  position: absolute;
+  top: -1.1rem;
+  right: -0.4rem;
+  font-size: clamp(4.5rem, 10vw, 7.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--ct-mauve) 12%, transparent);
+  /* Deeper than the cards: drifts the opposite way for parallax depth.
+     X-drift stays small so the numeral never crosses the section padding
+     (horizontal overflow); rotation and Y-drift carry the parallax. */
+  translate: calc(var(--cin-c) * 18px) calc(var(--cin-c) * -60px);
+  rotate: calc(var(--cin-c) * -1.5deg);
+  opacity: calc(clamp(0, calc(var(--cin-p) * var(--cin-n, 4) * 1.15 - var(--cin-i, 0) - 0.35), 1) * 0.75);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+/* Skill bars scrub-fill (reveal from the left) as the section scrolls through.
+   Uses clip-path, not scale: the bar keeps its layout box (no 0-width bars at
+   rest, no jitter in the percentage label) and is fully revealed at --cin-p>=0.65. */
+.cin-bar {
+  clip-path: inset(0 calc((1 - clamp(0, calc((var(--cin-p) - 0.12) * 1.9), 1)) * 100%) 0 0 round 999px);
+}
 /* Items rise into place one by one as the section scrolls (stagger via --cin-i). */
 .cin-timeline > li {
   translate: 0
@@ -1403,6 +1429,10 @@ html {
   );
 }
 @media (max-width: 767px) {
+  .cin-chapter {
+    right: 0.75rem;
+    font-size: 4rem;
+  }
   .cin-orbit-ring {
     width: 70vw;
     right: -30%;
@@ -1442,6 +1472,14 @@ html {
   .cin-sheen::after,
   .cin-timeline::after {
     display: none;
+  }
+  .cin-chapter {
+    translate: none !important;
+    rotate: none !important;
+    opacity: 0.75 !important;
+  }
+  .cin-bar {
+    clip-path: none !important;
   }
   .cin-timeline::before {
     scale: none !important;

@@ -61,7 +61,7 @@ export function Skills() {
                       aria-label={`${item.level} out of 5`}
                     >
                       <span
-                        className={`absolute inset-y-0 left-0 rounded-full ${toneBar[g.tone]}`}
+                        className={`cin-bar absolute inset-y-0 left-0 rounded-full ${toneBar[g.tone]}`}
                         style={{ width: `${item.level * 20}%` }}
                       />
                     </span>
@@ -75,7 +75,7 @@ export function Skills() {
       </div>
 
       <div id="education" className="mt-12 grid gap-4 lg:grid-cols-[1.4fr_0.6fr]">
-        <div className="card p-5 sm:p-6" data-scroll-card>
+        <div className="cin-sheen card p-5 sm:p-6" data-scroll-card>
           <p className="mb-4 flex items-center gap-2 font-display text-lg font-bold">
             <GraduationCap size={18} className="text-ct-mauve" aria-hidden /> Education
           </p>

@@ -271,19 +271,19 @@ export function AtlasAI() {
           </div>
         </div>
 
-        <div className="cin-sheen card reveal relative overflow-clip" data-scroll-card>
-          <div className="flex items-center justify-between gap-2 border-b border-ct-surface0/70 bg-ct-mantle/60 px-4 py-3">
-            <div className="flex items-center gap-2">
+        <div className="cin-sheen card reveal relative min-w-0 overflow-clip" data-scroll-card>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-ct-surface0/70 bg-ct-mantle/60 px-4 py-3">
+            <div className="flex min-w-0 items-center gap-2">
               <span className="relative block h-8 w-8 shrink-0 overflow-hidden rounded-full border border-ct-mauve/50 bg-ct-mantle">
                 <Image src="/avatar-chat.webp" alt="" width={32} height={32} className="h-full w-full object-cover" />
                 <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full border border-ct-mantle bg-ct-green" aria-hidden />
               </span>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm font-semibold leading-tight">Virtual Oussama</p>
-                <p className="font-mono text-xs text-ct-subtext0">AI twin · grounded · free LLM optional</p>
+                <p className="truncate font-mono text-xs text-ct-subtext0">AI twin · grounded · free LLM optional</p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <a
                 href={whatsappShareUrl(buildTranscript(messages))}
                 target="_blank"
@@ -459,7 +459,7 @@ export function AtlasAI() {
               e.preventDefault();
               send(input);
             }}
-            className="flex items-center gap-2 border-t border-ct-surface0/70 bg-ct-mantle/40 p-3"
+            className="flex min-w-0 items-center gap-2 border-t border-ct-surface0/70 bg-ct-mantle/40 p-3"
           >
             <label htmlFor="atlas-input" className="sr-only">
               Ask Virtual Oussama a question
