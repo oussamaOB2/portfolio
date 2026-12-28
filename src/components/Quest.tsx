@@ -68,7 +68,7 @@ export function Quest() {
         <span className="cin-rule" aria-hidden />
       </div>
 
-      <div className="card relative overflow-hidden p-5 sm:p-7" data-scroll-card>
+      <div className="cin-sheen card relative overflow-hidden p-5 sm:p-7" data-scroll-card>
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-ct-surface0" aria-hidden>
           <div
             className="h-full bg-gradient-to-r from-ct-blue via-ct-mauve to-ct-pink transition-[width] duration-500 ease-out"
