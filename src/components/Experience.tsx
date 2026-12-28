@@ -5,11 +5,11 @@ export function Experience() {
   return (
     <section id="experience" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="cin-rise mb-8 max-w-2xl">
-        <p className="section-label mb-2">Experience</p>
-        <h2 className="type-h2">
+        <p className="section-label mb-2" data-cin-reveal>Experience</p>
+        <h2 className="type-h2" data-cin-reveal style={{ ["--cin-delay" as string]: "60ms" }}>
           Work that reached production
         </h2>
-        <p className="type-lead mt-3">
+        <p className="type-lead mt-3" data-cin-reveal style={{ ["--cin-delay" as string]: "120ms" }}>
           Freelance delivery, startup internships and a QA automation role — each with a clear scope, a stack and outcomes.
         </p>
         <span className="cin-rule" aria-hidden />

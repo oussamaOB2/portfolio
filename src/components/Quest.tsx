@@ -58,11 +58,11 @@ export function Quest() {
   return (
     <section id="quest" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="cin-rise mb-8 max-w-2xl">
-        <p className="section-label mb-2">Recruiter Quest</p>
-        <h2 className="type-h2">
+        <p className="section-label mb-2" data-cin-reveal>Recruiter Quest</p>
+        <h2 className="type-h2" data-cin-reveal style={{ ["--cin-delay" as string]: "60ms" }}>
           A 2-minute challenge before you hire
         </h2>
-        <p className="type-lead mt-3">
+        <p className="type-lead mt-3" data-cin-reveal style={{ ["--cin-delay" as string]: "120ms" }}>
           Three simple steps. No signup, nothing to install. Try the product, see the thinking, then grab the CV.
         </p>
         <span className="cin-rule" aria-hidden />
@@ -117,6 +117,8 @@ export function Quest() {
             return (
               <li
                 key={s.id}
+                data-cin-reveal
+                style={{ ["--cin-delay" as string]: "60ms" }}
                 className={`relative rounded-xl border p-4 transition-colors ${
                   isDone
                     ? "border-ct-green/40 bg-ct-green/5"

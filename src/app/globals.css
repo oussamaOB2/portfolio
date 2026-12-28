@@ -1212,6 +1212,79 @@ html {
 }
 
 /* ============================================================
+   Section cinema v3 (cinematic-scroll-storytelling + choreograph):
+   - [data-cin-reveal]   one-shot entrances when the section enters
+                         (opacity + slight y/blur, staggered per item)
+   - [data-word-reveal]  scrubbed word-by-word reveal driven by --cin-p
+   - [data-cin-stack]    sticky stack: older cards recede as the next arrives
+   All driven by IntersectionObserver / ScrollMotion; nothing blocks scroll,
+   no transform is applied to buttons or links, and reduced-motion pins the
+   final state (every word visible, no transforms).
+   ============================================================ */
+html.cin-armed [data-cin-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+}
+html.cin-armed [data-cin-reveal].cin-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 620ms cubic-bezier(0.22, 0.8, 0.28, 1) var(--cin-delay, 0ms),
+    transform 780ms cubic-bezier(0.22, 0.8, 0.28, 1) var(--cin-delay, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-cin-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+/* Word-by-word scrub reveal (scroll-scrubbed-word-reveal): uses --cin-p as
+   the single source of truth; each word's --w is computed in CSS from its
+   index (--wi) and the count (--wc). Hidden words stay legible (0.28 op). */
+.wr-p {
+  --wr-reveal: 0.62;
+}
+.wr-word {
+  /* transform-only settle: the line is readable at full contrast, words lift
+     into their final baseline one by one as --wr-reveal approaches 1. */
+  display: inline-block;
+  translate: 0 calc((1 - clamp(0, calc(var(--wr-reveal) * var(--wc, 10) * 1.35 - var(--wi, 0)), 1)) * 0.32em);
+  rotate: calc((1 - clamp(0, calc(var(--wr-reveal) * var(--wc, 10) * 1.35 - var(--wi, 0)), 1)) * -1.2deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wr-word {
+    translate: none !important;
+    rotate: none !important;
+  }
+}
+/* Sticky card stack: each card sticks a little lower than the previous so the
+   next one arrives over it while the old one scales back and dims. */
+.cin-stack {
+  position: relative;
+}
+.cin-stack > * {
+  position: sticky;
+  top: calc(96px + var(--stack-i, 0) * 18px);
+  transform-origin: center top;
+}
+/* Experience rail: clips its left border and draws it with scaleY in the
+   timeline instead of animating the border itself. */
+.cin-rail {
+  position: relative;
+}
+.cin-rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 1px;
+  background: linear-gradient(180deg, var(--ct-surface0), var(--ct-surface1) 50%, var(--ct-surface0));
+  opacity: 0.9;
+  pointer-events: none;
+}
+/* ============================================================
    Section cinema — every [data-cinema] section reads two vars
    written once per frame by ScrollMotion:
      --cin-p  0 → 1 progress of the section through the viewport

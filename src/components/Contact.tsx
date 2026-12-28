@@ -42,15 +42,15 @@ export function Contact() {
         </div>
         <div className="relative grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
-            <p className="section-label mb-2">Contact</p>
-            <h2 className="type-h2">
+            <p className="section-label mb-2" data-cin-reveal>Contact</p>
+            <h2 className="type-h2" data-cin-reveal style={{ ["--cin-delay" as string]: "60ms" }}>
               Have a product to build or a role to fill?
             </h2>
-            <p className="mt-3 max-w-lg text-ct-subtext1">
+            <p className="mt-3 max-w-lg text-ct-subtext1" data-cin-reveal style={{ ["--cin-delay" as string]: "120ms" }}>
               Available for freelance projects and internship/junior roles in Tunis or remote. Tell me the goal, the constraint and the deadline — you get a reply within 24 hours.
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3" data-cin-reveal style={{ ["--cin-delay" as string]: "180ms" }}>
               <a
                 href={site.whatsapp}
                 target="_blank"
@@ -82,7 +82,7 @@ export function Contact() {
               </a>
             </div>
 
-            <div className="mt-7 grid gap-2 text-sm text-ct-subtext1 sm:grid-cols-2">
+            <div className="mt-7 grid gap-2 text-sm text-ct-subtext1 sm:grid-cols-2" data-cin-reveal style={{ ["--cin-delay" as string]: "240ms" }}>
               <button
                 type="button"
                 onClick={copyEmail}
@@ -120,14 +120,14 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="terminal reveal p-4 sm:p-5">
+          <div className="cin-sheen terminal reveal p-4 sm:p-5" data-scroll-card>
             <div className="mb-3 flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-ct-red" aria-hidden />
               <span className="h-2.5 w-2.5 rounded-full bg-ct-yellow" aria-hidden />
               <span className="h-2.5 w-2.5 rounded-full bg-ct-green" aria-hidden />
               <span className="ml-2 font-mono text-xs text-ct-subtext0">contact.json</span>
             </div>
-            <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-ct-subtext1">{`{
+            <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-ct-subtext1" data-cin-reveal style={{ ["--cin-delay" as string]: "120ms" }}>{`{
   "name": "${site.name}",
   "role": "${site.role}",
   "location": "${site.location}",

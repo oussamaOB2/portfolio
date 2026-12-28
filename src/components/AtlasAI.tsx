@@ -219,12 +219,12 @@ export function AtlasAI() {
     <section id="atlas" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
         <div className="cin-rise">
-          <p className="section-label mb-2">AI twin · Virtual Oussama</p>
-          <h2 className="type-h2">
+          <p className="section-label mb-2" data-cin-reveal>AI twin · Virtual Oussama</p>
+          <h2 className="type-h2" data-cin-reveal style={{ ["--cin-delay" as string]: "60ms" }}>
             An AI twin that answers for me
           </h2>
           <span className="cin-rule" aria-hidden />
-          <p className="type-lead mt-3">
+          <p className="type-lead mt-3" data-cin-reveal style={{ ["--cin-delay" as string]: "120ms" }}>
             Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page. Answers start from a local engine that runs in your browser; your question text and recent turns may be sent to a free LLM to rephrase the grounded answer, and microphone clips go to the transcription endpoint (Google Gemini) — nothing is stored or logged.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">

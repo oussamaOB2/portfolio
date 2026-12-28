@@ -27,6 +27,28 @@ export function ShinyText({ children, className }: { children: ReactNode; classN
   return <span className={`shiny-text ${className ?? ""}`}>{children}</span>;
 }
 
+/**
+ * Scroll-scrubbed word reveal (from the scroll-scrubbed-word-reveal skill).
+ * Splits plain text into word spans once on mount, computes each word's local
+ * progress in CSS from the section's --cin-p (no per-frame JS), keeps the
+ * sentence readable to screen readers via an aria-label, and falls back to
+ * fully visible text when JS or motion is unavailable.
+ */
+/**
+ * Sticky card stack container: children stick at staggered offsets so the next
+ * card arrives over the previous one (scroll-scrubbed stack from the
+ * cinematic-scroll-storytelling skill). CSS only; no JS.
+ */
+export function CinemaStack({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return <div className={`cin-stack ${className ?? ""}`}>{children}</div>;
+}
+
 export function Marquee({
   items,
   reverse = false,

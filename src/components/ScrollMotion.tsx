@@ -37,6 +37,13 @@ type CinemaItem = {
   lastC: number;
 };
 
+let rescanCallback: (() => void) | null = null;
+
+/** Re-observe [data-cin-reveal] elements mounted after initial scroll setup. */
+export function rescanCinemaReveals() {
+  rescanCallback?.();
+}
+
 export function ScrollMotion() {
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -47,6 +54,7 @@ export function ScrollMotion() {
     let startTimer = 0;
     let observer: MutationObserver | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    let revealObserver: IntersectionObserver | null = null;
     let active = false;
 
     const root = document.documentElement;
@@ -232,6 +240,13 @@ export function ScrollMotion() {
       observer = null;
       resizeObserver?.disconnect();
       resizeObserver = null;
+      revealObserver?.disconnect();
+      revealObserver = null;
+      rescanCallback = null;
+      root.classList.remove("cin-armed");
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>(".cin-in"))) {
+        el.classList.remove("cin-in");
+      }
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onResize);
       window.clearTimeout(startTimer);
@@ -244,6 +259,15 @@ export function ScrollMotion() {
       items = [];
       cinema = [];
       root.style.removeProperty("--scroll-progress");
+    };
+
+    // Expose a re-scan for elements mounted after start (tabs, filters, modals).
+    const rescanReveal = () => {
+      if (!active || !revealObserver) return;
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>("[data-cin-reveal]"))) {
+        if (el.classList.contains("cin-in")) continue;
+        revealObserver.observe(el);
+      }
     };
 
     const onResize = () => {
@@ -272,6 +296,29 @@ export function ScrollMotion() {
           schedule();
         });
         resizeObserver.observe(document.body);
+      }
+      // One-shot entrances: an element with data-cin-reveal fades/slides up the
+      // first time it enters the viewport, then stays. Only arm the hidden
+      // start state once JS is ready, so no-JS and reduced-motion visitors
+      // always see the content.
+      if (typeof IntersectionObserver !== "undefined" && !media.matches) {
+        root.classList.add("cin-armed");
+        revealObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              el.classList.add("cin-in");
+              revealObserver?.unobserve(el);
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+        );
+        for (const el of Array.from(document.querySelectorAll<HTMLElement>("[data-cin-reveal]"))) {
+          if (el.classList.contains("cin-in")) continue;
+          revealObserver.observe(el);
+        }
+        rescanCallback = rescanReveal;
       }
       document.fonts?.ready
         .then(() => {

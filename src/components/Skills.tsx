@@ -1,4 +1,5 @@
 import { Award, GraduationCap, Languages } from "lucide-react";
+import { WordReveal } from "@/components/ui/WordReveal";
 import { certifications, education, skillGroups, spokenLanguages } from "@/data/portfolio";
 
 const toneBorder: Record<string, string> = {
@@ -33,13 +34,14 @@ export function Skills() {
   return (
     <section id="skills" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="cin-rise mb-8 max-w-2xl">
-        <p className="section-label mb-2">Skills & education</p>
-        <h2 className="type-h2">
+        <p className="section-label mb-2" data-cin-reveal>Skills &amp; education</p>
+        <h2 className="type-h2" data-cin-reveal style={{ ["--cin-delay" as string]: "60ms" }}>
           A stack chosen for shipping
         </h2>
-        <p className="type-lead mt-3">
-          Six areas, each anchored in delivered projects — from full-stack and DevOps to AI agent management, MCP configuration and evals. Levels reflect real project usage, not tutorials.
-        </p>
+        <WordReveal
+          className="type-lead mt-3"
+          text="Six areas, each anchored in delivered projects — from full-stack and DevOps to AI agent management, MCP configuration and evals. Levels reflect real project usage, not tutorials."
+        />
         <span className="cin-rule" aria-hidden />
       </div>
 
