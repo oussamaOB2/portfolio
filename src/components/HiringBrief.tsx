@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Check, Download, Share2, Sparkles } from "lucide-react";
+import { Copy, Check, Download, Info, Share2 } from "lucide-react";
 import { projects, site, skillGroups } from "@/data/portfolio";
 import { useQuest } from "@/components/QuestProvider";
 
@@ -142,8 +142,13 @@ export function HiringBrief() {
       const a = document.createElement("a");
       a.href = url;
       a.download = "Oussama-Ben-Belgacem-Hiring-Brief.png";
+      a.style.display = "none";
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      // Revoking synchronously can cancel the download before Chrome starts
+      // reading the blob (flaky under load); release the URL after it settles.
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
     }, "image/png");
   };
 
@@ -172,7 +177,7 @@ export function HiringBrief() {
   };
 
   return (
-    <section id="brief" data-cinema className="mx-auto max-w-6xl px-4 pb-4 pt-6 sm:px-6">
+    <section id="brief" data-cinema data-chapter="07" className="mx-auto max-w-6xl px-4 pb-4 pt-6 sm:px-6">
       <div className="cin-beam-top card relative overflow-clip p-5 sm:p-7" data-scroll-card>
         <div className="cin-orbit" aria-hidden>
           <span className="cin-orbit-ring" />
@@ -206,7 +211,7 @@ export function HiringBrief() {
           </div>
         </div>
         <div className="mt-5 flex items-center gap-2 rounded-lg border border-ct-blue/25 bg-ct-blue/5 px-3 py-2 font-mono text-xs text-ct-subtext1">
-          <Sparkles size={13} className="shrink-0 text-ct-blue" aria-hidden />
+          <Info size={13} className="shrink-0 text-ct-blue" aria-hidden />
           The brief is generated locally in your browser as a 1200×630 PNG — no upload, no tracking, no signup.
         </div>
       </div>

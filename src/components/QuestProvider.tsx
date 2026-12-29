@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BADGES, earnedBadges, initialQuestState, levelFor, type LevelInfo, type QuestState } from "@/lib/quest";
+import { Zap } from "lucide-react";
 
 type QuestContextValue = {
   state: QuestState;
@@ -126,7 +127,7 @@ export function QuestProvider({ children }: { children: React.ReactNode }) {
       <div aria-live="polite" className="pointer-events-none fixed bottom-4 left-1/2 z-[100] -translate-x-1/2 px-4">
         {xpToast && (
           <div className="quest-toast flex items-center gap-2 rounded-full border border-ct-mauve/40 bg-ct-base/95 px-4 py-2 text-sm font-medium text-ct-text shadow-lg">
-            <span className="text-ct-yellow">✦</span>
+            <Zap size={13} className="text-ct-yellow" aria-hidden />
             {xpToast}
           </div>
         )}

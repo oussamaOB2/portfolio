@@ -5,6 +5,8 @@ import { ArrowUpRight, Check, Copy, Download, Mail, MapPin, Phone } from "lucide
 import { GithubIcon, LinkedinIcon, WhatsappIcon } from "@/components/BrandIcons";
 import { faqs, services, site } from "@/data/portfolio";
 import { useQuest } from "@/components/QuestProvider";
+import { Tilt } from "@/components/Tilt";
+import { WordReveal } from "@/components/ui/WordReveal";
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
@@ -33,7 +35,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <section id="contact" data-cinema data-chapter="06" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="cin-beam-top card relative overflow-clip p-6 sm:p-10" data-scroll-card>
         <div className="aurora pointer-events-none absolute inset-0 opacity-70" aria-hidden />
         <div className="cin-orbit" aria-hidden>
@@ -41,16 +43,15 @@ export function Contact() {
           <span className="cin-orbit-ring-2" />
         </div>
         <div className="relative grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div>
+          <div className="min-w-0">
             <p className="section-label mb-2" data-cin-reveal>Contact</p>
-            <h2 className="type-h2" data-cin-reveal style={{ ["--cin-delay" as string]: "60ms" }}>
-              Have a product to build or a role to fill?
-            </h2>
-            <p className="mt-3 max-w-lg text-ct-subtext1" data-cin-reveal style={{ ["--cin-delay" as string]: "120ms" }}>
-              Available for freelance projects and internship/junior roles in Tunis or remote. Tell me the goal, the constraint and the deadline — you get a reply within 24 hours.
-            </p>
+            <WordReveal as="h2" className="type-h2" text="Have a product to build or a role to fill?" />
+            <WordReveal
+              className="mt-3 max-w-lg text-ct-subtext1"
+              text="Available for freelance projects and internship/junior roles in Tunis or remote. Tell me the goal, the constraint and the deadline — you get a reply within 24 hours."
+            />
 
-            <div className="mt-6 flex flex-wrap gap-3" data-cin-reveal style={{ ["--cin-delay" as string]: "180ms" }}>
+            <div className="mt-6 flex flex-wrap gap-3" data-cin-reveal="fade" style={{ ["--cin-delay" as string]: "180ms" }}>
               <a
                 href={site.whatsapp}
                 target="_blank"
@@ -82,7 +83,7 @@ export function Contact() {
               </a>
             </div>
 
-            <div className="mt-7 grid gap-2 text-sm text-ct-subtext1 sm:grid-cols-2" data-cin-reveal style={{ ["--cin-delay" as string]: "240ms" }}>
+            <div className="mt-7 grid gap-2 text-sm text-ct-subtext1 sm:grid-cols-2" data-cin-reveal="fade" style={{ ["--cin-delay" as string]: "240ms" }}>
               <button
                 type="button"
                 onClick={copyEmail}
@@ -120,7 +121,8 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="cin-sheen terminal reveal p-4 sm:p-5" data-scroll-card>
+          <Tilt className="min-w-0 [perspective:1200px]">
+          <div className="cin-sheen terminal reveal min-w-0 p-4 sm:p-5" data-scroll-card>
             <div className="mb-3 flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-ct-red" aria-hidden />
               <span className="h-2.5 w-2.5 rounded-full bg-ct-yellow" aria-hidden />
@@ -139,10 +141,11 @@ export function Contact() {
   "services": ${JSON.stringify(services.map((s) => s.title))}
 }`}</pre>
             <div className="mt-4 flex items-center justify-between rounded-lg border border-ct-green/25 bg-ct-green/10 px-3 py-2 font-mono text-xs text-ct-green">
-              <span>{state.contacted ? "✓ contact tracked — +25 XP earned" : "tip: reaching out unlocks the Connected badge"}</span>
+              <span>{state.contacted ? "Contact tracked — +25 XP earned" : "Reaching out unlocks the Connected badge"}</span>
               <ArrowUpRight size={12} aria-hidden />
             </div>
           </div>
+          </Tilt>
         </div>
       </div>
 
@@ -153,13 +156,13 @@ export function Contact() {
 
 function Faq() {
   return (
-    <div id="faq" className="mt-16">
-      <div className="mb-6 max-w-2xl">
-        <p className="section-label mb-2">FAQ</p>
-        <h2 className="type-h2-sm">
-          Questions recruiters and clients ask
-        </h2>
-      </div>
+      <div id="faq" className="mt-16">
+        <div className="mb-6 max-w-2xl">
+          <p className="section-label mb-2" data-cin-reveal>FAQ</p>
+          <h2 className="type-h2-sm" data-cin-reveal style={{ ["--cin-delay" as string]: "60ms" }}>
+            Questions recruiters and clients ask
+          </h2>
+        </div>
       <div className="grid gap-3 md:grid-cols-2" data-scroll-group>
         {faqs.map((f) => (
           <details

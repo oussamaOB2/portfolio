@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, AudioLines } from "lucide-react";
 import { storyState } from "@/lib/story";
 import { ShinyText } from "@/components/ui/magic";
 
@@ -243,7 +243,7 @@ export function CinematicStory() {
                         onClick={() => window.dispatchEvent(new CustomEvent("open-interview"))}
                         className="btn btn-ghost"
                       >
-                        <Sparkles size={15} aria-hidden /> Interview with Oussama
+                        <AudioLines size={15} aria-hidden /> Interview with Oussama
                       </button>
                     </div>
                     <p className="mt-4 font-mono text-xs text-ct-subtext0">

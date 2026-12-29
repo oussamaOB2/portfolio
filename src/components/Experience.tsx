@@ -1,17 +1,17 @@
 import { Briefcase, ExternalLink, MapPin } from "lucide-react";
 import { experiences, workProcess as process, services } from "@/data/portfolio";
+import { WordReveal } from "@/components/ui/WordReveal";
 
 export function Experience() {
   return (
-    <section id="experience" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <section id="experience" data-cinema data-chapter="03" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="cin-rise mb-8 max-w-2xl">
         <p className="section-label mb-2" data-cin-reveal>Experience</p>
-        <h2 className="type-h2" data-cin-reveal style={{ ["--cin-delay" as string]: "60ms" }}>
-          Work that reached production
-        </h2>
-        <p className="type-lead mt-3" data-cin-reveal style={{ ["--cin-delay" as string]: "120ms" }}>
-          Freelance delivery, startup internships and a QA automation role — each with a clear scope, a stack and outcomes.
-        </p>
+        <WordReveal as="h2" className="type-h2" text="Work that reached production" />
+        <WordReveal
+          className="type-lead mt-3"
+          text="Freelance delivery, startup internships and a QA automation role — each with a clear scope, a stack and outcomes."
+        />
         <span className="cin-rule" aria-hidden />
       </div>
 
@@ -89,20 +89,20 @@ export function Experience() {
         </ol>
 
         <div className="space-y-4">
-          <div id="services" className="card scroll-mt-24 p-5" data-scroll-card>
+          <div id="services" className="cin-sheen card scroll-mt-24 p-5" data-scroll-card>
             <p className="section-label mb-2">Services for clients</p>
             <ul className="space-y-3">
               {services.map((s) => (
                 <li key={s.title} className="border-b border-ct-surface0/60 pb-3 last:border-0 last:pb-0">
                   <p className="text-[15px] font-semibold leading-snug text-ct-text">{s.title}</p>
                   <p className="mt-1 text-xs leading-relaxed text-ct-subtext1">{s.detail}</p>
-                  <p className="mt-1 font-mono text-xs text-ct-green">→ {s.deliverable}</p>
+                  <p className="mt-1 font-mono text-xs text-ct-green">{s.deliverable}</p>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="card p-5" data-scroll-card>
+          <div className="cin-sheen card p-5" data-scroll-card>
             <p className="section-label mb-2">How I work</p>
             <ol className="space-y-3">
               {process.map((p, i) => (

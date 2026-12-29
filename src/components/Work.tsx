@@ -7,6 +7,7 @@ import { ArrowUpRight, ExternalLink, Layers, Target, X } from "lucide-react";
 import { GithubIcon } from "@/components/BrandIcons";
 import { projects, type Project } from "@/data/portfolio";
 import { useQuest } from "@/components/QuestProvider";
+import { WordReveal } from "@/components/ui/WordReveal";
 
 const categoryColor: Record<Project["category"], string> = {
   "AI & Data": "text-ct-peach border-ct-peach/30 bg-ct-peach/10",
@@ -57,19 +58,18 @@ export function Work() {
   }, [active]);
 
   return (
-    <section id="work" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <section id="work" data-cinema data-chapter="01" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="cin-rise mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
           <p className="section-label mb-2" data-cin-reveal>Selected work</p>
-          <h2 className="type-h2" data-cin-reveal style={{ ["--cin-delay" as string]: "60ms" }}>
-            Products, platforms & case studies
-          </h2>
-          <p className="type-lead mt-3" data-cin-reveal style={{ ["--cin-delay" as string]: "120ms" }}>
-            Real systems delivered for startups, clients and coursework — with the problem, the architecture and the numbers behind each one.
-          </p>
+          <WordReveal as="h2" className="type-h2" text="Products, platforms & case studies" />
+          <WordReveal
+            className="type-lead mt-3"
+            text="Real systems delivered for startups, clients and coursework — with the problem, the architecture and the numbers behind each one."
+          />
           <span className="cin-rule" aria-hidden />
         </div>
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter projects by category" data-cin-reveal style={{ ["--cin-delay" as string]: "180ms" }}>
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter projects by category" data-cin-reveal="fade" style={{ ["--cin-delay" as string]: "180ms" }}>
           {categories.map((c) => (
             <button
               key={c}

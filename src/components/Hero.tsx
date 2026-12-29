@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Check, Copy, Download, Mail, MapPin, Sparkles } from "lucide-react";
+import { AudioLines, Check, Clock, Copy, Download, Mail, MapPin } from "lucide-react";
 import { site, stats } from "@/data/portfolio";
 import { useQuest } from "@/components/QuestProvider";
 import { Tilt } from "@/components/Tilt";
@@ -93,7 +93,7 @@ export function Hero() {
               }}
               className="btn btn-primary"
             >
-              <Sparkles size={16} aria-hidden /> Start interviewing with Oussama
+              <AudioLines size={16} aria-hidden /> Start interviewing with Oussama
             </button>
             <a href="#contact" className="btn btn-ghost" onClick={() => award("section:contact", 10, "Explored a section", true)}>
               <Mail size={16} aria-hidden /> Start a project
@@ -116,11 +116,9 @@ export function Hero() {
             <span className="inline-flex items-center gap-1.5 font-mono text-xs">
               <span className="text-ct-subtext0">EN · FR · AR</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs">
-              <span className="text-ct-yellow">✦</span> {site.role}
-            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs">{site.role}</span>
             <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ct-green">
-              <Sparkles size={12} aria-hidden /> Replies in under 24h · live projects below
+              <Clock size={12} aria-hidden /> Replies in under 24h · live projects below
             </span>
           </div>
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CornerDownLeft, ExternalLink, Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { AudioLines, Check, CornerDownLeft, ExternalLink, MessageCircle, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-react";
 import { WhatsappIcon } from "@/components/BrandIcons";
 import { answerQuestion, followUpSuggestions, suggestedQuestions, type AssistantAnswer, type AssistantIntent } from "@/lib/assistant";
 import { askOnline, type AskTurn } from "@/lib/ask";
@@ -267,32 +267,12 @@ export function FloatingChat() {
           setWelcomeOpen(false);
           setOpen((v) => !v);
         }}
-        className={`chat-launcher fixed bottom-4 right-4 z-[85] grid h-14 w-14 place-items-center overflow-visible rounded-full text-ct-crust shadow-[0_10px_30px_-8px_color-mix(in_srgb,var(--ct-mauve)_80%,transparent)] transition-transform hover:scale-105 active:scale-95 ${open ? "" : "chat-launcher-pulse"}`}
+        className="chat-launcher fixed bottom-4 right-4 z-[85] grid h-12 w-12 place-items-center rounded-full text-ct-crust"
         aria-label={open ? "Close Virtual Oussama chat" : "Ask Virtual Oussama"}
         aria-expanded={open}
         aria-controls="floating-chat"
       >
-        <span className="relative block h-full w-full overflow-hidden rounded-full border-2 border-ct-mauve/70 bg-ct-mantle">
-          <Image
-            src="/avatar-chat.webp"
-            alt="Virtual Oussama"
-            width={56}
-            height={56}
-            className={`h-full w-full object-cover transition-all ${open ? "scale-90 opacity-30" : ""}`}
-            priority={false}
-          />
-          {open && (
-            <span className="absolute inset-0 grid place-items-center bg-ct-crust/55 text-ct-mauve">
-              <X size={20} aria-hidden />
-            </span>
-          )}
-        </span>
-        {!open && (
-          <>
-            <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-ct-base bg-ct-green pulse-dot" aria-hidden />
-            <span className="chat-launcher-ring" aria-hidden />
-          </>
-        )}
+        {open ? <X size={18} aria-hidden /> : <MessageCircle size={20} aria-hidden />}
       </button>
 
       {welcomeOpen && !open && (
@@ -384,11 +364,11 @@ export function FloatingChat() {
                   setOpen(false);
                   window.dispatchEvent(new CustomEvent("open-interview"));
                 }}
-                className="grid h-8 w-8 place-items-center rounded-lg border border-ct-mauve/40 text-ct-mauve transition-colors hover:bg-ct-mauve/10"
-                title="Interview with Virtual Oussama"
-                aria-label="Interview with Virtual Oussama"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-ct-mauve/40 px-2 font-mono text-xs text-ct-mauve transition-colors hover:bg-ct-mauve/10"
+                title="Open the voice interview with the 3D avatar"
+                aria-label="Open the voice interview with the 3D avatar"
               >
-                <Sparkles size={14} aria-hidden />
+                <AudioLines size={13} aria-hidden /> Interview
               </button>
               <a
                 href={whatsappShareUrl(buildTranscript(messages))}

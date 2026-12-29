@@ -1,7 +1,6 @@
 export type Badge = {
   id: string;
   name: string;
-  emoji: string;
   description: string;
 };
 
@@ -30,23 +29,23 @@ export const initialQuestState: QuestState = {
 };
 
 export const LEVELS = [
-  { min: 0, name: "Visitor", icon: "◆" },
-  { min: 40, name: "Talent Scout", icon: "◈" },
-  { min: 100, name: "Stack Insider", icon: "✦" },
-  { min: 180, name: "Hiring Legend", icon: "★" },
+  { min: 0, name: "Visitor" },
+  { min: 40, name: "Talent Scout" },
+  { min: 100, name: "Stack Insider" },
+  { min: 180, name: "Hiring Legend" },
 ] as const;
 
 export const BADGES: Badge[] = [
-  { id: "scout", name: "Quick Check", emoji: "🧭", description: "Try 2 actions on the page" },
-  { id: "case-explorer", name: "Case Explorer", emoji: "🔎", description: "Open 2 project case studies" },
-  { id: "prompt-engineer", name: "Curious", emoji: "🤖", description: "Ask Virtual Oussama 2 questions" },
-  { id: "role-matcher", name: "Role Matcher", emoji: "🎯", description: "Run a role-fit match" },
-  { id: "quiz-ace", name: "Quiz Ace", emoji: "🧠", description: "Answer all 3 quiz questions correctly" },
-  { id: "terminal-native", name: "Terminal Native", emoji: "⌨️", description: "Run 2 terminal commands" },
-  { id: "cv-collector", name: "CV Collector", emoji: "📄", description: "Download the one-page CV" },
-  { id: "connected", name: "Connected", emoji: "✉️", description: "Reach out via email or LinkedIn" },
-  { id: "theme-hacker", name: "Theme Hacker", emoji: "🎨", description: "Switch the palette once" },
-  { id: "legend", name: "Hiring Legend", emoji: "🏆", description: "Reach the Hiring Legend level" },
+  { id: "scout", name: "Quick Check", description: "Try 2 actions on the page" },
+  { id: "case-explorer", name: "Case Explorer", description: "Open 2 project case studies" },
+  { id: "prompt-engineer", name: "Curious", description: "Ask Virtual Oussama 2 questions" },
+  { id: "role-matcher", name: "Role Matcher", description: "Run a role-fit match" },
+  { id: "quiz-ace", name: "Quiz Ace", description: "Answer all 3 quiz questions correctly" },
+  { id: "terminal-native", name: "Terminal Native", description: "Run 2 terminal commands" },
+  { id: "cv-collector", name: "CV Collector", description: "Download the one-page CV" },
+  { id: "connected", name: "Connected", description: "Reach out via email or LinkedIn" },
+  { id: "theme-hacker", name: "Theme Hacker", description: "Switch the palette once" },
+  { id: "legend", name: "Hiring Legend", description: "Reach the Hiring Legend level" },
 ];
 
 export type LevelInfo = {

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CornerDownLeft, Download, ExternalLink, Mic, MicOff, ShieldCheck, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { AudioLines, Check, CornerDownLeft, Download, ExternalLink, Mic, MicOff, ShieldCheck, Timer, Volume2, VolumeX, X } from "lucide-react";
 import { WhatsappIcon } from "@/components/BrandIcons";
 import { Avatar3D } from "@/components/Avatar3D";
 import { buildInterviewAnswer, interviewStarters, spokenAnswer } from "@/lib/interview";
@@ -816,7 +816,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
 
             <div className="mt-3 space-y-1.5 rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 p-3">
               <p className="flex items-center gap-1.5 font-mono text-xs text-ct-blue">
-                <Sparkles size={12} aria-hidden /> {engineText}
+                <AudioLines size={12} aria-hidden /> {engineText}
               </p>
               {engine === "browser" && (
                 <p className="text-xs leading-snug text-ct-subtext0">{copy.fallbackNote}</p>
@@ -940,7 +940,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
                 disabled={busy}
                 className="inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-ct-mauve/50 bg-ct-mauve/10 px-3 py-2 text-xs font-semibold text-ct-mauve transition-colors hover:bg-ct-mauve/20 disabled:opacity-50"
               >
-                <Sparkles size={12} aria-hidden /> {copy.pitchCta}
+                <Timer size={12} aria-hidden /> {copy.pitchCta}
               </button>
               <p className="w-full text-center font-mono text-[11px] leading-snug text-ct-subtext0">{copy.hireNote}</p>
             </div>

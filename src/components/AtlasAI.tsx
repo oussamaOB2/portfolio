@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CornerDownLeft, ExternalLink, Mic, MicOff, Send, Sparkles, User, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, Check, CornerDownLeft, ExternalLink, Mic, MicOff, Quote, Search, Send, ShieldCheck, User, Volume2, VolumeX } from "lucide-react";
 import { WhatsappIcon } from "@/components/BrandIcons";
 import { answerQuestion, followUpSuggestions, suggestedQuestions, type AssistantAnswer, type AssistantIntent } from "@/lib/assistant";
 import { askOnline, type AskTurn } from "@/lib/ask";
@@ -11,6 +11,7 @@ import { buildTranscript, relayChatToOwner, whatsappShareUrl } from "@/lib/relay
 import { useQuest } from "@/components/QuestProvider";
 import { canSynthesizeSpeech, speakText } from "@/lib/voice";
 import { useVoiceInput } from "@/lib/useVoiceInput";
+import { WordReveal } from "@/components/ui/WordReveal";
 
 type Message = {
   id: number;
@@ -216,24 +217,23 @@ export function AtlasAI() {
       : voice.note;
 
   return (
-    <section id="atlas" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <section id="atlas" data-cinema data-chapter="02" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
         <div className="cin-rise">
           <p className="section-label mb-2" data-cin-reveal>AI twin · Virtual Oussama</p>
-          <h2 className="type-h2" data-cin-reveal style={{ ["--cin-delay" as string]: "60ms" }}>
-            An AI twin that answers for me
-          </h2>
+          <WordReveal as="h2" className="type-h2" text="An AI twin that answers for me" />
           <span className="cin-rule" aria-hidden />
-          <p className="type-lead mt-3" data-cin-reveal style={{ ["--cin-delay" as string]: "120ms" }}>
-            Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page. Answers start from a local engine that runs in your browser; your question text and recent turns may be sent to a free LLM to rephrase the grounded answer, and microphone clips go to the transcription endpoint (Google Gemini) — nothing is stored or logged.
-          </p>
+          <WordReveal
+            className="type-lead mt-3"
+            text="Not a chatbot bolted on top. Virtual Oussama indexes the same content you see on this page and answers with citations — the retrieval pattern used in SmartDocs AI. He lives in the corner bubble on every page. Answers start from a local engine that runs in your browser; your question text and recent turns may be sent to a free LLM to rephrase the grounded answer, and microphone clips go to the transcription endpoint (Google Gemini) — nothing is stored or logged."
+          />
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("open-interview"))}
               className="btn btn-primary"
             >
-              <Sparkles size={15} aria-hidden /> Start interviewing with Oussama
+              <AudioLines size={15} aria-hidden /> Start interviewing with Oussama
             </button>
             <span className="inline-flex items-center rounded-full border border-ct-surface1 px-2.5 py-1 font-mono text-xs text-ct-subtext0">
               EN · FR · AR voice clone · consent-gated
@@ -242,13 +242,13 @@ export function AtlasAI() {
 
           <div className="mt-5 space-y-2.5" data-scroll-group>
             {[
-              ["BM25-style retrieval", "Ranked passages from projects, experience, skills and FAQ"],
-              ["Grounded citations", "Every answer links back to the section it came from"],
-              ["Voice in & out", "Ask by microphone and hear answers spoken aloud — grounded facts, optional free-LLM phrasing"],
-              ["Grounded by design", "A local BM25 twin answers first; an optional free LLM only rephrases verified portfolio facts, with instant fallback"],
-            ].map(([t, d]) => (
+              { icon: Search, t: "BM25-style retrieval", d: "Ranked passages from projects, experience, skills and FAQ" },
+              { icon: Quote, t: "Grounded citations", d: "Every answer links back to the section it came from" },
+              { icon: Mic, t: "Voice in & out", d: "Ask by microphone and hear answers spoken aloud — grounded facts, optional free-LLM phrasing" },
+              { icon: ShieldCheck, t: "Grounded by design", d: "A local BM25 twin answers first; an optional free LLM only rephrases verified portfolio facts, with instant fallback" },
+            ].map(({ icon: Icon, t, d }) => (
               <div key={t} className="flex gap-3 rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 p-3">
-                <Sparkles size={16} className="mt-0.5 shrink-0 text-ct-yellow" aria-hidden />
+                <Icon size={16} className="mt-0.5 shrink-0 text-ct-subtext1" aria-hidden />
                 <div>
                   <p className="text-sm font-semibold text-ct-text">{t}</p>
                   <p className="text-xs leading-relaxed text-ct-subtext0">{d}</p>

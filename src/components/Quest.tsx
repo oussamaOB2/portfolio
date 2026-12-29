@@ -1,10 +1,41 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, Download, Lightbulb, Mail, RotateCcw, Sparkles, Trophy } from "lucide-react";
+import {
+  ArrowRight,
+  Brain,
+  Check,
+  Compass,
+  Download,
+  FileText,
+  Keyboard,
+  Lightbulb,
+  ListChecks,
+  Mail,
+  MessageCircle,
+  Palette,
+  RotateCcw,
+  Search,
+  Target,
+  Trophy,
+} from "lucide-react";
 import { badgeMeta, useQuest } from "@/components/QuestProvider";
 import { quizQuestions, site } from "@/data/portfolio";
 import { BADGES } from "@/lib/quest";
+import { WordReveal } from "@/components/ui/WordReveal";
+
+const badgeIcon: Record<string, typeof Brain> = {
+  scout: Compass,
+  "case-explorer": Search,
+  "prompt-engineer": MessageCircle,
+  "role-matcher": Target,
+  "quiz-ace": Brain,
+  "terminal-native": Keyboard,
+  "cv-collector": FileText,
+  connected: Mail,
+  "theme-hacker": Palette,
+  legend: Trophy,
+};
 
 const STEPS = [
   {
@@ -56,15 +87,14 @@ export function Quest() {
   const quizDone = state.answers.length;
 
   return (
-    <section id="quest" data-cinema className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <section id="quest" data-cinema data-chapter="05" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="cin-rise mb-8 max-w-2xl">
-        <p className="section-label mb-2" data-cin-reveal>Recruiter Quest</p>
-        <h2 className="type-h2" data-cin-reveal style={{ ["--cin-delay" as string]: "60ms" }}>
-          A 2-minute challenge before you hire
-        </h2>
-        <p className="type-lead mt-3" data-cin-reveal style={{ ["--cin-delay" as string]: "120ms" }}>
-          Three simple steps. No signup, nothing to install. Try the product, see the thinking, then grab the CV.
-        </p>
+          <p className="section-label mb-2" data-cin-reveal>Recruiter Quest</p>
+          <WordReveal as="h2" className="type-h2" text="A 2-minute challenge before you hire" />
+        <WordReveal
+          className="type-lead mt-3"
+          text="Three simple steps. No signup, nothing to install. Try the product, see the thinking, then grab the CV."
+        />
         <span className="cin-rule" aria-hidden />
       </div>
 
@@ -94,7 +124,7 @@ export function Quest() {
           </div>
           <div className="flex items-center gap-2">
             <span className="rounded-full border border-ct-yellow/30 bg-ct-yellow/10 px-3 py-1 font-mono text-xs text-ct-yellow">
-              {level.current.icon} {level.current.name} · {state.xp} XP
+              {level.current.name} · {state.xp} XP
             </span>
             <button
               type="button"
@@ -117,7 +147,7 @@ export function Quest() {
             return (
               <li
                 key={s.id}
-                data-cin-reveal
+                data-cin-reveal="fade"
                 style={{ ["--cin-delay" as string]: "60ms" }}
                 className={`relative rounded-xl border p-4 transition-colors ${
                   isDone
@@ -168,8 +198,8 @@ export function Quest() {
         {allDone && (
           <div className="card-in mt-6 overflow-hidden rounded-2xl border border-ct-yellow/40 bg-gradient-to-br from-ct-yellow/10 via-ct-mantle/60 to-ct-mauve/10 p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-ct-yellow/40 bg-ct-yellow/15 text-3xl" aria-hidden>
-                🏆
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-ct-yellow/40 bg-ct-yellow/15 text-ct-yellow" aria-hidden>
+                <Trophy size={26} />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-display text-xl font-bold text-ct-text">You have seen how Oussama builds.</p>
@@ -203,7 +233,7 @@ export function Quest() {
         <div className="card p-5 sm:p-6">
           <div className="mb-3 flex items-center justify-between gap-2">
             <p className="flex items-center gap-2 font-display text-lg font-bold">
-              <Sparkles size={17} className="text-ct-blue" aria-hidden /> Bonus: 3 quick questions
+              <ListChecks size={17} className="text-ct-blue" aria-hidden /> Bonus: 3 quick questions
             </p>
             <span className="font-mono text-xs text-ct-subtext0">
               {Math.min(quizDone, quizQuestions.length)}/{quizQuestions.length} correct
@@ -291,8 +321,11 @@ export function Quest() {
                   }`}
                   title={b.description}
                 >
-                  <span className={`text-base ${earned ? "" : "grayscale opacity-45"}`} aria-hidden>
-                    {b.emoji}
+                  <span className={`shrink-0 ${earned ? "text-ct-yellow" : "text-ct-subtext0 opacity-50"}`} aria-hidden>
+                    {(() => {
+                      const Icon = badgeIcon[b.id] ?? Trophy;
+                      return <Icon size={15} />;
+                    })()}
                   </span>
                   <div className="min-w-0">
                     <p className={`truncate text-xs font-semibold ${earned ? "text-ct-text" : "text-ct-subtext0"}`}>

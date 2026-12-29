@@ -681,8 +681,18 @@ html[data-intro="off"] .intro-root {
 .reveal {
   opacity: 1;
 }
+/* Fade in place: this class also wraps answer blocks that contain the
+   "Next question" button, so it must not translate/scale a clickable target. */
 .card-in {
-  animation: modal-card-in 320ms cubic-bezier(0.22, 0.8, 0.28, 1) both;
+  animation: card-fade-in 200ms ease-out both;
+}
+@keyframes card-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .modal-in {
   animation: modal-fade 160ms ease-out both;
@@ -797,8 +807,12 @@ html {
   );
 }
 .chat-launcher {
-  background: linear-gradient(135deg, var(--ct-mauve), var(--ct-blue) 55%, var(--ct-pink));
-  padding: 2px;
+  background: var(--ct-mauve);
+  color: var(--ct-crust);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--ct-mauve) 60%, transparent);
+}
+.chat-launcher:hover {
+  background: var(--ct-lavender);
 }
 .chat-launcher-pulse {
   animation: launcher-bob 3.2s ease-in-out infinite;
@@ -1225,6 +1239,11 @@ html.cin-armed [data-cin-reveal] {
   opacity: 0;
   transform: translate3d(0, 26px, 0);
 }
+/* Containers that hold buttons/links fade in place instead of sliding: a
+   moving hit target can slip out from under a click. */
+html.cin-armed [data-cin-reveal="fade"] {
+  transform: none;
+}
 html.cin-armed [data-cin-reveal].cin-in {
   opacity: 1;
   transform: translate3d(0, 0, 0);
@@ -1295,13 +1314,71 @@ html.cin-armed [data-cin-reveal].cin-in {
 [data-cinema] {
   --cin-p: 0;
   --cin-c: 0;
-  /* Parallax spotlight: a faint glow rises through the section as it scrolls. */
-  background-image: radial-gradient(
-    46rem 32rem at 50% calc(58% - var(--cin-c) * 42%),
-    color-mix(in srgb, var(--ct-mauve) 9%, transparent),
-    transparent 70%
-  );
+  /* Scroll-linked atmosphere: a spotlight rises through the section while two
+     faint colour pools drift in opposite directions with progress. */
+  background-image:
+    radial-gradient(
+      46rem 32rem at 50% calc(58% - var(--cin-c) * 42%),
+      color-mix(in srgb, var(--ct-mauve) 9%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      38rem 26rem at calc(8% + var(--cin-p) * 16%) calc(16% + var(--cin-c) * 28%),
+      color-mix(in srgb, var(--ct-blue) 8%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      34rem 24rem at calc(94% - var(--cin-p) * 16%) calc(80% - var(--cin-c) * 30%),
+      color-mix(in srgb, var(--ct-pink) 6%, transparent),
+      transparent 65%
+    );
   background-repeat: no-repeat;
+}
+/* Section chapter watermark (data-chapter="01"): a huge ghost numeral behind the
+   content that counter-parallaxes with --cin-c, same depth idea as .cin-chapter
+   but at section scale. No isolation/z-index on the section itself: that would
+   turn it into a stacking context and trap fixed modals (z-[80]) under later
+   sections. The negative-z pseudo paints behind the section content inside
+   main's stacking context while the section stays transparent to z-index. */
+[data-cinema][data-chapter] {
+  position: relative;
+  overflow-x: clip;
+}
+[data-cinema][data-chapter]::before {
+  content: attr(data-chapter);
+  position: absolute;
+  top: -0.6rem;
+  right: 0.5rem;
+  z-index: -1;
+  font-family: var(--font-display);
+  font-size: clamp(5.5rem, 16vw, 12.5rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  color: color-mix(in srgb, var(--ct-mauve) 11%, transparent);
+  translate: calc(var(--cin-c) * 16px) calc(var(--cin-c) * -64px);
+  rotate: calc(var(--cin-c) * -1.6deg);
+  opacity: clamp(0, calc(var(--cin-p) * 4), 1);
+  pointer-events: none;
+  user-select: none;
+}
+/* Section progress rail: a thin scrub line in the left margin on wide screens,
+   filling as the section passes (same role as the story progress bar). */
+@media (min-width: 1280px) {
+  [data-cinema][data-chapter]::after {
+    content: "";
+    position: absolute;
+    left: -2.5rem;
+    top: 4rem;
+    bottom: 4rem;
+    width: 2px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--ct-mauve), var(--ct-blue));
+    transform-origin: top center;
+    scale: 1 clamp(0, var(--cin-p), 1);
+    opacity: 0.55;
+    pointer-events: none;
+  }
 }
 .cin-rule {
   display: block;
@@ -1540,6 +1617,11 @@ html.cin-armed [data-cin-reveal].cin-in {
   }
   .cin-orbit {
     display: none;
+  }
+  [data-cinema][data-chapter]::before {
+    translate: none !important;
+    rotate: none !important;
+    opacity: 0.8 !important;
   }
   .cin-sheen::before,
   .cin-sheen::after,

@@ -154,7 +154,6 @@ export function Nav() {
             className="nav-xp hidden items-center gap-2 rounded-xl px-2.5 py-2 font-mono text-xs font-medium text-ct-yellow md:flex"
             aria-label={`Recruiter level ${level.current.name} ${state.xp} XP`}
           >
-            <span aria-hidden>{level.current.icon}</span>
             <span className="hidden max-w-[7.5rem] truncate min-[1700px]:inline">{level.current.name}</span>
             <span className="font-semibold text-ct-yellow">{state.xp} XP</span>
           </Link>
