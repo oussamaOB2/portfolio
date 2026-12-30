@@ -278,6 +278,7 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
   const objectUrlRef = useRef<string | null>(null);
   const stopSpeechRef = useRef<(() => void) | null>(null);
   const analyserRef = useRef<AudioAnalyser | null>(null);
+  const ttsCacheRef = useRef<Map<string, Blob>>(new Map());
   const envelopeRef = useRef<SpeechEnvelope | null>(null);
   const speechStartRef = useRef(0);
   const speechActiveRef = useRef(false);
@@ -355,6 +356,35 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
       cancelled = true;
     };
   }, [open]);
+
+  // Warm the voice cache for the greeting and the 30-second pitch once the
+  // neural engine is confirmed, so the first tap plays with zero latency.
+  useEffect(() => {
+    if (!open || engine !== "neural" || !consentRef.current) return;
+    let cancelled = false;
+    const warm = (text: string) => {
+      const clean = spokenAnswer(text).slice(0, 350);
+      const key = `${lang}:${clean}`;
+      if (!clean || ttsCacheRef.current.has(key)) return;
+      fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean, language: lang, format: "wav", consent: true }),
+      })
+        .then((res) => (res.ok ? res.blob() : null))
+        .then((blob) => {
+          if (cancelled || !blob || blob.size === 0) return;
+          if (ttsCacheRef.current.size >= 24) ttsCacheRef.current.clear();
+          ttsCacheRef.current.set(key, blob);
+        })
+        .catch(() => {});
+    };
+    warm(INTERVIEW_COPY[lang].initial);
+    warm(buildInterviewAnswer(lang, pitchQuestion[lang]).text);
+    return () => {
+      cancelled = true;
+    };
+  }, [open, engine, lang, consent]);
 
   useEffect(() => {
     if (open) {
@@ -479,19 +509,28 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
       }
 
       try {
-        const res = await fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean, language: locale, format: "wav", consent: consentRef.current }),
-        });
-        if (!res.ok) {
-          speakBrowser();
-          return;
-        }
-        const blob = await res.blob();
-        if (blob.size === 0) {
-          speakBrowser();
-          return;
+        // Session cache of synthesized WAVs keyed by language + text: the
+        // 30-second pitch button, repeated social replies and back-navigation
+        // replay instantly with zero network latency.
+        const cacheKey = `${locale}:${clean}`;
+        let blob = ttsCacheRef.current.get(cacheKey);
+        if (!blob) {
+          const res = await fetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: clean, language: locale, format: "wav", consent: consentRef.current }),
+          });
+          if (!res.ok) {
+            speakBrowser();
+            return;
+          }
+          blob = await res.blob();
+          if (blob.size === 0) {
+            speakBrowser();
+            return;
+          }
+          if (ttsCacheRef.current.size >= 24) ttsCacheRef.current.clear();
+          ttsCacheRef.current.set(cacheKey, blob);
         }
         if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
         const url = URL.createObjectURL(blob);
@@ -567,6 +606,14 @@ export function InterviewMode({ open, onClose }: { open: boolean; onClose: () =>
           }
           return next;
         });
+        // Social openers and guardrails are final local answers: speak at once,
+        // skipping the 900 ms LLM wait entirely.
+        if (result.skipLlm) {
+          setLlmEngine("local");
+          setBusy(false);
+          void speak(result.text, botId);
+          return;
+        }
         // The local grounded answer is shown immediately. The free LLM may
         // rephrase the same facts; speech starts ONCE after the short wait,
         // so the voice never restarts mid-sentence.

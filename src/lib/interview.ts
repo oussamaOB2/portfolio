@@ -11,6 +11,7 @@ import type { Locale } from "@/lib/i18n";
 import { projects } from "@/data/portfolio";
 import { claimedPortfolioText } from "@/lib/assistant";
 import { detectGuardrail, guardrailAnswer } from "@/lib/guardrails";
+import { detectLanguage, detectSocialIntent, socialReplyLine } from "@/lib/assistant";
 
 export type InterviewQuestion = { id: string; question: string };
 
@@ -279,7 +280,18 @@ export function buildInterviewAnswer(lang: Locale, query: string, context?: Assi
   const guard = detectGuardrail(trimmed, claimedPortfolioText());
   if (guard) {
     const sources = guard.kind === "unknown-tech" ? retrieve("skills stack technologies", 2) : [];
-    return { intent: "general", text: guardrailAnswer(lang, guard), sources };
+    return { intent: "general", text: guardrailAnswer(lang, guard), sources, skipLlm: true };
+  }
+
+  // Social openers (hi / bonjour / عسلامة / cómo estás, thanks, bye, "are you real?")
+  // are answered by the deterministic local layer in the interview language, so the
+  // avatar replies instantly instead of waiting on the LLM or returning no-match.
+  const social = detectSocialIntent(trimmed);
+  if (social) {
+    // Express the reply in the visitor's message language, not just the UI locale
+    // ("Hola" in an English interview still gets a Spanish greeting).
+    const msgLang = detectLanguage(trimmed);
+    return { intent: social, text: socialReplyLine(social, msgLang), sources: [], skipLlm: true };
   }
 
   const enriched = contextualizeQuery(trimmed, context?.history);
@@ -300,6 +312,12 @@ export function buildInterviewAnswer(lang: Locale, query: string, context?: Assi
     };
   }
   const englishQuery = toRetrievalQuery(lang, enriched);
+  // The retrieval-localized English string can match a social intent that the raw
+  // text missed through punctuation or accents (e.g. Arabic with «؟»).
+  const localizedSocial = detectSocialIntent(englishQuery);
+  if (localizedSocial) {
+    return { intent: localizedSocial, text: socialReplyLine(localizedSocial, lang), sources: [], skipLlm: true };
+  }
   // Identity questions (who are you / qui es-tu / من أنت / quién eres / 30-second pitch)
   // must be recognised on the original text: retrieval localization rewrites them.
   const identity = answerQuestion(trimmed);

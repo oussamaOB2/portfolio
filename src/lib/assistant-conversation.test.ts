@@ -7,6 +7,7 @@ import {
   followUpSuggestions,
 } from "@/lib/assistant";
 import { buildGroundedPrompt, cleanHistory, proofLocale, smallTalkOutcome } from "@/lib/llm";
+import { buildInterviewAnswer } from "@/lib/interview";
 
 describe("assistant conversation", () => {
   it("detects the language of the visitor's message", () => {
@@ -129,5 +130,39 @@ describe("assistant conversation", () => {
     expect(proofLocale("ar", "en")).toBe("ar");
     expect(proofLocale("es", "en")).toBe("en");
     expect(proofLocale("en", "fr")).toBe("fr");
+  });
+
+  it("answers social openers in the visitor's language and skips the LLM wait", () => {
+    const cases: [string, string, RegExp][] = [
+      ["en", "How are you?", /Doing great/],
+      ["en", "Are you real?", /not the real Oussama/],
+      ["en", "Bye!", /WhatsApp/],
+      ["fr", "Ça va ?", /Très bien/],
+      ["fr", "Tu es une IA ?", /jumeau IA/],
+      ["fr", "Merci, au revoir", /Merci de votre visite/],
+      ["ar", "كيف حالك؟", /لباس/],
+      ["ar", "شنوة الحال", /لباس/],
+      ["ar", "هل أنت روبوت؟", /مانيش أسامة الحقيقي/],
+      ["es", "¿Qué tal?", /Muy bien/],
+      ["es", "Adiós", /Gracias por pasar/],
+    ];
+    for (const [lang, q, rx] of cases) {
+      const chat = answerQuestion(q);
+      expect(chat.skipLlm, `chat skip ${q}`).toBe(true);
+      expect(chat.text, `chat ${q}`).toMatch(rx);
+      const interview = buildInterviewAnswer(lang as "en" | "fr" | "ar", q);
+      expect(interview.skipLlm, `interview skip ${q}`).toBe(true);
+      expect(interview.text, `interview ${q}`).toMatch(rx);
+    }
+    expect(smallTalkOutcome("How are you?")?.engine).toBe("local");
+    expect(smallTalkOutcome("Bye")?.intent).toBe("farewell");
+  });
+
+  it("keeps social replies short and speech-friendly", () => {
+    for (const q of ["Hello", "How are you?", "Are you real?", "Thanks", "Bye"]) {
+      const { text } = answerQuestion(q);
+      expect(text.split(/\s+/).length, q).toBeLessThan(45);
+      expect(text, q).not.toMatch(/\/|\[|\]|\(/);
+    }
   });
 });

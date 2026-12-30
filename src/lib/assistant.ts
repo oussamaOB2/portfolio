@@ -42,14 +42,22 @@ export type AssistantIntent =
   | "contact"
   | "fit"
   | "greeting"
+  | "how-are-you"
+  | "ai-identity"
   | "thanks"
   | "help"
+  | "farewell"
   | "general";
+
+/** Social openers answered deterministically without an LLM round-trip. */
+export type SocialIntent = "greeting" | "how-are-you" | "ai-identity" | "thanks" | "help" | "farewell";
 
 export type AssistantAnswer = {
   text: string;
   sources: CitedSource[];
   intent: AssistantIntent;
+  /** True when the local reply is final (social/guardrail) — skip the online LLM wait. */
+  skipLlm?: boolean;
   fit?: { role: string; score: number; matched: string[]; evidence: string[]; questions: string[]; gaps: string[] };
 };
 
@@ -349,19 +357,31 @@ function looseText(query: string): string {
   return query
     .trim()
     .toLowerCase()
-    .replace(/[!¡?¿.,;:()[\]"'«»]/g, " ")
+    // Includes Arabic punctuation (؟ ، ؛ ۔) so "كيف حالك؟" matches like "how are you?".
+    .replace(/[!¡?¿.,;:()[\]"'«»؟،؛۔]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
 const GREETING_RX =
-  /^(hi|hello|hey|hiya|yo|sup|hola|buenas|buenos dias|buenos días|good morning|good afternoon|good evening|bonjour|salut|bonsoir|coucou|مرحبا|مرحبًا|أهلا|أهلاً|اهلا|سلام|السلام عليكم|صباح الخير|مساء الخير)( (there|oussama|virtual oussama|how are you|comment allez[- ]vous|comment ca va|comment ça va|como estas|cómo estás|كيف حالك))?$/;
+  /^(hi|hello|hey|hiya|yo|sup|good (morning|afternoon|evening)|morning|evening|hola|buenas|buenos dias|buenos días|buenas tardes|buenas noches|bonjour|salut|bonsoir|coucou|salam|salem|مرحبا|مرحبًا|أهلا|أهلاً|اهلا|سلام|السلام عليكم|صباح الخير|مساء الخير|عسلامة|عسلامه|أهلا وسهلا|اهلا وسهلا)( (there|oussama|virtual oussama|friend|mon ami|صاحبي))?$/;
+
+/** "How are you?" in EN / FR / Tunisian derja / ES — mirrored warmly then pivoted to hiring. */
+const HOW_ARE_YOU_RX =
+  /^(how are (you|u)|how'?s it going|how is it going|what'?s up|whats up|how do you do|how have you been|comment (allez[- ]vous|vas[- ]tu|ca va|ça va)|ca va|ça va|ça roule|tu vas bien|vous allez bien|كيف حالك|كيفك|كيف انت|كيف أنت|شنوة الحال|شنو الحال|شنوة أخبارك|شنو أحوالك|لاباس|عسلامة شنوة الحال|como estas|cómo estás|qué tal|que tal|como te va|cómo te va)( (today|aujourd'hui|شحال|الحال))?$/;
+
+/** Meta questions about the assistant itself — transparency + conversion hook. */
+const AI_IDENTITY_RX =
+  /^(are you (a )?(real|human|person|bot|ai|robot|an ai|chatgpt|real person)|is this (a )?(bot|ai|human|real)|are you (oussama|the real oussama|actually oussama)|are you an ai twin|are you a virtual twin|es[- ]tu (une? )?(ia|intelligence artificielle|un bot|un robot|une machine|réel|humain)|tu es (un bot|une ia|un robot|une machine|réel|humain)|es tu (réel|humain)|هل أنت (روبوت|آلي|ذكاء اصطناعي|بوت|حقيقي)|هل انت (بوت|روبوت|آلي)|هل هذا (بوت|ذكاء اصطناعي)|eres (un bot|una ia|un robot|real|humano)|eres una ia)$/;
 
 const THANKS_RX =
-  /^(thanks|thank you|thx|ty|merci|merci beaucoup|شكرا|شكرًا|gracias|muchas gracias)( a lot| so much| beaucoup)?$/;
+  /^(thanks|thank you|thx|ty|thank u|many thanks|merci|merci beaucoup|merci bien|شكرا|شكرًا|يعطيك الصحة|يعطيك العافية|بارك الله فيك|gracias|muchas gracias)( a lot| so much| beaucoup| جزيلا)?$/;
 
 const HELP_RX =
-  /^(help|what can you do|what can i ask|how can you help|que peux[- ]tu faire|qu'est[- ]ce que tu peux faire|comment peux[- ]tu aider|ماذا يمكنك أن تفعل|ماذا يمكنك ان تفعل|بماذا يمكنك المساعدة|qué puedes hacer|que puedes hacer|cómo puedes ayudar|como puedes ayudar|en qué puedes ayudar|en que puedes ayudar)$/;
+  /^(help|what can you do|what can i ask|how can you help|what do you know|what can i ask you|que peux[- ]tu faire|qu'est[- ]ce que tu peux faire|comment peux[- ]tu aider|que sais[- ]tu faire|ماذا يمكنك أن تفعل|ماذا يمكنك ان تفعل|بماذا يمكنك المساعدة|شنوة تنجم تعمل|ماذا تستطيع|qué puedes hacer|que puedes hacer|cómo puedes ayudar|como puedes ayudar|en qué puedes ayudar|en que puedes ayudar|qué sabes hacer)$/;
+
+const FAREWELL_RX =
+  /^(bye|bye bye|goodbye|good bye|see you|see ya|take care|have a (great|nice|good) day|cheers|au revoir|à bientôt|a bientot|bonne journée|bonne journee|salut bye|merci au revoir|مع السلامة|بسلامة|إلى اللقاء|بالسلامة|bye مرحبا|adiós|adios|hasta luego|hasta pronto|nos vemos|chao|chau)$/;
 
 const IDENTITY_RX_EN =
   /(who are you|who're you|what are you|what is your name|what's your name|your name|introduce yourself|tell me about yourself|tell me who you are|who is oussama|who's oussama|who is ousama|who is osama|who is oussema|who is oussama ben belgacem|about oussama|about yourself|his background|oussama'?s background|what does oussama do|what do you do|what does he do|what does she do|what is he about)/;
@@ -380,10 +400,10 @@ const PROFILE_LINE: Record<DetectedLang, string> = {
 };
 
 const FR_MARKERS =
-  /\b(bonjour|salut|bonsoir|coucou|merci|je|vous|votre|vos|quel|quelle|quels|quelles|peux|pouvez|raconte|présente|presente|présentez|presentez|parle|parlez|toi|moi|fais|faites|qu'est|est-ce|pourquoi|comment|compétences|projets|expérience|stage|avec|pour|sur|les|des|une|suis|avez|travaille|construit|sont|disponible|dans|aux|du|cette|ce|qui)\b/g;
+  /\b(bonjour|salut|bonsoir|coucou|merci|je|vous|votre|vos|quel|quelle|quels|quelles|peux|pouvez|raconte|présente|presente|présentez|presentez|parle|parlez|toi|moi|fais|faites|qu'est|est-ce|pourquoi|comment|ça|ca|rîoule|roule|vas|allez|bien|compétences|projets|expérience|stage|avec|pour|sur|les|des|une|suis|avez|travaille|construit|sont|disponible|dans|aux|du|cette|ce|qui)\b/g;
 
 const ES_MARKERS =
-  /\b(hola|gracias|buenos|buenas|qué|quién|cómo|cuál|cuánto|puedes|eres|habla|háblame|cuéntame|proyectos|habilidades|experiencia|disponible|sobre|por favor|dime|muéstrame|interesado|trabajo|trabaja|construido|saludos|conoce|haces|tienes|busco|contratar|contacto|su|sus|del|al|los|las|una|para|con|por|tal)\b/g;
+  /\b(hola|adiós|adios|gracias|buenos|buenas|qué|quién|cómo|cuál|cuánto|puedes|eres|estás|estas|tal|habla|háblame|cuéntame|proyectos|habilidades|experiencia|disponible|sobre|por favor|dime|muéstrame|interesado|trabajo|trabaja|construido|saludos|conoce|haces|tienes|busco|contratar|contacto|su|sus|del|al|los|las|una|para|con|por|tal|hasta|luego)\b/g;
 
 /** Heuristic language detection for the visitor's message: EN / FR / AR / ES. */
 export function detectLanguage(text: string): DetectedLang {
@@ -391,7 +411,12 @@ export function detectLanguage(text: string): DetectedLang {
   if (/[\u0600-\u06ff]/.test(s)) return "ar";
   const fr = (s.match(FR_MARKERS) ?? []).length;
   const es = (s.match(ES_MARKERS) ?? []).length;
-  if (fr === 0 && es === 0) return "en";
+  if (fr === 0 && es === 0) {
+    // Short social phrases without markers ("Ça va ?", "Adiós", "Comment vas-tu ?").
+    if (/^(ça|ca)\s*(va|roule)\b|^(tu|vous)\s+(vas|allez)[- ]?bien\b|^bon(jour|soir)\b|^au revoir\b|^bonne (journée|journee)\b|^comment (allez[- ]vous|vas[- ]tu)\b/.test(s)) return "fr";
+    if (/^(adi[oó]s|hasta luego|hasta pronto|nos vemos|chao|chau)\b|^qu[eé] tal\b|^c[oó]mo est[aá]s\b/.test(s)) return "es";
+    return "en";
+  }
   if (fr > es) return "fr";
   if (es > fr) return "es";
   if (/\b(hola|gracias|qué|cuál|puedes|cuéntame|háblame|proyectos|habilidades)\b/.test(s)) return "es";
@@ -399,26 +424,84 @@ export function detectLanguage(text: string): DetectedLang {
   return "en";
 }
 
+// Spoken reply lines: one or two sentences, no slashes or lists, written for the ear.
 const GREETING_LINE: Record<DetectedLang, string> = {
-  en: "Hey — I'm Virtual Oussama, Oussama's AI twin. I can walk you through his projects, stack, experience, services or availability. What would you like to know?",
-  fr: "Bonjour — je suis Virtual Oussama, le jumeau IA d'Oussama. Je peux vous parler de ses projets, sa stack, son expérience, ses services ou sa disponibilité. Que voulez-vous savoir ?",
-  ar: "مرحبًا — أنا Virtual Oussama، التوأم الذكي لأسامة. يمكنني الحديث عن مشاريعه وتقنياته وخبرته وخدماته وتوفره. ما الذي تودّ معرفته؟",
-  es: "¡Hola! Soy Virtual Oussama, el gemelo de IA de Oussama. Puedo contarte sobre sus proyectos, su stack, su experiencia, sus servicios o su disponibilidad. ¿Qué te gustaría saber?",
+  en: "Hi! I'm Virtual Oussama, Oussama's AI twin. Ask me about his software engineering and AI projects, or tap the 30-second pitch button for the quick overview.",
+  fr: "Bonjour ! Je suis Virtual Oussama, le jumeau IA d'Oussama. Posez-moi vos questions sur ses projets et son expérience, ou lancez le pitch de 30 secondes pour l'essentiel.",
+  ar: "مرحبًا! أنا Virtual Oussama، التوأم الذكي متاع أسامة. اسألني على مشاريعه وخبرته، ولا تفوتش زر العرض في 30 ثانية.",
+  es: "¡Hola! Soy Virtual Oussama, el gemelo de IA de Oussama. Pregúntame por sus proyectos y experiencia, o pulsa el resumen de 30 segundos para lo esencial.",
+};
+
+const HOW_ARE_YOU_LINE: Record<DetectedLang, string> = {
+  en: "Doing great, thanks for asking! I'm ready to walk you through his experience, stack or projects. What role or skills are you hiring for?",
+  fr: "Très bien, merci ! Je peux vous présenter son expérience, sa stack ou ses projets. Vous recrutez pour quel poste ou quelles compétences ?",
+  ar: "لباس، يعطيك الصحة! جاهز نحكيلك على خبرته وتقنياته ومشاريعه. شنوة المنصب أو المهارات اللي تبحث عليها؟",
+  es: "¡Muy bien, gracias! Puedo contarte su experiencia, stack o proyectos. ¿Qué puesto o habilidades estás buscando?",
+};
+
+const AI_IDENTITY_LINE: Record<DetectedLang, string> = {
+  en: "I'm an AI twin trained strictly on Oussama's portfolio and engineering experience, so I'm not the real Oussama. I can answer questions about his work, or connect you directly with him on WhatsApp or email.",
+  fr: "Je suis un jumeau IA entraîné uniquement sur le portfolio et l'expérience d'Oussama, pas le vrai Oussama. Je réponds sur son travail, ou je vous mets en contact direct par WhatsApp ou email.",
+  ar: "أنا توأم ذكي مدرّب فقط على معرض أسامة وتجربته، مانيش أسامة الحقيقي. نجّم نجاوبك على خدمته، ولا نوصلك مباشرة بيه على واتساب ولا الإيميل.",
+  es: "Soy un gemelo de IA entrenado solo con el portfolio y la experiencia de Oussama, no el Oussama real. Respondo sobre su trabajo o te conecto directamente por WhatsApp o email.",
 };
 
 const THANKS_LINE: Record<DetectedLang, string> = {
-  en: "You're welcome! Anything else you'd like to know about Oussama — projects, stack, experience or availability?",
-  fr: "Avec plaisir ! Autre chose sur Oussama — projets, stack, expérience ou disponibilité ?",
-  ar: "على الرحب والسعة! هل تود معرفة شيء آخر عن أسامة — المشاريع أو التقنيات أو الخبرة أو التوفر؟",
-  es: "¡De nada! ¿Quieres saber algo más sobre Oussama — proyectos, stack, experiencia o disponibilidad?",
+  en: "You're welcome! Feel free to download his CV or message him on WhatsApp anytime to schedule a call.",
+  fr: "Avec plaisir ! Téléchargez son CV ou écrivez-lui sur WhatsApp quand vous voulez pour convenir d'un appel.",
+  ar: "على الرحب والسعة! نجّم تنزّل الـ CV متاعه ولا تكتبلو على واتساب وقت ما تحب لمكالمة.",
+  es: "¡De nada! Descarga su CV o escríbele por WhatsApp cuando quieras para agendar una llamada.",
 };
 
 const HELP_LINE: Record<DetectedLang, string> = {
-  en: "I'm the grounded AI twin for Oussama's portfolio. Ask me about his projects (SmartDocs AI, CastiRo7ek, AutoHub), his stack, experience, services, fit for a role, or how to get in touch. Every answer cites the portfolio section it came from.",
-  fr: "Je suis le jumeau IA du portfolio d'Oussama. Posez-moi des questions sur ses projets (SmartDocs AI, CastiRo7ek, AutoHub), sa stack, son expérience, ses services, son adéquation à un poste ou les moyens de le contacter. Chaque réponse cite sa source.",
-  ar: "أنا التوأم الذكي لمعرض أسامة. اسألني عن مشاريعه (SmartDocs AI وCastiRo7ek وAutoHub)، وتقنياته، وخبرته، وخدماته، وملاءمته لوظيفة، أو كيفية التواصل معه. كل إجابة تشير إلى مصدرها.",
-  es: "Soy el gemelo de IA del portfolio de Oussama. Pregúntame por sus proyectos (SmartDocs AI, CastiRo7ek, AutoHub), su stack, su experiencia, sus servicios, su encaje en un puesto o cómo contactarlo. Cada respuesta cita su sección.",
+  en: "You can ask me about his projects, internships, stack or availability, in English, French, Arabic or Spanish, or use the buttons below to download his CV or chat with him.",
+  fr: "Posez-moi vos questions sur ses projets, stages, stack ou disponibilité, en français, anglais, arabe ou espagnol, ou utilisez les boutons ci-dessous pour son CV ou le contacter.",
+  ar: "اسألني على مشاريعه وتدريباته وتقنياته وتوفره، بالعربي التونسي والفرنسية والإنجليزية، ولا استعمل الزرّ تحت باش تنزّل الـ CV متاعه ولا تكلمه.",
+  es: "Pregúntame por sus proyectos, prácticas, stack o disponibilidad, en español, francés, inglés o árabe, o usa los botones de abajo para su CV o escribirle.",
 };
+
+const FAREWELL_LINE: Record<DetectedLang, string> = {
+  en: "Thanks for stopping by! Download his CV or message him on WhatsApp anytime to book a call. Have a great day!",
+  fr: "Merci de votre visite ! Vous pouvez télécharger son CV ou l'écrire sur WhatsApp à tout moment pour un appel. Bonne journée !",
+  ar: "يعيشك على الزيارة! نجّم تنزّل الـ CV متاعه ولا تكتبلو على واتساب وقت ما تحب. نهارك زين!",
+  es: "¡Gracias por pasar! Descarga su CV o escríbele por WhatsApp cuando quieras. ¡Que tengas buen día!",
+};
+
+/** Social intents → resolved local reply line. */
+const SOCIAL_LINES: Record<SocialIntent, Record<DetectedLang, string>> = {
+  greeting: GREETING_LINE,
+  "how-are-you": HOW_ARE_YOU_LINE,
+  "ai-identity": AI_IDENTITY_LINE,
+  thanks: THANKS_LINE,
+  help: HELP_LINE,
+  farewell: FAREWELL_LINE,
+};
+
+/** Localized social reply line for a given intent and language (for UI/voice locales). */
+export function socialReplyLine(intent: SocialIntent, lang: DetectedLang): string {
+  return SOCIAL_LINES[intent][lang];
+}
+
+/** Detects a purely social opener (greeting, small talk, thanks, farewell, help). */
+export function detectSocialIntent(query: string): SocialIntent | null {
+  const loose = looseText(query);
+  if (!loose) return null;
+  if (AI_IDENTITY_RX.test(loose)) return "ai-identity";
+  if (HOW_ARE_YOU_RX.test(loose)) return "how-are-you";
+  if (FAREWELL_RX.test(loose)) return "farewell";
+  if (THANKS_RX.test(loose)) return "thanks";
+  if (HELP_RX.test(loose)) return "help";
+  if (GREETING_RX.test(loose)) return "greeting";
+  return null;
+}
+
+/** Deterministic local reply for a social opener, in the visitor's language. */
+export function socialReply(query: string): AssistantAnswer | null {
+  const social = detectSocialIntent(query);
+  if (!social) return null;
+  const lang = detectLanguage(query);
+  return { intent: social, text: SOCIAL_LINES[social][lang], sources: [], skipLlm: true };
+}
 
 const NO_MATCH_LINE: Record<DetectedLang, string> = {
   en: "I don't have a matching fact in Oussama's portfolio for that. Try asking about SmartDocs AI, CastiRo7ek, AutoHub, skills, experience, services or availability — or email oussamabbelgacem@gmail.com directly.",
@@ -461,6 +544,9 @@ const FOLLOW_UPS: Record<DetectedLang, Partial<Record<AssistantIntent, string[]>
     service: ["Has he shipped something similar?", "Is Oussama available for freelance?"],
     profile: ["Which projects show RAG and document AI?", "Walk me through his experience"],
     greeting: ["Tell me about Oussama in 30 seconds", "Which projects show RAG and document AI?", "Is Oussama available for freelance?"],
+    "how-are-you": ["Tell me about Oussama in 30 seconds", "Which projects show RAG and document AI?", "Is Oussama available for freelance?"],
+    "ai-identity": ["Tell me about Oussama in 30 seconds", "How can I contact Oussama?", "Is Oussama available for freelance?"],
+    farewell: ["Download CV", "How can I contact Oussama?"],
   },
   fr: {
     project: ["Quelle stack a-t-il utilisée ?", "Est-il disponible pour un projet similaire ?", "Qu'a-t-il livré d'autre ?"],
@@ -471,6 +557,9 @@ const FOLLOW_UPS: Record<DetectedLang, Partial<Record<AssistantIntent, string[]>
     service: ["A-t-il livré un projet similaire ?", "Est-il disponible en freelance ?"],
     profile: ["Quels projets montrent du RAG ?", "Résume son expérience"],
     greeting: ["Présente Oussama en 30 secondes", "Quels projets montrent du RAG ?", "Est-il disponible en freelance ?"],
+    "how-are-you": ["Présente Oussama en 30 secondes", "Quels projets montrent du RAG ?", "Est-il disponible en freelance ?"],
+    "ai-identity": ["Présente Oussama en 30 secondes", "Comment contacter Oussama ?", "Est-il disponible en freelance ?"],
+    farewell: ["Télécharger le CV", "Comment contacter Oussama ?"],
   },
   ar: {
     project: ["ما التقنيات التي استخدمها؟", "هل هو متاح لمشروع مشابه؟", "ما الذي سلّمه أيضًا؟"],
@@ -481,6 +570,9 @@ const FOLLOW_UPS: Record<DetectedLang, Partial<Record<AssistantIntent, string[]>
     service: ["هل سلّم مشروعًا مشابهًا؟", "هل هو متاح للعمل الحر؟"],
     profile: ["ما المشاريع التي تُظهر RAG؟", "لخّص خبرته"],
     greeting: ["عرّفني بأسامة في 30 ثانية", "ما المشاريع التي تُظهر RAG؟", "هل هو متاح للعمل الحر؟"],
+    "how-are-you": ["عرّفني بأسامة في 30 ثانية", "ما المشاريع التي تُظهر RAG؟", "هل هو متاح للعمل الحر؟"],
+    "ai-identity": ["عرّفني بأسامة في 30 ثانية", "كيف أتواصل مع أسامة؟", "هل هو متاح للعمل الحر؟"],
+    farewell: ["تنزيل الـ CV", "كيف أتواصل مع أسامة؟"],
   },
   es: {
     project: ["¿Qué stack usó?", "¿Está disponible para un proyecto similar?", "¿Qué más ha entregado?"],
@@ -491,6 +583,9 @@ const FOLLOW_UPS: Record<DetectedLang, Partial<Record<AssistantIntent, string[]>
     service: ["¿Ha entregado algo similar?", "¿Está disponible como freelance?"],
     profile: ["¿Qué proyectos muestran RAG?", "Resume su experiencia"],
     greeting: ["¿Quién es Oussama en 30 segundos?", "¿Qué proyectos muestran RAG?", "¿Está disponible como freelance?"],
+    "how-are-you": ["¿Quién es Oussama en 30 segundos?", "¿Qué proyectos muestran RAG?", "¿Está disponible para unas prácticas de verano?"],
+    "ai-identity": ["¿Quién es Oussama en 30 segundos?", "¿Cómo contacto con Oussama?", "¿Está disponible como freelance?"],
+    farewell: ["Descargar CV", "¿Cómo contacto con Oussama?"],
   },
 };
 
@@ -501,10 +596,8 @@ export function followUpSuggestions(intent: AssistantIntent, lang: DetectedLang 
 }
 
 export function detectIntent(query: string): AssistantAnswer["intent"] {
-  const loose = looseText(query);
-  if (GREETING_RX.test(loose)) return "greeting";
-  if (THANKS_RX.test(loose)) return "thanks";
-  if (HELP_RX.test(loose)) return "help";
+  const social = detectSocialIntent(query);
+  if (social) return social;
   const raw = query.toLowerCase();
   if (IDENTITY_RX_EN.test(raw) || IDENTITY_RX_FR.test(raw) || IDENTITY_RX_AR.test(raw) || IDENTITY_RX_ES.test(raw)) return "profile";
   const q = normalize(query);
@@ -564,12 +657,14 @@ export function answerQuestion(query: string, context?: AssistantContext): Assis
       intent: "general",
       text: guardrailAnswer(detected, guard),
       sources: guard.kind === "unknown-tech" ? retrieve("skills stack technologies", 1) : [],
+      skipLlm: true,
     };
   }
+  // Social openers (greeting, how-are-you, ai-identity, thanks, help, farewell)
+  // are answered locally in the visitor's language — no LLM round-trip.
+  const social = detectSocialIntent(query);
+  if (social) return { intent: social, text: SOCIAL_LINES[social][detected], sources: [], skipLlm: true };
   const intent = detectIntent(query);
-  if (intent === "greeting") return { intent, text: GREETING_LINE[detected], sources: [] };
-  if (intent === "thanks") return { intent, text: THANKS_LINE[detected], sources: [] };
-  if (intent === "help") return { intent, text: HELP_LINE[detected], sources: [] };
   if (intent === "profile") {
     return {
       intent,

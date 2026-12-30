@@ -166,8 +166,8 @@ export function AtlasAI() {
         // but speech starts ONCE: wait briefly for the LLM, then speak
         // whichever answer is on screen — never restart mid-sentence.
         setBusy(false);
-        const canEnhance = result.intent !== "greeting" && result.intent !== "thanks" && result.intent !== "help";
-        if (!canEnhance) {
+        // Social openers and guardrails are final local answers — skip the LLM wait.
+        if (result.skipLlm) {
           if (readAloudRef.current) speakReplyRef.current(result.text, botId);
           return;
         }

@@ -154,11 +154,15 @@ export type AskOutcome = {
   followUps?: string[];
 };
 
-/** Deterministic fast path for greetings/thanks/help; avoids LLM contact-dump. */
+/**
+ * Deterministic fast path for social openers (greeting, how-are-you,
+ * ai-identity, thanks, help, farewell). These replies are final: the route
+ * returns them immediately without calling the LLM, saving the round-trip.
+ */
 export function smallTalkOutcome(question: string): AskOutcome | null {
   const replyLanguage = detectLanguage(question);
   const local = answerQuestion(question, { history: [] });
-  if (local.intent !== "greeting" && local.intent !== "thanks" && local.intent !== "help") return null;
+  if (!local.skipLlm) return null;
   return {
     enhanced: true,
     engine: "local",
