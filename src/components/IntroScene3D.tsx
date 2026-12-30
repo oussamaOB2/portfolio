@@ -265,9 +265,10 @@ export default function IntroScene3D() {
     const ctx = glowCanvas.getContext("2d");
     if (ctx) {
       const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-      const rgb = isLatte ? "136, 57, 239" : "203, 166, 247";
-      g.addColorStop(0, `rgba(${rgb}, ${isLatte ? 0.22 : 0.38})`);
-      g.addColorStop(0.45, `rgba(${rgb}, ${isLatte ? 0.08 : 0.13})`);
+      // Dark purple halo behind the 3D assembly (was bright mauve).
+      const rgb = "59, 42, 92";
+      g.addColorStop(0, `rgba(${rgb}, ${isLatte ? 0.34 : 0.58})`);
+      g.addColorStop(0.45, `rgba(${rgb}, ${isLatte ? 0.14 : 0.2})`);
       g.addColorStop(1, `rgba(${rgb}, 0)`);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 128, 128);

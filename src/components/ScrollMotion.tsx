@@ -125,12 +125,14 @@ export function ScrollMotion() {
         // Through-view drift: cards parallax slightly as they cross the viewport.
         const centerNorm = clamp(-1, 1, (top + it.height / 2 - vh / 2) / (vh * 0.85));
 
-        // Enter from slightly above and scale up; never slide down over the
-        // content below the card, so following buttons stay clickable.
-        const y = -(1 - sp) * 30 - centerNorm * 12;
-        const x = clamp(-1, 1, it.el.dataset.smDir === "1" ? 1 : -1) * ((1 - sp) * 8 + centerNorm * 4);
-        const tilt = (1 - sp) * -5;
-        const scale = 0.97 + sp * 0.03;
+        // Cinematic entry: the box lifts in from above with a slight 3D tilt and
+        // settles to flat, then drifts with a gentle parallax as it crosses the
+        // viewport. Never slides down over following content, and horizontal
+        // travel stays small so cards never widen the mobile scroll area.
+        const y = -(1 - sp) * 46 - centerNorm * 16;
+        const x = clamp(-1, 1, it.el.dataset.smDir === "1" ? 1 : -1) * ((1 - sp) * 8 + centerNorm * 3);
+        const tilt = (1 - sp) * -8;
+        const scale = 0.94 + sp * 0.06;
         const glow = sp;
 
         if (!Number.isFinite(it.lastY) || Math.abs(y - it.lastY) > 0.25) {

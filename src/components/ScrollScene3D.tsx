@@ -15,11 +15,12 @@ type Palette = {
   peach: number;
 };
 
-type ScenePalette = Record<keyof Palette, number> & { base: number };
+type ScenePalette = Record<keyof Palette, number> & { base: number; glow: number };
 
 const PALETTES: Record<"mocha" | "latte", ScenePalette> = {
   mocha: {
     base: 0x1e1e2e,
+    glow: 0x3b2a5c,
     mauve: 0xcba6f7,
     blue: 0x89b4fa,
     green: 0xa6e3a1,
@@ -30,6 +31,7 @@ const PALETTES: Record<"mocha" | "latte", ScenePalette> = {
   },
   latte: {
     base: 0xeff1f5,
+    glow: 0x4a2a7a,
     mauve: 0x8839ef,
     blue: 0x1e66f5,
     green: 0x40a02b,
@@ -296,9 +298,11 @@ export default function ScrollScene3D() {
     const ctx = glowCanvas.getContext("2d");
     if (ctx) {
       const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-      g.addColorStop(0, "rgba(203, 166, 247, 0.3)");
-      g.addColorStop(0.5, "rgba(203, 166, 247, 0.1)");
-      g.addColorStop(1, "rgba(203, 166, 247, 0)");
+      // Deep-purple halo: #3b2a5c core fading out, so the wireframe body sits
+      // on a dark violet disc rather than a bright mauve bloom.
+      g.addColorStop(0, "rgba(59, 42, 92, 0.55)");
+      g.addColorStop(0.55, "rgba(59, 42, 92, 0.16)");
+      g.addColorStop(1, "rgba(59, 42, 92, 0)");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 128, 128);
     }

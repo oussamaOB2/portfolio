@@ -51,6 +51,15 @@ const FACE = {
   eyeLV: 0.373,
   eyeRU: 0.580,
   eyeRV: 0.364,
+  /* Iris centres + aperture half-sizes measured from the 512px cutout. The pupil
+     displacement is limited to a fraction of the eye opening so the iris never
+     slides out past the lids. */
+  irisLU: 0.377,
+  irisLV: 0.37,
+  irisRU: 0.589,
+  irisRV: 0.375,
+  eyeRx: 0.052,
+  eyeRy: 0.026,
 };
 
 const PLANE_SIZE = 2.6;
@@ -102,10 +111,24 @@ const VERTEX_SHADER = /* glsl */ `
 const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D uMap;
   uniform float uOpen;
+  uniform vec2 uLook;
   varying vec2 vUv;
 
+  /* Eye mask: 1 inside the eye aperture (centred on the iris), fading to 0 at
+     the lid edge so the gaze shift never slides the lids or brows. */
+  float aperture(vec2 uv, vec2 centre) {
+    vec2 d = (uv - centre) / vec2(${FACE.eyeRx.toFixed(3)}, ${FACE.eyeRy.toFixed(3)});
+    return 1.0 - smoothstep(0.55, 1.0, length(d));
+  }
+
   void main() {
-    vec4 c = texture2D(uMap, vUv);
+    vec2 sampleUv = vUv;
+    float eye = max(aperture(vUv, vec2(${FACE.irisLU.toFixed(3)}, ${FACE.irisLV.toFixed(3)})),
+                    aperture(vUv, vec2(${FACE.irisRU.toFixed(3)}, ${FACE.irisRV.toFixed(3)})));
+    /* Shifting the sample opposite to the gaze moves the iris toward the cursor.
+       Clamped to ~30% of the aperture so the pupil never touches a lid. */
+    sampleUv -= uLook * vec2(0.014, 0.006) * eye;
+    vec4 c = texture2D(uMap, sampleUv);
     // Slight rim glow when speaking
     float rim = smoothstep(0.42, 0.62, distance(vUv, vec2(0.5, 0.46)));
     vec3 glow = vec3(0.80, 0.65, 0.97) * rim * uOpen * 0.12;
@@ -187,6 +210,7 @@ export function Avatar3D({ mode, getAmplitude, className, label = "Virtual Oussa
       uMap: { value: texture },
       uOpen: { value: 0 },
       uBlink: { value: 0 },
+      uLook: { value: new THREE.Vector2(0, 0) },
     };
     const portraitGeo = new THREE.PlaneGeometry(PLANE_SIZE, PLANE_SIZE, 64, 64);
     const portraitMat = new THREE.ShaderMaterial({
@@ -316,8 +340,8 @@ export function Avatar3D({ mode, getAmplitude, className, label = "Virtual Oussa
     const particles = new THREE.Points(particleGeo, particleMat);
     root.add(particles);
 
-    /* ---------- floor glow ---------- */
-    const floorMat = new THREE.MeshBasicMaterial({ color: palette.mauve, transparent: true, opacity: 0.07, depthWrite: false });
+    /* ---------- floor glow (dark purple disc behind/under the avatar) ---------- */
+    const floorMat = new THREE.MeshBasicMaterial({ color: 0x3b2a5c, transparent: true, opacity: 0.34, depthWrite: false });
     const floor = new THREE.Mesh(new THREE.CircleGeometry(2.35, 48), floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -1.68;
@@ -390,7 +414,8 @@ export function Avatar3D({ mode, getAmplitude, className, label = "Virtual Oussa
       crystalMat.emissive.setHex(p.mauve);
       crystalMat.color.setHex(p.pink);
       particleMat.color.setHex(p.mauve);
-      floorMat.color.setHex(p.mauve);
+      // Dark purple backing disc stays dark purple in both themes.
+      floorMat.color.setHex(0x3b2a5c);
     };
     const themeObserver = new MutationObserver(applyPalette);
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -431,6 +456,21 @@ export function Avatar3D({ mode, getAmplitude, className, label = "Virtual Oussa
         }
       }
       portraitUniforms.uBlink.value = blink;
+
+      // Eyes track the interviewer's cursor ahead of the head turn (damped, so
+      // the gaze settles instead of jittering); reduced motion keeps them still.
+      const eyeTargetX = reducedMotion ? 0 : Math.max(-1, Math.min(1, pointer.x));
+      const eyeTargetY = reducedMotion ? 0 : Math.max(-1, Math.min(1, pointer.y));
+      const eyeFollow = 1 - Math.exp(-9 * dt);
+      const look2 = portraitUniforms.uLook.value;
+      look2.x += (eyeTargetX - look2.x) * eyeFollow;
+      look2.y += (eyeTargetY - look2.y) * eyeFollow;
+      // Telemetry for E2E: gaze x rounded to 2 decimals when it changes.
+      const eyeBucket = Math.round(eyeTargetX * 10);
+      const hostEl = hostRef.current;
+      if (hostEl && hostEl.dataset.eyes !== String(eyeBucket) && !reducedMotion) {
+        hostEl.dataset.eyes = String(eyeBucket);
+      }
 
       // Natural head motion: breathing, slight nod while speaking, attentive tilt while listening.
       const breathe = reducedMotion ? 0 : Math.sin(t * 1.3) * 0.02;

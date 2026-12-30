@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ArrowRight } from "lucide-react";
+import { FilmBackdrop } from "@/components/FilmBackdrop";
 
 const IntroScene3D = dynamic(() => import("@/components/IntroScene3D"), { ssr: false });
 
@@ -191,8 +192,9 @@ export function Intro3D() {
       }`}
       style={{ transitionTimingFunction: "cubic-bezier(0.22, 0.9, 0.3, 1)" }}
     >
-      <div className="aurora pointer-events-none absolute inset-0 opacity-80" aria-hidden />
-      <div className="bg-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden />
+      <FilmBackdrop />
+      <div className="aurora pointer-events-none absolute inset-0 opacity-35 mix-blend-screen" aria-hidden />
+      <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" aria-hidden />
 
       {webgl ? (
         <IntroScene3D />
