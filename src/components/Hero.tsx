@@ -35,10 +35,9 @@ export function Hero() {
 
   return (
     <section id="home" className="relative overflow-hidden pb-16 pt-28 sm:pt-32">
-      <div className="aurora pointer-events-none absolute inset-0 -z-10" aria-hidden />
-      <div className="bg-grid pointer-events-none absolute inset-0 -z-10" aria-hidden />
+      <div className="aurora pointer-events-none absolute inset-0 -z-10 opacity-60" aria-hidden />
 
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div>
           <div
             className="hero-rise mb-6 inline-flex items-center gap-2 rounded-full border border-ct-green/30 bg-ct-green/10 px-3 py-1.5 font-mono text-xs font-medium text-ct-green"
@@ -53,7 +52,7 @@ export function Hero() {
             style={{ animationDelay: "60ms" }}
           >
             I build software that{" "}
-            <span className="relative whitespace-nowrap text-ct-mauve">
+            <span className="relative text-ct-mauve sm:whitespace-nowrap">
               survives real users
               <svg
                 className="absolute -bottom-2 left-0 h-2.5 w-full text-ct-mauve/50"

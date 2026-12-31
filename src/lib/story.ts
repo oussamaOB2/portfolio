@@ -1,6 +1,6 @@
 /**
  * Shared scroll-story progress read by the background WebGL object.
- * CinematicStory writes it once per frame; ScrollScene3D reads it — no DOM
+ * CinematicStory writes it once per frame; RelativityBackground reads it — no DOM
  * queries or allocations between the two components.
  */
 export type StoryState = {

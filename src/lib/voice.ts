@@ -3,6 +3,8 @@
  * so they can be unit-tested and reused by any client component.
  */
 
+import { spaceState } from "@/lib/spacetime";
+
 export type SpeechRecognitionAlternativeLike = { transcript: string; confidence: number };
 export type SpeechRecognitionResultLike = {
   isFinal: boolean;
@@ -260,14 +262,29 @@ export function speakText(
   const voices = synth.getVoices();
   const voice = pickVoice(voices, lang);
 
+  const markSpeaking = (on: boolean) => {
+    spaceState.speaking = on;
+    if (!on) spaceState.amplitude = 0;
+  };
+  markSpeaking(true);
+
   chunks.forEach((chunk, index) => {
     const utterance = new SpeechSynthesisUtterance(chunk);
     utterance.lang = voice?.lang ?? SPEECH_LOCALE[lang];
     if (voice) utterance.voice = voice;
     utterance.rate = opts?.rate ?? 1.02;
     utterance.pitch = opts?.pitch ?? 1;
-    if (index === chunks.length - 1 && opts?.onEnd) utterance.onend = () => opts.onEnd?.();
+    if (index === chunks.length - 1) {
+      utterance.onend = () => {
+        markSpeaking(false);
+        opts?.onEnd?.();
+      };
+      utterance.onerror = () => markSpeaking(false);
+    }
     synth.speak(utterance);
   });
-  return () => synth.cancel();
+  return () => {
+    markSpeaking(false);
+    synth.cancel();
+  };
 }

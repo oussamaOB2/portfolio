@@ -144,8 +144,11 @@ html {
   background: var(--ct-base);
 }
 
+/* Transparent body lets the fixed WebGL spacetime scene (z -10) show through.
+   The .rel-fallback layer (z -20) paints the theme base colour + static glow when
+   WebGL is unavailable, so no opaque background may sit above it. */
 body {
-  background: var(--ct-base);
+  background: transparent;
   color: var(--ct-text);
   font-family: var(--font-body);
   font-size: var(--fs-body);
@@ -1154,6 +1157,8 @@ html {
 }
 .marquee {
   overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
@@ -1680,4 +1685,27 @@ html.cin-armed [data-cin-reveal].cin-in {
   .cin-node {
     box-shadow: none !important;
   }
+}
+
+
+/* ---------- Einstein spacetime background (RelativityBackground) ---------- */
+.rel-fallback {
+  background:
+    radial-gradient(60rem 40rem at 68% 42%, color-mix(in srgb, var(--ct-mauve) 26%, transparent), transparent 70%),
+    radial-gradient(40rem 30rem at 70% 45%, color-mix(in srgb, var(--ct-crust) 80%, transparent), transparent 58%),
+    var(--ct-base);
+}
+.rel-host canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+[data-theme="latte"] .rel-fallback {
+  background:
+    radial-gradient(60rem 40rem at 68% 42%, color-mix(in srgb, var(--ct-mauve) 22%, transparent), transparent 70%),
+    radial-gradient(40rem 30rem at 70% 45%, color-mix(in srgb, var(--ct-mauve) 14%, transparent), transparent 58%),
+    var(--ct-base);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rel-host { display: none; }
 }
