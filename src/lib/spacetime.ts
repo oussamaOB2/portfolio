@@ -1,11 +1,7 @@
 /**
- * Einstein spacetime background helpers + shared speech state.
- *
- * The background scene (RelativityBackground) uses the same pure functions the
- * unit tests cover: the Schwarzschild-inspired gravity well that dips the
- * spacetime grid, and the curved scroll camera path. A tiny shared object
- * lets the AI twin's speech (Web Speech or cloned TTS) pulse the photon ring
- * without a React re-render.
+ * Shared speech state for the Event Horizon scene (and its camera-path helpers
+ * used by earlier scroll experiments). `spaceState` lets the AI twin's speech
+ * (Web Speech or cloned TTS) pulse the photon ring without a React re-render.
  */
 
 export type CameraPose = {

@@ -1,32 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 
-const RelativityBackground = dynamic(() => import("@/components/RelativityBackground"), { ssr: false });
+const EventHorizon = dynamic(() => import("@/components/EventHorizon"), { ssr: false });
 
 /**
- * Mounts the single background WebGL scene (spacetime grid + black hole + cube)
- * on every viewport. RelativityBackground handles adaptive quality, software-GL
- * single-frame mode and its own static fallback; reduced-motion skips WebGL too.
+ * Mounts the single Event Horizon WebGL scene (black hole, plunge, particle mind, Big Bang).
+ * The scene parent is z-0 behind every section (main is z-10); it never takes pointer
+ * events (pointer-events:none) except for cube drag detection on the host element.
+ * The journey spans the whole page and is anchored to real section positions.
  */
 export function SceneMount() {
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (typeof w.requestIdleCallback === "function") {
-      const id = w.requestIdleCallback(() => setReady(true), { timeout: 700 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const id = window.setTimeout(() => setReady(true), 200);
-    return () => window.clearTimeout(id);
-  }, []);
-
-  if (!ready) return null;
-  return <RelativityBackground />;
+  return (
+    <div className="eh-scene" aria-hidden>
+      <EventHorizon />
+    </div>
+  );
 }

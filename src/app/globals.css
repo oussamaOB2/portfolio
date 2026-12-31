@@ -144,9 +144,8 @@ html {
   background: var(--ct-base);
 }
 
-/* Transparent body lets the fixed WebGL spacetime scene (z -10) show through.
-   The .rel-fallback layer (z -20) paints the theme base colour + static glow when
-   WebGL is unavailable, so no opaque background may sit above it. */
+/* Transparent body lets the fixed Event Horizon WebGL scene (z 0, behind main z 10)
+   show through; the scene itself paints the crust background colour. */
 body {
   background: transparent;
   color: var(--ct-text);
@@ -1688,24 +1687,43 @@ html.cin-armed [data-cin-reveal].cin-in {
 }
 
 
-/* ---------- Einstein spacetime background (RelativityBackground) ---------- */
-.rel-fallback {
+/* ---------- Event Horizon scene (EventHorizon.tsx) ---------- */
+.eh-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* CSS fallback (shown while WebGL loads, on light theme, or without WebGL) */
   background:
-    radial-gradient(60rem 40rem at 68% 42%, color-mix(in srgb, var(--ct-mauve) 26%, transparent), transparent 70%),
-    radial-gradient(40rem 30rem at 70% 45%, color-mix(in srgb, var(--ct-crust) 80%, transparent), transparent 58%),
-    var(--ct-base);
+    radial-gradient(52rem 34rem at 72% 30%, color-mix(in srgb, var(--ct-mauve) 13%, transparent), transparent 70%),
+    radial-gradient(40rem 26rem at 20% 70%, color-mix(in srgb, var(--ct-blue) 10%, transparent), transparent 70%),
+    var(--ct-crust);
 }
-.rel-host canvas {
+.eh-scene canvas {
   width: 100% !important;
   height: 100% !important;
   display: block;
 }
-[data-theme="latte"] .rel-fallback {
+/* Light theme: the dark celestial scene would fight the Latte palette, so the CSS base shows. */
+[data-theme="latte"] .eh-scene {
   background:
-    radial-gradient(60rem 40rem at 68% 42%, color-mix(in srgb, var(--ct-mauve) 22%, transparent), transparent 70%),
-    radial-gradient(40rem 30rem at 70% 45%, color-mix(in srgb, var(--ct-mauve) 14%, transparent), transparent 58%),
+    radial-gradient(52rem 34rem at 72% 30%, color-mix(in srgb, var(--ct-mauve) 9%, transparent), transparent 70%),
+    radial-gradient(40rem 26rem at 20% 70%, color-mix(in srgb, var(--ct-blue) 7%, transparent), transparent 70%),
     var(--ct-base);
 }
-@media (prefers-reduced-motion: reduce) {
-  .rel-host { display: none; }
+[data-theme="latte"] .eh-scene canvas { opacity: 0; }
+/* Translucent content surfaces so the scene stays visible behind sections without
+   hurting text contrast (WCAG AA verified in both themes). */
+[data-theme="mocha"] .eh-scene ~ main,
+.eh-scene ~ main { background: transparent; }
+/* Readability: soft local scrims behind the text-heavy sections over the nebula/galaxy. */
+.eh-scene ~ main section[id="about"],
+.eh-scene ~ main section[id="experience"],
+.eh-scene ~ main section[id="skills"],
+.eh-scene ~ main section[id="quest"] {
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ct-crust) 42%, transparent) 12%, color-mix(in srgb, var(--ct-crust) 42%, transparent) 88%, transparent);
 }
+[data-theme="latte"] .eh-scene ~ main section {
+  background: none;
+}
+

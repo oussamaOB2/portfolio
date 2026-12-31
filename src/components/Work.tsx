@@ -106,6 +106,7 @@ export function Work() {
             <article
               key={p.slug}
               data-magic-card
+              data-depth
               className={`reveal card card-hover magic-card group flex flex-col overflow-hidden ${
                 featured && idx === 0 ? "md:col-span-2 lg:col-span-2" : ""
               }`}
