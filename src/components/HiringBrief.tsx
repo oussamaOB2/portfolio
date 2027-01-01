@@ -178,11 +178,11 @@ export function HiringBrief() {
 
   return (
     <section id="brief" data-cinema data-chapter="07" className="mx-auto max-w-6xl px-4 pb-4 pt-6 sm:px-6">
-      <div className="cin-beam-top card relative overflow-clip p-5 sm:p-7" data-scroll-card>
+      <div className="cin-beam-top card relative overflow-clip p-5 sm:p-7" data-journey>
         <div className="cin-orbit" aria-hidden>
           <span className="cin-orbit-ring" />
         </div>
-        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center" data-split>
           <div>
             <p className="section-label mb-2">Take it with you</p>
             <h2 className="type-h2-sm">

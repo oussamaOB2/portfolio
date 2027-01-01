@@ -74,10 +74,11 @@ export const particleVertex = `
     gl_Position = projectionMatrix * mv;
   }`;
 export const particleFragment = `
-  uniform float uOpacity; varying vec3 vColor;
+  uniform float uOpacity, uXray; varying vec3 vColor;
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    gl_FragColor = vec4(vColor, smoothstep(0.5, 0.0, d) * uOpacity * 0.55);
+    vec3 col = mix(vColor, vec3(0.35, 1.0, 0.72), uXray);
+    gl_FragColor = vec4(col, smoothstep(0.5, 0.0, d) * uOpacity * mix(0.55, 0.9, uXray));
   }`;
 
 // Chromatic aberration, vignette, film grain, then the blackout

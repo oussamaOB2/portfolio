@@ -7,7 +7,7 @@ export const blackHoleFragment = `
   precision highp float;
   uniform mat4 uInvProj, uCamWorld;
   uniform vec3 uCam, uHole;
-  uniform float uRadius, uTime, uStars, uNebula;
+  uniform float uRadius, uTime, uStars, uNebula, uXray;
   uniform int uSteps;
   varying vec2 vNdc;
 
@@ -113,6 +113,15 @@ export const blackHoleFragment = `
     // Soft glow around the photon ring, then filmic roll-off
     col += vec3(1.0, 0.55, 0.25) * 0.05 * exp(-abs(closest - 2.6) * 1.6);
     col = vec3(1.0) - exp(-col * 1.25);
+    if (uXray > 0.5) {
+      // Debug view: flat dark-green field, bright photon ring and disc edge, grid lines.
+      float ring = exp(-abs(closest - 2.6) * 2.4);
+      vec3 dbg = vec3(0.010, 0.040, 0.028) + vec3(0.35, 1.0, 0.72) * (ring * 0.9 + clamp(alpha, 0.0, 1.0) * 0.35);
+      if (captured) dbg = vec3(0.0, 0.10, 0.06) + vec3(0.10, 0.35, 0.25) * exp(-abs(length(pos) - 1.0) * 3.0);
+      vec2 g = abs(fract(vNdc * 10.0) - 0.5);
+      dbg += vec3(0.10, 0.42, 0.30) * smoothstep(0.47, 0.5, max(g.x, g.y)) * 0.55;
+      col = dbg;
+    }
     col += (hash(vec3(gl_FragCoord.xy, 1.0)) - 0.5) / 512.0;
     gl_FragColor = vec4(max(col, 0.0), 1.0);
   }`;

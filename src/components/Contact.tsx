@@ -36,13 +36,13 @@ export function Contact() {
 
   return (
     <section id="contact" data-cinema data-chapter="06" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <div className="cin-beam-top card relative overflow-clip p-6 sm:p-10" data-scroll-card>
+      <div className="cin-beam-top card relative overflow-clip p-6 sm:p-10" data-journey>
         <div className="aurora pointer-events-none absolute inset-0 opacity-70" aria-hidden />
         <div className="cin-orbit" aria-hidden>
           <span className="cin-orbit-ring" />
           <span className="cin-orbit-ring-2" />
         </div>
-        <div className="relative grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div className="relative grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center" data-split>
           <div className="min-w-0">
             <p className="section-label mb-2" data-cin-reveal>Contact</p>
             <WordReveal as="h2" className="type-h2" text="Have a product to build or a role to fill?" />
@@ -122,7 +122,7 @@ export function Contact() {
           </div>
 
           <Tilt className="min-w-0 [perspective:1200px]">
-          <div className="cin-sheen terminal reveal min-w-0 p-4 sm:p-5" data-scroll-card>
+          <div className="cin-sheen terminal reveal min-w-0 p-4 sm:p-5">
             <div className="mb-3 flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-ct-red" aria-hidden />
               <span className="h-2.5 w-2.5 rounded-full bg-ct-yellow" aria-hidden />
@@ -163,10 +163,11 @@ function Faq() {
             Questions recruiters and clients ask
           </h2>
         </div>
-      <div className="grid gap-3 md:grid-cols-2" data-scroll-group>
+      <div className="grid gap-3 md:grid-cols-2">
         {faqs.map((f) => (
           <details
             key={f.q}
+            data-journey
             className="reveal group rounded-xl border border-ct-surface0/70 bg-ct-mantle/40 px-4 py-3.5 open:border-ct-mauve/40"
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold leading-snug text-ct-text marker:hidden">

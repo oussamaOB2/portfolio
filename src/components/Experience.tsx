@@ -15,7 +15,7 @@ export function Experience() {
         <span className="cin-rule" aria-hidden />
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr]">
+      <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr]" data-split>
         <ol
           className="cin-timeline relative space-y-4 border-l border-ct-surface0 pl-5 sm:pl-6"
           data-scroll-group
@@ -89,7 +89,7 @@ export function Experience() {
         </ol>
 
         <div className="space-y-4">
-          <div id="services" className="cin-sheen card scroll-mt-24 p-5" data-scroll-card>
+          <div id="services" className="cin-sheen card scroll-mt-24 p-5" data-journey="right">
             <p className="section-label mb-2">Services for clients</p>
             <ul className="space-y-3">
               {services.map((s) => (
@@ -102,7 +102,7 @@ export function Experience() {
             </ul>
           </div>
 
-          <div className="cin-sheen card p-5" data-scroll-card>
+          <div className="cin-sheen card p-5" data-journey="right">
             <p className="section-label mb-2">How I work</p>
             <ol className="space-y-3">
               {process.map((p, i) => (

@@ -1,0 +1,145 @@
+/* Split stage: content and animation each get their own space. Imported after journey.css. */
+
+:root {
+  --nav-h: 68px;
+  --stage-w: 44vw;
+  --stage-h: 30svh;
+}
+
+/* Light theme: the dark scene is hidden, so hide the stage and give the content full width. */
+[data-theme="latte"] .eh-scene,
+[data-theme="latte"] .stage-caption {
+  display: none;
+}
+[data-theme="latte"] main {
+  width: auto;
+  padding-top: 0;
+}
+[data-theme="latte"] html {
+  scroll-padding-top: 5.5rem;
+}
+[data-theme="latte"] .eh-scene ~ main .story-stage {
+  top: 0;
+  min-height: 100svh;
+}
+
+/* Navbar stays full width and unchanged; the stage starts below it. */
+@media (min-width: 1024px) {
+  :root {
+    --fs-display: clamp(2.25rem, 3.2vw, 3.5rem);
+  }
+  .eh-scene {
+    top: var(--nav-h);
+    bottom: 0;
+    left: auto;
+    right: 0;
+    width: var(--stage-w);
+    border-left: 1px solid color-mix(in srgb, var(--ct-mauve) 30%, transparent);
+  }
+  main {
+    width: calc(100% - var(--stage-w));
+  }
+  html {
+    scroll-padding-top: calc(var(--nav-h) + 20px);
+  }
+  .eh-scene ~ main .story-stage {
+    top: var(--nav-h);
+    min-height: calc(100svh - var(--nav-h));
+  }
+  .eh-scene ~ main .story-scrim {
+    background: none;
+  }
+  .eh-scene ~ main .story-orbit {
+    display: none;
+  }
+
+  /* Move the floating widgets off the stage: chat, welcome popup, chat panel,
+     voice-interview launcher and scroll nav sit in the content column. */
+  [data-theme="mocha"] .eh-scene ~ .chat-launcher,
+  [data-theme="mocha"] .eh-scene ~ #floating-chat,
+  [data-theme="mocha"] .eh-scene ~ div[role="dialog"][aria-label="Welcome from Virtual Oussama"],
+  [data-theme="mocha"] .eh-scene ~ nav[aria-label="Scroll journey"] {
+    right: calc(1rem + var(--stage-w));
+  }
+  [data-theme="mocha"] .eh-scene ~ .interview-launcher {
+    right: calc(9.75rem + var(--stage-w));
+  }
+}
+
+@media (max-width: 1023px) {
+  .eh-scene {
+    top: var(--nav-h);
+    left: 0;
+    right: 0;
+    bottom: auto;
+    width: auto;
+    height: var(--stage-h);
+    z-index: 30;
+    border-bottom: 1px solid color-mix(in srgb, var(--ct-mauve) 30%, transparent);
+  }
+  main {
+    padding-top: calc(var(--nav-h) + var(--stage-h));
+  }
+  html {
+    scroll-padding-top: calc(var(--nav-h) + var(--stage-h) + 8px);
+  }
+  .eh-scene ~ main #home {
+    padding-top: 1.5rem;
+  }
+  .eh-scene ~ main .story-stage {
+    top: calc(var(--nav-h) + var(--stage-h));
+    min-height: calc(100svh - var(--nav-h) - var(--stage-h));
+  }
+}
+
+/* Narrow desktop column (1024–1699px): side-by-side splits collapse to one column.
+   Two-column card grids stay two; three columns only return at 1700px. */
+@media (min-width: 1024px) and (max-width: 1699px) {
+  .eh-scene ~ main [data-split] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stage-caption {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: var(--stage-w);
+  z-index: 31;
+  pointer-events: none;
+  box-sizing: border-box;
+  padding: 20px 24px 96px;
+  color: #cdd6f4;
+  font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: linear-gradient(transparent, rgba(17, 17, 27, 0.92) 45%);
+}
+.stage-caption strong {
+  display: block;
+  font-size: 20px;
+}
+.stage-caption progress {
+  width: 100%;
+  height: 3px;
+  margin-top: 8px;
+  accent-color: #cba6f7;
+}
+
+@media (max-width: 1023px) {
+  .stage-caption {
+    top: var(--nav-h);
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: var(--stage-h);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 10px 16px;
+    font-size: 11px;
+    background: linear-gradient(transparent 60%, rgba(17, 17, 27, 0.9) 85%);
+  }
+  .stage-caption strong {
+    font-size: 15px;
+  }
+}

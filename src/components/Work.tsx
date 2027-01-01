@@ -90,8 +90,7 @@ export function Work() {
       </div>
 
       <div
-        className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
-        data-scroll-group
+        className="grid gap-4 md:grid-cols-2 lg:grid-cols-2 min-[1700px]:grid-cols-3" data-cards="3"
         onPointerMove={(e) => {
           const card = (e.target as Element | null)?.closest<HTMLElement>("[data-magic-card]");
           if (!card) return;
@@ -107,6 +106,7 @@ export function Work() {
               key={p.slug}
               data-magic-card
               data-depth
+              data-journey
               className={`reveal card card-hover magic-card group flex flex-col overflow-hidden ${
                 featured && idx === 0 ? "md:col-span-2 lg:col-span-2" : ""
               }`}

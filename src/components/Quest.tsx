@@ -98,7 +98,7 @@ export function Quest() {
         <span className="cin-rule" aria-hidden />
       </div>
 
-      <div className="cin-sheen card relative overflow-hidden p-5 sm:p-7" data-scroll-card>
+      <div className="cin-sheen card relative overflow-hidden p-5 sm:p-7" data-journey>
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-ct-surface0" aria-hidden>
           <div
             className="h-full bg-gradient-to-r from-ct-blue via-ct-mauve to-ct-pink transition-[width] duration-500 ease-out"
@@ -140,7 +140,7 @@ export function Quest() {
           </div>
         </div>
 
-        <ol className="grid gap-3 md:grid-cols-3">
+        <ol className="grid gap-3 md:grid-cols-2 min-[1700px]:grid-cols-3" data-cards="3">
           {STEPS.map((s, i) => {
             const isDone = done[s.id];
             const isNext = !isDone && (i === 0 || done[STEPS[i - 1].id]);
@@ -229,8 +229,8 @@ export function Quest() {
         )}
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]" data-scroll-group>
-        <div className="card p-5 sm:p-6">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]" data-split>
+        <div className="card p-5 sm:p-6" data-journey="left">
           <div className="mb-3 flex items-center justify-between gap-2">
             <p className="flex items-center gap-2 font-display text-lg font-bold">
               <ListChecks size={17} className="text-ct-blue" aria-hidden /> Bonus: 3 quick questions
@@ -299,7 +299,7 @@ export function Quest() {
           </div>
         </div>
 
-        <div className="card p-5 sm:p-6">
+        <div className="card p-5 sm:p-6" data-journey="right">
           <div className="mb-3 flex items-center justify-between gap-2">
             <p className="flex items-center gap-2 font-display text-lg font-bold">
               <Trophy size={17} className="text-ct-yellow" aria-hidden /> Your badges

@@ -1716,13 +1716,8 @@ html.cin-armed [data-cin-reveal].cin-in {
    hurting text contrast (WCAG AA verified in both themes). */
 [data-theme="mocha"] .eh-scene ~ main,
 .eh-scene ~ main { background: transparent; }
-/* Readability: soft local scrims behind the text-heavy sections over the nebula/galaxy. */
-.eh-scene ~ main section[id="about"],
-.eh-scene ~ main section[id="experience"],
-.eh-scene ~ main section[id="skills"],
-.eh-scene ~ main section[id="quest"] {
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ct-crust) 42%, transparent) 12%, color-mix(in srgb, var(--ct-crust) 42%, transparent) 88%, transparent);
-}
+/* Section scrims were replaced by journey.css: sections stay clear and only the
+   content panels (data-journey) are tinted glass on top of the scene. */
 [data-theme="latte"] .eh-scene ~ main section {
   background: none;
 }

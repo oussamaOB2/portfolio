@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
+import "./journey.css";
+import "./stage.css";
+import "./motion.css";
 import { QuestProvider } from "@/components/QuestProvider";
 import { site } from "@/data/portfolio";
 

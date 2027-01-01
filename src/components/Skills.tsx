@@ -43,11 +43,12 @@ export function Skills() {
         <span className="cin-rule" aria-hidden />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-scroll-group>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2 min-[1700px]:grid-cols-3" data-cards="3">
         {skillGroups.map((g) => (
           <div
             key={g.title}
             className={`cin-sheen card relative overflow-clip border-t-2 p-5 ${toneBorder[g.tone]}`}
+            data-journey
           >
             <h3 className={`font-display text-lg font-bold leading-snug tracking-tight ${toneText[g.tone]}`}>{g.title}</h3>
             <ul className="mt-3.5 space-y-2.5">
@@ -74,8 +75,8 @@ export function Skills() {
         ))}
       </div>
 
-      <div id="education" className="mt-12 grid gap-4 lg:grid-cols-[1.4fr_0.6fr]">
-        <div className="cin-sheen card p-5 sm:p-6" data-scroll-card>
+      <div id="education" className="mt-12 grid gap-4 lg:grid-cols-[1.4fr_0.6fr]" data-split>
+        <div className="cin-sheen card p-5 sm:p-6" data-journey="left">
           <p className="mb-4 flex items-center gap-2 font-display text-lg font-bold">
             <GraduationCap size={18} className="text-ct-mauve" aria-hidden /> Education
           </p>
@@ -94,8 +95,8 @@ export function Skills() {
           </ol>
         </div>
 
-        <div className="space-y-4" data-scroll-group>
-          <div className="card p-5">
+        <div className="space-y-4">
+          <div className="card p-5" data-journey="right">
             <p className="mb-3 flex items-center gap-2 font-display text-base font-bold">
               <Award size={16} className="text-ct-yellow" aria-hidden /> Certifications
             </p>

@@ -13,6 +13,7 @@ import { GPUComputationRenderer } from "three/examples/jsm/misc/GPUComputationRe
 import * as fx from "./effects";
 import { blackHoleFragment, blackHoleVertex } from "./blackHoleShader";
 import { CAMERA_PATH, poseAt } from "./eventHorizonTimeline";
+import { step, type Spring } from "./motion";
 
 const MAUVE = 0xcba6f7;
 const BLUE = 0x89b4fa;
@@ -111,6 +112,17 @@ export default function EventHorizon() {
       }),
     );
     scene.add(grid);
+    const gridLineMat = grid.material as THREE.ShaderMaterial;
+    const gridDebugMat = new THREE.ShaderMaterial({
+      uniforms,
+      wireframe: true,
+      transparent: true,
+      depthWrite: false,
+      vertexShader: gridLineMat.vertexShader,
+      fragmentShader: `
+        varying float vFade;
+        void main() { gl_FragColor = vec4(0.55, 0.95, 0.75, 0.55 * vFade); }`,
+    });
 
     // Black hole: drawn to a smaller buffer, then used as the backdrop
     const sky = new THREE.WebGLRenderTarget(1, 1, { type: rtType, depthBuffer: false });
@@ -125,6 +137,7 @@ export default function EventHorizon() {
       uStars: { value: 1 },
       uNebula: { value: 0 },
       uSteps: { value: 180 },
+      uXray: { value: 0 },
     };
     const skyScene = new THREE.Scene();
     const quad = new THREE.Mesh(
@@ -240,17 +253,19 @@ export default function EventHorizon() {
       uSize: { value: 2 },
       uOpacity: { value: 0 },
       uShape: { value: 0 },
+      uXray: { value: 0 },
     };
+    const swarmMat = new THREE.ShaderMaterial({
+      uniforms: pu,
+      vertexShader: fx.particleVertex,
+      fragmentShader: fx.particleFragment,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
     const swarm = new THREE.Points(
       new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(uvs, 3)),
-      new THREE.ShaderMaterial({
-        uniforms: pu,
-        vertexShader: fx.particleVertex,
-        fragmentShader: fx.particleFragment,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
+      swarmMat,
     );
     swarm.frustumCulled = false;
     scene.add(swarm);
@@ -272,10 +287,12 @@ export default function EventHorizon() {
     let narrow = small;
     let raf = 0;
     let progress = 0;
+    const spring: Spring = { value: 0, velocity: 0 };
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
     let frame = 0;
+    let xray = false;
     const start = performance.now();
 
     // Free slot on the first screen for the Act 1 cube (measured from the DOM so it never
@@ -373,15 +390,39 @@ export default function EventHorizon() {
       const target = readProgress();
       // Static modes (reduced motion / software GL) jump straight to the pose of the scroll
       // position, with no easing: one still frame per scroll position.
-      progress = staticMode ? target : progress + (target - progress) * 0.1;
+      // Live mode uses one critically damped spring with the real frame delta, so the
+      // motion feels identical at 30, 60 or 144 fps.
+      const frameDt = Math.min(0.1, (now - previous) / 1000);
+      progress = staticMode ? target : step(spring, target, frameDt);
       // Debug/E2E telemetry: journey progress + render mode on the host element.
       el.dataset.ehP = progress.toFixed(3);
       el.dataset.ehMode = staticMode ? "static" : "live";
       const s = poseAt(progress);
 
-      const delta = Math.min(0.1, (now - previous) / 1000);
+      const delta = frameDt;
       previous = now;
       frame += 1;
+      // X-ray debug view (Under the hood button): wireframe cube/grid/particles, flat debug black hole.
+      bh.uXray.value = xray ? 1 : 0;
+      pu.uXray.value = xray ? 1 : 0;
+      if (xray) {
+        grid.material = gridDebugMat;
+        skin.wireframe = true;
+        (rim.material as THREE.ShaderMaterial).wireframe = true;
+        (edges.material as THREE.LineBasicMaterial).color.setHex(0x7dffb2);
+        (edges.material as THREE.LineBasicMaterial).opacity = 1;
+        (orbit.material as THREE.MeshBasicMaterial).wireframe = true;
+        swarmMat.blending = THREE.NormalBlending;
+        grade.uniforms.uBlackout.value = 0;
+        grade.uniforms.uAberration.value = 0;
+      } else {
+        swarmMat.blending = THREE.AdditiveBlending;
+        grid.material = gridLineMat;
+        skin.wireframe = false;
+        (rim.material as THREE.ShaderMaterial).wireframe = false;
+        (edges.material as THREE.LineBasicMaterial).color.setHex(MAUVE);
+        (edges.material as THREE.LineBasicMaterial).opacity = 0.55;
+      }
 
       path.getPoint(progress, camera.position);
       camera.lookAt(0, 0, -6);
@@ -449,9 +490,9 @@ export default function EventHorizon() {
         swarm.position.set(narrow ? 0 : 1.6, 0, -2);
         swarm.rotation.y = staticMode ? 0.4 : Math.sin((now - start) * 0.0001) * 0.6;
       }
-      grade.uniforms.uAberration.value = reduce ? 0 : s.aberration;
+      grade.uniforms.uAberration.value = xray || reduce ? 0 : s.aberration;
       grade.uniforms.uTime.value = staticMode ? 0 : now * 0.001;
-      grade.uniforms.uBlackout.value = reduce ? 0 : s.blackout;
+      grade.uniforms.uBlackout.value = xray || reduce ? 0 : s.blackout;
 
       // Depth of field for cards marked data-depth (throttled: every 4th frame or static redraw).
       if (!reduce && (frame % 4 === 0 || staticMode)) {
@@ -581,6 +622,11 @@ export default function EventHorizon() {
     const themeObserver = new MutationObserver(onTheme);
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
+    const onXray = (e: Event) => {
+      xray = Boolean((e as CustomEvent<boolean>).detail);
+      if (staticMode) requestDraw();
+    };
+    window.addEventListener("eh:xray", onXray as EventListener);
     window.addEventListener("resize", resize);
     window.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
@@ -596,6 +642,7 @@ export default function EventHorizon() {
       cancelAnimationFrame(raf);
       themeObserver.disconnect();
       window.removeEventListener("scroll", requestDraw);
+      window.removeEventListener("eh:xray", onXray as EventListener);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
@@ -625,7 +672,7 @@ export default function EventHorizon() {
   return (
     <div
       aria-hidden
-      style={{ position: "fixed", inset: 0, zIndex: 0, pointerEvents: "none", background: "#11111b" }}
+      style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
     >
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
       <div ref={veil} style={{ position: "absolute", inset: 0, background: "#11111b", opacity: 0 }} />

@@ -218,8 +218,8 @@ export function AtlasAI() {
 
   return (
     <section id="atlas" data-cinema data-chapter="02" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-        <div className="cin-rise">
+      <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start" data-split>
+        <div data-journey="left">
           <p className="section-label mb-2" data-cin-reveal>AI twin · Virtual Oussama</p>
           <WordReveal as="h2" className="type-h2" text="An AI twin that answers for me" />
           <span className="cin-rule" aria-hidden />
@@ -240,7 +240,7 @@ export function AtlasAI() {
             </span>
           </div>
 
-          <div className="mt-5 space-y-2.5" data-scroll-group>
+          <div className="mt-5 space-y-2.5">
             {[
               { icon: Search, t: "BM25-style retrieval", d: "Ranked passages from projects, experience, skills and FAQ" },
               { icon: Quote, t: "Grounded citations", d: "Every answer links back to the section it came from" },
@@ -271,7 +271,7 @@ export function AtlasAI() {
           </div>
         </div>
 
-        <div className="cin-sheen card reveal relative min-w-0 overflow-clip" data-scroll-card>
+        <div className="cin-sheen card reveal relative min-w-0 overflow-clip" data-journey="right">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-ct-surface0/70 bg-ct-mantle/60 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2">
               <span className="relative block h-8 w-8 shrink-0 overflow-hidden rounded-full border border-ct-mauve/50 bg-ct-mantle">

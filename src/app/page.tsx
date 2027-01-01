@@ -3,6 +3,8 @@ import dynamic from "next/dynamic";
 import { Intro3D } from "@/components/Intro3D";
 import { Nav } from "@/components/Nav";
 import { SceneMount } from "@/components/SceneMount";
+import { StageCaption } from "@/components/StageCaption";
+import { UnderTheHood } from "@/components/UnderTheHood";
 import { ScrollMotion } from "@/components/ScrollMotion";
 import { ScrollUI } from "@/components/ScrollUI";
 import { Hero } from "@/components/Hero";
@@ -239,6 +241,7 @@ export default function Home() {
       <Intro3D />
       <JsonLd />
       <SceneMount />
+      <StageCaption />
       <ScrollMotion />
       <ScrollUI />
       <Nav />
@@ -248,7 +251,7 @@ export default function Home() {
         <About />
         <Work />
         <AtlasAI />
-        <section id="fit" data-cinema className="cin-rise mx-auto max-w-6xl px-4 pb-4 sm:px-6" aria-label="Role fit matcher">
+        <section id="fit" data-cinema className="mx-auto max-w-6xl px-4 pb-4 sm:px-6" aria-label="Role fit matcher">
           <RoleMatch />
         </section>
         <Experience />
@@ -263,6 +266,7 @@ export default function Home() {
       <TerminalPalette />
       <FloatingChat />
       <InterviewMount />
+      <UnderTheHood />
     </>
   );
 }
@@ -270,7 +274,7 @@ export default function Home() {
 function About() {
   return (
     <section id="about" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-      <div className="card grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.3fr_0.7fr]" data-scroll-card>
+      <div className="card grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.3fr_0.7fr]" data-journey data-split>
         <div className="prose-copy max-w-2xl">
           <p className="section-label mb-2">In plain words</p>
           <h2 className="type-h2-sm text-ct-text">

@@ -37,7 +37,7 @@ export function Hero() {
     <section id="home" className="relative overflow-hidden pb-16 pt-28 sm:pt-32">
       <div className="aurora pointer-events-none absolute inset-0 -z-10 opacity-60" aria-hidden />
 
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center" data-split>
         <div>
           <div
             className="hero-rise mb-6 inline-flex items-center gap-2 rounded-full border border-ct-green/30 bg-ct-green/10 px-3 py-1.5 font-mono text-xs font-medium text-ct-green"
