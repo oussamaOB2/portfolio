@@ -35,7 +35,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" data-cinema data-chapter="06" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <section id="contact" data-cinema data-chapter="06" data-scene="6" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="cin-beam-top card relative overflow-clip p-6 sm:p-10" data-journey>
         <div className="aurora pointer-events-none absolute inset-0 opacity-70" aria-hidden />
         <div className="cin-orbit" aria-hidden>

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 
-const EventHorizon = dynamic(() => import("@/components/EventHorizon"), { ssr: false });
+const RequestJourney = dynamic(() => import("@/components/RequestJourney"), { ssr: false });
 
 /**
  * Mounts the single Event Horizon WebGL scene (black hole, plunge, particle mind, Big Bang).
@@ -13,7 +13,7 @@ const EventHorizon = dynamic(() => import("@/components/EventHorizon"), { ssr: f
 export function SceneMount() {
   return (
     <div className="eh-scene" aria-hidden>
-      <EventHorizon />
+      <RequestJourney />
     </div>
   );
 }

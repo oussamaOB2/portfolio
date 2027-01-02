@@ -26,7 +26,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build
 npm run test       # vitest (23 tests)
-npm run test:e2e   # puppeteer E2E (113 checks, desktop + mobile)
+npm run test:e2e   # puppeteer E2E (157 checks, desktop + mobile)
 npm run lint       # eslint
 npm run typecheck  # tsc --noEmit
 ```

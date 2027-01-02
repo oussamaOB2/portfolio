@@ -11,13 +11,13 @@ Mouhamed Oussama Ben Belgacem — full-stack, DevOps, applied AI and AI agent co
 - AML ensemble study: https://oussamabelgacem.vercel.app/work/aml-ensemble-disease — 16 clinical cohorts, 15 ensembles, SHAP explainability.
 
 ## AI agent management (2025–present)
-reusable skills, AGENTS.md repo rules, subagent roles and per-role model routing, approval gates, deterministic fallbacks, eval suites, tracing and cost/latency budgets; MCP server/tool wiring for client work. Shipped evidence: this portfolio's grounded AI twin + 113-check Playwright suite across desktop and mobile.
+reusable skills, AGENTS.md repo rules, subagent roles and per-role model routing, approval gates, deterministic fallbacks, eval suites, tracing and cost/latency budgets; MCP server/tool wiring for client work. Shipped evidence: this portfolio's grounded AI twin + 157-check Puppeteer suite across desktop and mobile.
 
 ## Services
 Product engineering · Microservices & APIs · Applied AI & RAG · AI agent configuration & operations (MCP, skills, AGENTS.md, guardrails, evals, observability) · QA automation & audits.
 
 ## Agent engineering evidence
-- Virtual Oussama: local retrieval, cited answers, voice in/out, WhatsApp relay, 113-check Playwright E2E suite on desktop and mobile.
+- Virtual Oussama: local retrieval, cited answers, voice in/out, WhatsApp relay, 157-check Puppeteer E2E suite on desktop and mobile.
 - SmartDocs AI: six-layer pipeline with deterministic fallbacks, retrieval evaluation, offline mode.
 - Repo-level configuration: AGENTS.md rules, skill set, MCP tool overlay, CI checks on every deploy.
 

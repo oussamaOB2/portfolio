@@ -45,3 +45,6 @@ cache/
 
 # Lighthouse chrome profile dirs
 /C:*
+
+# review artifacts (recordings/screenshots)
+/docs/request-journey/

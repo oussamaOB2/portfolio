@@ -633,6 +633,82 @@ async function desktopSuite(browser) {
   await page.waitForFunction(() => location.pathname === "/", { timeout: 4000 });
   check("case page: All projects returns home", true);
 
+  // --- "Follow one request" journey (journey-story section + Tether + scene) ---
+  await page.waitForSelector('[data-scene="1"] article', { timeout: 6000 });
+  await page.evaluate(() => document.querySelector('[data-scene="1"]')?.scrollIntoView({ behavior: "instant", block: "center" }));
+  await page.waitForFunction(() => {
+    const r = document.querySelector('[data-scene="1"] article')?.getBoundingClientRect();
+    return Boolean(r && r.top >= 0 && r.bottom <= window.innerHeight);
+  }, { timeout: 4000 }).catch(() => {});
+  await sleep(400);
+  const storyLayout = await page.evaluate(() => {
+    const steps = [...document.querySelectorAll(".journey-step")];
+    const visibleCards = steps.filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < window.innerHeight;
+    }).length;
+    const main = document.querySelector("main").getBoundingClientRect();
+    const scene = document.querySelector(".eh-scene")?.getBoundingClientRect();
+    const canvas = document.querySelector(".eh-scene canvas");
+    const vw = document.documentElement.clientWidth;
+    // A fixed full-window canvas stops at the scrollbar (innerWidth minus ~15px).
+    return {
+      n: steps.length,
+      visibleCards,
+      sceneFull: scene ? scene.width >= window.innerWidth - 20 && scene.height >= window.innerHeight - 2 : false,
+      mainFrac: main.width / vw,
+      canvas: Boolean(canvas),
+      tether: Boolean(document.querySelector(".tether")),
+    };
+  });
+  check("journey: 6 steps + contact scene marker", storyLayout.n === 6, JSON.stringify(storyLayout));
+  check("journey: full-window scene, content column ~58% on desktop", storyLayout.sceneFull && storyLayout.mainFrac > 0.5 && storyLayout.mainFrac < 0.65 && storyLayout.visibleCards >= 1, JSON.stringify(storyLayout));
+  check("journey: scene canvas + tether mounted", storyLayout.canvas && storyLayout.tether);
+  const sceneP1 = await page.evaluate(() => document.querySelector(".eh-scene [data-eh-p]")?.dataset.ehP);
+  check("journey: scene progress publishes data-eh-p", Number(sceneP1) >= 0.9, String(sceneP1));
+  const tether = await page.evaluate(() => {
+    const path = document.querySelector(".tether path");
+    const live = document.querySelector("[data-journey][data-live]");
+    return { d: path?.getAttribute("d") ?? "", op: path?.style.opacity, live: Boolean(live), focus: document.querySelector("[data-eh-focus]")?.dataset.ehFocus ?? "" };
+  });
+  check("journey: tether links the active block to the object", tether.live && tether.d.startsWith("M") && tether.op === "1" && /^\d+,\d+$/.test(tether.focus), JSON.stringify(tether).slice(0, 200));
+  // approve the agent action
+  await page.evaluate(() => document.querySelector('[data-scene="4"]')?.scrollIntoView({ behavior: "instant", block: "center" }));
+  await sleep(600);
+  const approveBtn = await page.$('[data-scene="4"] button');
+  check("journey: approve button present at the guardrail step", Boolean(approveBtn));
+  if (approveBtn) {
+    await approveBtn.click();
+    await sleep(500);
+    const approved = await page.evaluate(() => {
+      const b = document.querySelector('[data-scene="4"] button');
+      return { text: b?.textContent?.trim() ?? "", flag: b?.getAttribute("data-approved") ?? "" };
+    });
+    check("journey: approve button flips to approved state", /Approved/.test(approved.text) && approved.flag === "1", JSON.stringify(approved));
+  }
+  // final step: typed request fills WhatsApp + email links
+  await page.evaluate(() => document.querySelector('[data-scene="6"]')?.scrollIntoView({ behavior: "instant", block: "center" }));
+  await sleep(500);
+  const textarea = await page.$("#journey-request");
+  check("journey: request textarea present", Boolean(textarea));
+  if (textarea) {
+    await textarea.type("Need a Next.js + .NET portal for my casting startup");
+    await sleep(200);
+    const links = await page.evaluate(() => {
+      const step = document.querySelector('[data-scene="6"]');
+      return {
+        wa: step.querySelector('a[href*="wa.me"]')?.getAttribute("href") ?? "",
+        mail: step.querySelector('a[href^="mailto:"]')?.getAttribute("href") ?? "",
+      };
+    });
+    check("journey: WhatsApp link carries the typed request", links.wa.includes("Need%20a%20Next.js"), links.wa.slice(0, 90));
+    check("journey: email link carries the typed request", links.mail.includes("Need%20a%20Next.js") && links.mail.includes("oussamabbelgacem@gmail.com"), links.mail.slice(0, 110));
+  }
+  await page.evaluate(() => document.querySelector("#contact")?.scrollIntoView({ behavior: "instant", block: "center" }));
+  await sleep(600);
+  const sceneP6 = await page.evaluate(() => document.querySelector(".eh-scene [data-eh-p]")?.dataset.ehP);
+  check("journey: scene reaches the contact scene (6)", Number(sceneP6) >= 5.5, String(sceneP6));
+
   // Mobile viewport nav on home? handled in mobile suite below.
   check("desktop: no page errors", pageErrors.length === 0, pageErrors.join(" | ").slice(0, 300));
   check("desktop: no console errors", consoleErrors.length === 0, consoleErrors.join(" | ").slice(0, 300));
@@ -792,6 +868,27 @@ async function mobileSuite(browser) {
   await page.keyboard.press("Escape");
   await sleep(250);
   check("mobile interview: Escape closes + scroll released", await page.evaluate(() => !document.querySelector('[data-interview="open"]') && getComputedStyle(document.body).overflow !== "hidden"));
+
+  // Mobile journey: scene occupies the top band, content sits below, no tether
+  await page.evaluate(() => document.querySelector('[data-scene="1"]')?.scrollIntoView({ behavior: "instant", block: "center" }));
+  await sleep(600);
+  const mJourney = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    const scene = document.querySelector(".eh-scene")?.getBoundingClientRect();
+    const card = document.querySelector('[data-scene="1"] article')?.getBoundingClientRect();
+    const path = document.querySelector(".tether path");
+    return {
+      padTop: parseFloat(getComputedStyle(main).paddingTop) || 0,
+      sceneTop: scene ? Math.round(scene.top) : -1,
+      sceneBottom: scene ? Math.round(scene.bottom) : -1,
+      cardTop: card ? Math.round(card.top) : -1,
+      tetherHidden: !path || path.style.opacity === "0",
+      steps: document.querySelectorAll(".journey-step").length,
+    };
+  });
+  check("mobile journey: scene is a full-height backdrop", mJourney.sceneTop === 0 && mJourney.sceneBottom >= 800, JSON.stringify(mJourney));
+  check("mobile journey: content starts below the top band (padding-top)", mJourney.padTop >= 300, JSON.stringify(mJourney));
+  check("mobile journey: 6 steps, tether off on phones", mJourney.steps === 6 && mJourney.tetherHidden, JSON.stringify(mJourney));
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check("mobile: no horizontal overflow after full flow", overflow <= 1, `${overflow}px`);

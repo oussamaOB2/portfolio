@@ -1,0 +1,78 @@
+/* One world: full-window scene, content on the left, no box around either. Replaces stage.css. */
+.eh-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+main { position: relative; z-index: 10; }
+
+@media (min-width: 1024px) {
+  main { width: 58%; }
+  /* Soft shade behind the text, fading out with no edge */
+  .eh-scene::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(17,17,27,.9) 0%, rgba(17,17,27,.72) 40%, rgba(17,17,27,0) 66%); }
+}
+@media (max-width: 1023px) {
+  main { padding-top: 34svh; }
+  .eh-scene::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(rgba(17,17,27,0) 25%, rgba(17,17,27,.88) 52%); }
+}
+
+.tether { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 11; pointer-events: none; }
+.tether path { fill: none; stroke: #cba6f7; stroke-width: 1.5; stroke-opacity: .55; }
+.tether circle { fill: #f5e0dc; filter: drop-shadow(0 0 6px #cba6f7); }
+.tether .tether-end { fill: none; stroke: #cba6f7; stroke-width: 1.5; }
+
+[data-journey][data-live] { border-color: #cba6f7 !important; box-shadow: 0 0 0 1px rgba(203,166,247,.35), 0 0 40px rgba(203,166,247,.18) !important; }
+
+[data-theme="latte"] .eh-scene, [data-theme="latte"] .tether { display: none; }
+[data-theme="latte"] main { width: auto; padding-top: 0; }
+
+/* ---- Reflow carried over from the old split stage: the content column is 58% wide
+   from 1024px, so side-by-side splits stack and card grids stay at two columns. ---- */
+@media (min-width: 1024px) {
+  :root {
+    --fs-display: clamp(2.25rem, 3.2vw, 3.5rem);
+  }
+  /* Floating widgets stay inside the content column, not over the scene. */
+  [data-theme="mocha"] .eh-scene ~ .chat-launcher,
+  [data-theme="mocha"] .eh-scene ~ #floating-chat,
+  [data-theme="mocha"] .eh-scene ~ div[role="dialog"][aria-label="Welcome from Virtual Oussama"] {
+    right: calc(42% + 1rem);
+  }
+  /* The scroll-dot rail lives on the scene edge, never over the content column. */
+  [data-theme="mocha"] .eh-scene ~ nav[aria-label="Scroll journey"] {
+    right: 0.75rem;
+  }
+  [data-theme="mocha"] .eh-scene ~ .interview-launcher {
+    right: calc(42% + 9.75rem);
+  }
+  .eh-scene ~ main .story-scrim {
+    background: none;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1699px) {
+  .eh-scene ~ main [data-split] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eh-scene ~ main [data-cards="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile: scene sits under the navbar; content starts below it. */
+@media (max-width: 1023px) {
+  .eh-scene {
+    top: 0;
+    height: 100svh;
+    z-index: 0;
+  }
+  main {
+    padding-top: calc(68px + 34svh);
+  }
+  html {
+    scroll-padding-top: calc(68px + 34svh + 8px);
+  }
+  .eh-scene ~ main #home {
+    padding-top: 0;
+  }
+  .eh-scene ~ main .story-scrim {
+    background: none;
+  }
+}

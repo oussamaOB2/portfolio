@@ -73,7 +73,7 @@ export const stats = [
   { value: "8", label: "products shipped" },
   { value: "6", label: "layer AI pipeline" },
   { value: "16", label: "clinical cohorts modelled" },
-  { value: "113", label: "automated E2E checks" },
+  { value: "157", label: "automated E2E checks" },
 ] as const;
 
 export const experiences: Experience[] = [
@@ -88,7 +88,7 @@ export const experiences: Experience[] = [
     highlights: [
       "Configured multi-agent workflows with explicit subagent roles and per-role model routing (plan, implementation, review, commit agents) with isolated context and approval gates before destructive or external actions.",
       "Set up reusable skill libraries and repo-level AGENTS.md rules for AI coding agents, with permission scoping and deterministic fallbacks when a model or tool is unavailable.",
-      "Built the evaluation and verification loop for this portfolio: 113 Playwright checks across desktop and mobile, Lighthouse budgets, schema/JSON-LD checks and a grounded AI twin with cited answers and voice in/out.",
+      "Built the evaluation and verification loop for this portfolio: 157 Puppeteer checks across desktop and mobile, Lighthouse budgets, schema/JSON-LD checks and a grounded AI twin with cited answers and voice in/out.",
       "Operate agents with observability and cost discipline: task tracking, tracing of tool calls, retries scoped to safe operations and per-task cost/latency budgets.",
     ],
     stack: ["Agent skills", "AGENTS.md", "Subagents", "Model routing", "Guardrails", "Evals", "Playwright", "Lighthouse", "TypeScript", "Python"],
@@ -747,7 +747,7 @@ export const faqs = [
   },
   {
     q: "Does Oussama have experience with AI agent management and configuration?",
-    a: "Yes. He configures and operates AI coding and domain agents: reusable skills, repo rules (AGENTS.md), subagent roles and per-role model routing, tool permissions, approval gates, deterministic fallbacks and eval/regression harnesses. He built this portfolio's grounded AI twin (BM25 retrieval, citations, voice in/out, 113-check Playwright E2E suite) and the SmartDocs AI RAG pipeline with offline fallbacks. For client work he also wires MCP servers and tool integrations, guardrails, tracing and cost/latency budgets.",
+    a: "Yes. He configures and operates AI coding and domain agents: reusable skills, repo rules (AGENTS.md), subagent roles and per-role model routing, tool permissions, approval gates, deterministic fallbacks and eval/regression harnesses. He built this portfolio's grounded AI twin (BM25 retrieval, citations, voice in/out, 157-check Puppeteer E2E suite) and the SmartDocs AI RAG pipeline with offline fallbacks. For client work he also wires MCP servers and tool integrations, guardrails, tracing and cost/latency budgets.",
   },
   {
     q: "Which technologies does Oussama use most?",
@@ -835,7 +835,7 @@ export const roles = [
     },
     evidence: [
       "SmartDocs AI: 6-layer RAG + classification + entity extraction pipeline.",
-      "Portfolio AI twin: local retrieval, citations, voice I/O and a 113-check Playwright E2E suite.",
+      "Portfolio AI twin: local retrieval, citations, voice I/O and a 157-check Puppeteer E2E suite.",
       "AML study: 16 clinical cohorts, 15 ensemble variants, SHAP explainability.",
     ],
     questions: [

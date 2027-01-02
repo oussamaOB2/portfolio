@@ -1,28 +1,5 @@
-/* motion.ts now drives the panels, so switch off the scroll-linked CSS version. */
-.eh-scene ~ main [data-journey] {
-  animation: none;
-}
+/* motion.ts drives the [data-journey] panels, so switch off the scroll-linked CSS version. */
+.eh-scene ~ main [data-journey] { animation: none; }
 
-/* Captions fade and rise instead of snapping. */
-.stage-caption .chapter {
-  animation: chapter-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.stage-caption .chapter > * {
-  display: block;
-}
-@keyframes chapter-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stage-caption .chapter {
-    animation: none;
-  }
-}
-
-/* The depth blur updates every few frames; ease between the steps. */
-[data-depth] {
-  transition: filter 0.25s linear;
-}
+/* The depth blur updates every few frames; ease between the steps */
+[data-depth] { transition: filter 0.25s linear; }
